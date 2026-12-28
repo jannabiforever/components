@@ -32,7 +32,9 @@
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"prepack": "svelte-kit sync && svelte-package && publint",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check": "svelte-kit sync && pnpm run check:ts6 && pnpm run check:ts7",
+		"check:ts6": "svelte-check --tsconfig ./tsconfig.json",
+		"check:ts7": "svelte-check --tsconfig ./tsconfig.json --tsgo",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"watch": "svelte-package --watch"
 	},
@@ -42,10 +44,11 @@
 		"@sveltejs/package": "^4.0.1",
 		"@sveltejs/ts-content-mapper": "^0.2.2",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@typescript/native": "npm:typescript@^7.1.2",
 		"publint": "^0.3.25",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.8.2",
-		"typescript": "^7.1.2",
+		"typescript": "^6.0.3",
 		"vite": "^8.3.8"
 	},
 	"peerDependencies": {
