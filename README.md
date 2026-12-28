@@ -68,6 +68,21 @@ You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
 
+## Changesets and releases
+
+Versions and changelogs are managed with [Knope](https://knope.tech/installation/), a standalone CLI. The npm package named `knope` is unrelated.
+
+```sh
+# describe a change; commit the file it adds to .changeset
+knope document-change
+
+# preview, then bump versions, update changelogs, commit, tag and push
+knope release --dry-run
+knope release
+```
+
+`knope release` does not publish to a registry. When a breaking change in `headless-ui` should reach `ui` users, select both packages in the changeset so `ui` is released too.
+
 ## Publishing
 
 Go into the `package.json` and give your package the desired name through the `"name"` option. Also consider adding a `"license"` field and point it to a `LICENSE` file which you can create from a template (one popular option is the [MIT license](https://opensource.org/license/mit/)).
