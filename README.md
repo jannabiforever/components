@@ -70,18 +70,21 @@ You can preview the production build with `npm run preview`.
 
 ## Changesets and releases
 
-Versions and changelogs are managed with [Knope](https://knope.tech/installation/), a standalone CLI. The npm package named `knope` is unrelated.
+Versions and changelogs are managed with [Changesets](https://github.com/changesets/changesets).
 
 ```sh
 # describe a change; commit the file it adds to .changeset
-knope document-change
+pnpm changeset
 
-# preview, then bump versions, update changelogs, commit, tag and push
-knope release --dry-run
-knope release
+# bump versions and update changelogs, then review and commit the result
+pnpm changeset version
+
+# tag the release commit and push it
+pnpm changeset git-tag
+git push --follow-tags
 ```
 
-`knope release` does not publish to a registry. When a breaking change in `headless-ui` should reach `ui` users, select both packages in the changeset so `ui` is released too.
+A change to `headless-ui` also releases `ui`, which depends on it. While versions are below 1.0, choose `minor` for breaking changes, because `major` moves a package to 1.0.0.
 
 ## Publishing
 
