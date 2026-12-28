@@ -1,0 +1,22 @@
+{
+	"name": "jannabiforever-ui-monorepo",
+	"private": true,
+	"type": "module",
+	"license": "MIT",
+	"scripts": {
+		"build": "pnpm -r run build",
+		"check": "pnpm -r run check"
+	},
+	"devEngines": {
+		"packageManager": {
+			"name": "pnpm",
+			"version": "^12.26.0",
+			"onFail": "download"
+		},
+		"runtime": {
+			"name": "node",
+			"version": "^26.10.0",
+			"onFail": "download"
+		}
+	}
+}
