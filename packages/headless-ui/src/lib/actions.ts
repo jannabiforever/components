@@ -28,14 +28,19 @@ export type Press<Target extends Element = Element> = ActionOn<Target> &
 	PressSource & { readonly type: 'press' };
 
 /**
- * The element is no longer held down. When `completed` is false the press was abandoned,
- * for example by moving off the element or scrolling, so any DOM event may have ended it.
+ * The hold is over. Every `pressstart` is followed by exactly one of these. When `completed` is
+ * false the press was abandoned, for example by releasing off the element or scrolling. `event`
+ * is then undefined if no DOM event ended it, such as when the element was disabled or removed.
  */
 export type PressEnd<Target extends Element = Element> = ActionOn<Target> & {
 	readonly type: 'pressend';
 } & (
 		| ({ readonly completed: true } & PressSource)
-		| { readonly completed: false; readonly input: PressInput; readonly event: Event }
+		| {
+				readonly completed: false;
+				readonly input: PressInput;
+				readonly event: Event | undefined;
+		  }
 	);
 
 /** Touch has no hover, so only a mouse or pen can start one. */

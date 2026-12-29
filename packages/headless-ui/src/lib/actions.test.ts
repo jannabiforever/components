@@ -20,7 +20,7 @@ export const button: ActionProps<HTMLButtonElement> = {
 	},
 	onpressend(end) {
 		if (!end.completed) {
-			expectTrue<Equal<typeof end.event, Event>>();
+			expectTrue<Equal<typeof end.event, Event | undefined>>();
 		} else if (end.input === 'touch') {
 			expectTrue<Equal<typeof end.event, PointerEvent>>();
 		}
