@@ -24,10 +24,20 @@ Reports presses from a mouse, pen, touch, keyboard or assistive technology in on
 
 - `onpressstart` runs when the element is held down.
 - `onpressend` runs exactly once after each start. `completed` is `false` if the press was abandoned, for example by releasing off the element or scrolling.
-- `onpress` runs after a completed press. This is the one to act on.
+- `onpress` runs once for each click the browser makes on the element. This is the one to act on.
 - `onpresschange` runs with `true` or `false` when the element should start or stop looking pressed. It includes moving off the element and back while holding.
 
-Checking `press.input` narrows `press.event`, so `'keyboard'` gives a `KeyboardEvent`.
+`onpress` follows the browser's click, so native behaviour and `press` agree:
+
+- `press.event.preventDefault()` stops a submit, a link or a checkbox.
+- `stopPropagation()` on a child's click keeps it from pressing the parent.
+- A native `disabled`, or a disabled `<fieldset>`, stops presses too.
+- A popover or dialog opened from `onpress` stays open.
+- Enter presses on the way down and Space on the way up. Holding Enter presses once, where a plain button would click repeatedly.
+
+On an element that is not a native control, Enter and Space make a click. After a touch that the browser gives no click, such as a long hold, `press` makes it.
+
+In `onpressstart`, checking `input` narrows `event`, so `'keyboard'` gives a `KeyboardEvent`.
 
 `press` adds no role, focus or `disabled` attribute. Use a native `<button>` where you can.
 
@@ -40,6 +50,10 @@ Checking `press.input` narrows `press.event`, so `'keyboard'` gives a `KeyboardE
 - Hover behaviour
 - Components such as Button, Dialog and Select, without styles
 - Focus management and accessibility for those components
+
+## Not verified yet
+
+The tests run in Chromium only. Firefox, Safari, real phones and real screen readers are untested. iOS can also select text during a long press, which needs `user-select: none` in your styles.
 
 ## Development
 

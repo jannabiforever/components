@@ -4,12 +4,14 @@
  *
  * Types cannot control what the browser sends. The code that turns DOM events into signals must:
  * - drop signals from a pointer or key other than the one in the state
- * - send `virtualclick` only for a click that no pointer or key caused
- * - send `cancel` when the window loses focus or the element is disabled or removed
+ * - send `click` for every click on the element, since only a click completes a press
+ * - send `cancel` when the window loses focus, the element is disabled or removed, or no click
+ *   follows a release
  */
 import type { Press, PressEnd, PressStart } from './actions.js';
 
 type PointerInput = 'mouse' | 'pen' | 'touch';
+type HeldInput = PointerInput | 'keyboard';
 
 /** Each state holds only what is known in it, so `idle` has no pointer or target to read. */
 type PressStates<Target extends Element> = {
@@ -20,6 +22,12 @@ type PressStates<Target extends Element> = {
 	keyheld: {
 		readonly name: 'keyheld';
 		readonly key: string;
+		readonly currentTarget: Target;
+	};
+	/** Let go on the element. The browser decides whether a click follows. */
+	released: {
+		readonly name: 'released';
+		readonly input: HeldInput;
 		readonly currentTarget: Target;
 	};
 };
@@ -41,8 +49,8 @@ type PressSignals<Target extends Element> = {
 		readonly currentTarget: Target;
 	};
 	keyup: { readonly type: 'keyup'; readonly event: KeyboardEvent };
-	virtualclick: {
-		readonly type: 'virtualclick';
+	click: {
+		readonly type: 'click';
 		readonly event: MouseEvent;
 		readonly currentTarget: Target;
 	};
@@ -64,7 +72,7 @@ export type PressSignal<
 	Type extends PressSignalType = PressSignalType
 > = PressSignals<Target>[Type];
 
-type Input = PointerInput | 'keyboard' | 'virtual';
+type Input = HeldInput | 'virtual';
 type Started<By extends Input> = { do: 'start'; by: By };
 type Completed<By extends Input> = { do: 'complete'; by: By };
 type Abandoned<By extends Input> = { do: 'abandon'; by: By };
@@ -80,11 +88,11 @@ export type PressRules = {
 	idle: {
 		pointerdown: Go<'pointerinside', [Started<PointerInput>]>;
 		keydown: Go<'keyheld', [Started<'keyboard'>]>;
-		virtualclick: Go<'idle', [Started<'virtual'>, Completed<'virtual'>, Pressed<'virtual'>]>;
+		click: Go<'idle', [Started<'virtual'>, Completed<'virtual'>, Pressed<'virtual'>]>;
 	};
 	pointerinside: {
 		pointerleave: Go<'pointeroutside'>;
-		pointerup: Go<'idle', [Completed<PointerInput>, Pressed<PointerInput>]>;
+		pointerup: Go<'released'>;
 		cancel: Go<'idle', [Abandoned<PointerInput>]>;
 	};
 	pointeroutside: {
@@ -93,8 +101,14 @@ export type PressRules = {
 		cancel: Go<'idle', [Abandoned<PointerInput>]>;
 	};
 	keyheld: {
-		keyup: Go<'idle', [Completed<'keyboard'>, Pressed<'keyboard'>]>;
+		keyup: Go<'released'>;
+		/** Enter clicks while it is still down. */
+		click: Go<'idle', [Completed<'keyboard'>, Pressed<'keyboard'>]>;
 		cancel: Go<'idle', [Abandoned<'keyboard'>]>;
+	};
+	released: {
+		click: Go<'idle', [Completed<HeldInput>, Pressed<HeldInput>]>;
+		cancel: Go<'idle', [Abandoned<HeldInput>]>;
 	};
 };
 
@@ -151,7 +165,7 @@ export function createPressMachine<Target extends Element>(): PressMachine<Targe
 				actions: [{ type: 'pressstart', input: 'keyboard', event, currentTarget }]
 			}),
 			keyup: null,
-			virtualclick: (state, { event, currentTarget }) => ({
+			click: (state, { event, currentTarget }) => ({
 				state,
 				actions: [
 					{ type: 'pressstart', input: 'virtual', event, currentTarget },
@@ -165,16 +179,13 @@ export function createPressMachine<Target extends Element>(): PressMachine<Targe
 			pointerdown: null,
 			pointerleave: (state) => ({ state: { ...state, name: 'pointeroutside' }, actions: [] }),
 			pointerenter: null,
-			pointerup: ({ input, currentTarget }, { event }) => ({
-				state: { name: 'idle' },
-				actions: [
-					{ type: 'pressend', completed: true, input, event, currentTarget },
-					{ type: 'press', input, event, currentTarget }
-				]
+			pointerup: ({ input, currentTarget }) => ({
+				state: { name: 'released', input, currentTarget },
+				actions: []
 			}),
 			keydown: null,
 			keyup: null,
-			virtualclick: null,
+			click: null,
 			cancel: ({ input, currentTarget }, { event }) => ({
 				state: { name: 'idle' },
 				actions: [{ type: 'pressend', completed: false, input, event, currentTarget }]
@@ -190,7 +201,7 @@ export function createPressMachine<Target extends Element>(): PressMachine<Targe
 			}),
 			keydown: null,
 			keyup: null,
-			virtualclick: null,
+			click: null,
 			cancel: ({ input, currentTarget }, { event }) => ({
 				state: { name: 'idle' },
 				actions: [{ type: 'pressend', completed: false, input, event, currentTarget }]
@@ -202,17 +213,39 @@ export function createPressMachine<Target extends Element>(): PressMachine<Targe
 			pointerenter: null,
 			pointerup: null,
 			keydown: null,
-			keyup: ({ currentTarget }, { event }) => ({
+			keyup: ({ currentTarget }) => ({
+				state: { name: 'released', input: 'keyboard', currentTarget },
+				actions: []
+			}),
+			click: ({ currentTarget }, { event }) => ({
 				state: { name: 'idle' },
 				actions: [
 					{ type: 'pressend', completed: true, input: 'keyboard', event, currentTarget },
 					{ type: 'press', input: 'keyboard', event, currentTarget }
 				]
 			}),
-			virtualclick: null,
 			cancel: ({ currentTarget }, { event }) => ({
 				state: { name: 'idle' },
 				actions: [{ type: 'pressend', completed: false, input: 'keyboard', event, currentTarget }]
+			})
+		},
+		released: {
+			pointerdown: null,
+			pointerleave: null,
+			pointerenter: null,
+			pointerup: null,
+			keydown: null,
+			keyup: null,
+			click: ({ input, currentTarget }, { event }) => ({
+				state: { name: 'idle' },
+				actions: [
+					{ type: 'pressend', completed: true, input, event, currentTarget },
+					{ type: 'press', input, event, currentTarget }
+				]
+			}),
+			cancel: ({ input, currentTarget }, { event }) => ({
+				state: { name: 'idle' },
+				actions: [{ type: 'pressend', completed: false, input, event, currentTarget }]
 			})
 		}
 	};
