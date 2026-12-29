@@ -55,7 +55,7 @@ In `onpressstart`, checking `input` narrows `event`, so `'keyboard'` gives a `Ke
 
 ## Not verified yet
 
-The tests run in Chromium only. Firefox, Safari, real phones and real screen readers are untested. iOS can also select text during a long press, which needs `user-select: none` in your styles.
+The tests run in Chromium, Firefox and WebKit through Playwright. Safari itself, real phones and real screen readers are untested. iOS can also select text during a long press, which needs `user-select: none` in your styles.
 
 ## Development
 
