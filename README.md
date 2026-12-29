@@ -68,6 +68,24 @@ You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
 
+## Changesets and releases
+
+Versions and changelogs are managed with [Changesets](https://github.com/changesets/changesets).
+
+```sh
+# describe a change; commit the file it adds to .changeset
+pnpm changeset
+
+# bump versions and update changelogs, then review and commit the result
+pnpm changeset version
+
+# tag the release commit and push it
+pnpm changeset git-tag
+git push --follow-tags
+```
+
+A change to `headless-ui` also releases `ui`, which depends on it. While versions are below 1.0, choose `minor` for breaking changes, because `major` moves a package to 1.0.0.
+
 ## Publishing
 
 Go into the `package.json` and give your package the desired name through the `"name"` option. Also consider adding a `"license"` field and point it to a `LICENSE` file which you can create from a template (one popular option is the [MIT license](https://opensource.org/license/mit/)).
