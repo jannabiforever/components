@@ -32,15 +32,30 @@ export class DialogProvider {
 	}
 }
 
-export const [getDialogProvider, setDialogProvider] = createContext<DialogProvider>();
+const [getDialogProvider, setDialogProvider, hasDialogProvider] = createContext<DialogProvider>();
+export { getDialogProvider };
 
-/** One registered dialog. Its two types reach both `open` and the content. */
+/** Lives as long as the calling component. A second one below it would allow two open dialogs. */
+export function provideDialogs() {
+	if (hasDialogProvider()) throw new Error('There is already a Dialog.Provider above this one');
+	return setDialogProvider(new DialogProvider());
+}
+
+/**
+ * One registered dialog. Its two types reach both `open` and the content.
+ *
+ * It lives exactly as long as the component that created it. Every promise from `open` settles by
+ * the time that component is destroyed, so awaiting one can never hang.
+ */
 export class DialogHandle<Data, Result> {
 	readonly #provider = getDialogProvider();
+	#mounted = false;
+	#destroyed = false;
 
 	constructor() {
 		onDestroy(() => {
-			if (this.current) this.#provider.dismiss();
+			this.#destroyed = true;
+			this.#dismiss();
 		});
 	}
 
@@ -52,9 +67,28 @@ export class DialogHandle<Data, Result> {
 		return current as { readonly data: Data; readonly settle: (result: Result) => void };
 	}
 
-	/** Resolves with the result, or `undefined` if it was dismissed. */
-	open(...args: Args<Data>): Promise<Result | undefined> {
+	/** Called by `Dialog.Content` when it mounts. Returns what to run when it unmounts. */
+	mount() {
+		if (this.#mounted) throw new Error('This dialog already has a Dialog.Content');
+		this.#mounted = true;
+		return () => {
+			this.#mounted = false;
+			this.#dismiss();
+		};
+	}
+
+	/**
+	 * Resolves with the result, or `undefined` if it was dismissed. After its component is destroyed,
+	 * for example when a request finishes late, it resolves with `undefined` and shows nothing.
+	 */
+	async open(...args: Args<Data>): Promise<Result | undefined> {
+		if (this.#destroyed) return undefined;
+		if (!this.#mounted) throw new Error('This dialog has no mounted Dialog.Content to show');
 		return new Promise((resolve) => this.#provider.show(this, args[0], resolve));
+	}
+
+	#dismiss() {
+		if (this.#provider.current?.handle === this) this.#provider.dismiss();
 	}
 }
 

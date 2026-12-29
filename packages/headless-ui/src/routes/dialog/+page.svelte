@@ -23,6 +23,7 @@
 </script>
 
 <button onclick={ask}>delete</button>
+<a href="/dialog/lifecycle">lifecycle</a>
 <p id="log">{log.join(',')}</p>
 
 <Dialog.Content of={remove}>

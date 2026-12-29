@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { DialogProvider, setDialogProvider } from './dialog.svelte.js';
+	import { provideDialogs } from './dialog.svelte.js';
 
 	let { children }: { children: Snippet } = $props();
-	const provider = setDialogProvider(new DialogProvider());
+	const provider = provideDialogs();
 </script>
 
 {@render children()}

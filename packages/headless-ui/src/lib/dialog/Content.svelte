@@ -11,6 +11,8 @@
 	} = $props();
 	const provider = getDialogProvider();
 
+	$effect(() => of.mount());
+
 	/** Rendered here, so context comes from here. Only the DOM node moves into the provider. */
 	function moveIntoShell(node: HTMLElement) {
 		const { shell } = provider;
