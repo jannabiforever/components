@@ -60,6 +60,7 @@ The tests run in Chromium only. Firefox, Safari, real phones and real screen rea
 ```sh
 pnpm dev                                # try press in a browser
 pnpm check                              # types, including the type tests in *.test-d.ts
-pnpm exec playwright install chromium   # once, before the first test run
-pnpm test                               # behaviour in a real browser
+pnpm exec playwright install            # once, before the first test run
+pnpm test                               # behaviour in Chromium, Firefox and WebKit
+pnpm test --project=chromium            # one browser
 ```
