@@ -20,10 +20,10 @@ export function accepted() {
 	);
 	effectPress(() => saveWithService.pipe(Effect.provideService(Drafts, { count: 1 })));
 
-	// The press is typed without annotations, and `input` narrows `event`.
+	// The press is typed without annotations.
 	effectPress((press) => {
 		expectTrue<Equal<typeof press.currentTarget, Element>>();
-		if (press.input === 'keyboard') expectTrue<Equal<typeof press.event, KeyboardEvent>>();
+		expectTrue<Equal<typeof press.event, MouseEvent>>();
 		return Effect.void;
 	});
 

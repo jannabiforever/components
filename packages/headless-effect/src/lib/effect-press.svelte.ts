@@ -24,6 +24,9 @@ export interface EffectPress<Target extends Element = Element> {
  * Runs an Effect on each press, one at a time, and interrupts it when the component is destroyed.
  * Wrap work that must outlive the component in `Effect.uninterruptible`.
  *
+ * To stop a native action, such as submitting a form, call `press.event.preventDefault()` before
+ * the first asynchronous step. Presses ignored while that Effect runs are stopped too.
+ *
  * Call it while a component initialises, like any other rune-based helper. A defect (an
  * unexpected throw) goes to `reportError`, the same as a throw in a DOM event handler.
  *
@@ -42,6 +45,8 @@ export function effectPress<Target extends Element = Element>(
 ): EffectPress<Target> {
 	let pending = $state(false);
 	let destroyed = false;
+	/** Whether the running press stopped the native action, such as submitting a form. */
+	let prevented = false;
 	let interrupt: (() => void) | undefined;
 
 	function cancel() {
@@ -59,7 +64,11 @@ export function effectPress<Target extends Element = Element>(
 		},
 		cancel,
 		onpress(press) {
-			if (pending || destroyed) return;
+			if (pending || destroyed) {
+				// An ignored press must not submit the form that the running one stopped.
+				if (pending && prevented) press.event.preventDefault();
+				return;
+			}
 			// Set before running, because the Effect may finish synchronously.
 			pending = true;
 			// `suspend` turns a throw in `handler` itself into a defect.
@@ -74,6 +83,7 @@ export function effectPress<Target extends Element = Element>(
 					}
 				}
 			);
+			prevented = press.event.defaultPrevented;
 		}
 	};
 }

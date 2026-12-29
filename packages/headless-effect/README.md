@@ -24,6 +24,7 @@ Runs an Effect on each press.
 
 - **Errors:** an Effect that can still fail, or still needs a service, does not compile. An unexpected throw goes to `reportError`, the same as in a DOM event handler.
 - **Repeated presses:** ignored while `pending`.
+- **`preventDefault()`:** call `press.event.preventDefault()` before the first asynchronous step, or a form has already been submitted. Presses ignored while that Effect runs are stopped too.
 - **Cancelling:** `cancel()` or destroying the component interrupts the Effect. Wrap work that must finish anyway in `Effect.uninterruptible`.
 
 ## Development
