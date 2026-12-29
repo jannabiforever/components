@@ -25,6 +25,7 @@ Reports presses from a mouse, pen, touch, keyboard or assistive technology in on
 - `onpressstart` runs when the element is held down.
 - `onpressend` runs exactly once after each start. `completed` is `false` if the press was abandoned, for example by releasing off the element or scrolling.
 - `onpress` runs after a completed press. This is the one to act on.
+- `onpresschange` runs with `true` or `false` when the element should start or stop looking pressed. It includes moving off the element and back while holding.
 
 Checking `press.input` narrows `press.event`, so `'keyboard'` gives a `KeyboardEvent`.
 

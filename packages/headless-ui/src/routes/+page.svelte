@@ -8,9 +8,11 @@
 	let clicks = $state(0);
 	let under = $state(0);
 	let log: string[] = $state([]);
+	let changes: boolean[] = $state([]);
 
 	const options = (): PressOptions<HTMLElement> => ({
 		disabled,
+		onpresschange: (pressed) => changes.push(pressed),
 		onpressstart: ({ type, input }) => log.push(`${type} ${input}`),
 		onpress: twice
 			? ({ type, input }) => log.push(`${type} ${input}`, 'press again')
@@ -45,7 +47,8 @@
 
 <h2>Log</h2>
 <p>Native clicks on the button: <output>{clicks}</output></p>
-<button onclick={() => (log = [])}>Clear</button>
+<p>Pressed look: <span data-testid="changes">{changes.join(' ')}</span></p>
+<button onclick={() => ((log = []), (changes = []))}>Clear</button>
 <ol>
 	{#each log as line, i (i)}<li>{line}</li>{/each}
 </ol>
