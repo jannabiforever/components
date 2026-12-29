@@ -174,6 +174,49 @@ test('dragging a link ends the press', async ({ page }) => {
 	await expectLog(page, abandoned('mouse'));
 });
 
+test.describe('pressed look', () => {
+	const changes = (page: Page) => page.getByTestId('changes');
+
+	test('follows the pointer off the element and back', async ({ page }) => {
+		await button(page).hover();
+		await page.mouse.down();
+		await expect(changes(page)).toHaveText('true');
+		await page.mouse.move(600, 500);
+		await expect(changes(page)).toHaveText('true false');
+		await button(page).hover();
+		await expect(changes(page)).toHaveText('true false true');
+		await page.mouse.up();
+		await expect(changes(page)).toHaveText('true false true false');
+		await expectLog(page, completed('mouse'));
+	});
+
+	test('ends once when released outside', async ({ page }) => {
+		await button(page).hover();
+		await page.mouse.down();
+		await page.mouse.move(600, 500);
+		await page.mouse.up();
+		await expectLog(page, abandoned('mouse'));
+		await expect(changes(page)).toHaveText('true false');
+	});
+
+	test('covers keys, and ends when disabled', async ({ page }) => {
+		await button(page).press('Enter');
+		await expect(changes(page)).toHaveText('true false');
+		await button(page).hover();
+		await page.mouse.down();
+		await toggle(page, 'Disabled');
+		await expect(changes(page)).toHaveText('true false true false');
+		await page.mouse.up();
+		await expectLog(page, [...completed('keyboard'), ...abandoned('mouse')]);
+	});
+
+	test('is not called for a virtual press', async ({ page }) => {
+		await button(page).evaluate((element: HTMLElement) => element.click());
+		await expectLog(page, completed('virtual'));
+		await expect(changes(page)).toHaveText('');
+	});
+});
+
 test('a click with no pointer or key is a virtual press', async ({ page }) => {
 	await button(page).evaluate((element: HTMLElement) => element.click());
 	await expectLog(page, completed('virtual'));

@@ -11,6 +11,11 @@ export type PressOptions<Target extends Element = Element> = Pick<
 	ActionProps<Target>,
 	'onpressstart' | 'onpress' | 'onpressend'
 > & {
+	/**
+	 * Runs when the element should start or stop looking pressed. Unlike `onpressend`, this includes
+	 * moving off the element and back while holding. A virtual press has no hold, so it is not called.
+	 */
+	onpresschange?: ((pressed: boolean) => void) | undefined;
 	/** Ignores new presses, and ends a current one as not completed. */
 	disabled?: boolean | null | undefined;
 };
@@ -41,6 +46,7 @@ export function press<Target extends HTMLElement>(
 		let state: PressState<Target> = { name: 'idle' };
 		/** Listens outside the element while it is held, because the end can happen anywhere. */
 		let hold: AbortController | undefined;
+		let reportedPressed = false;
 		let sawPointer = false;
 		let ignoreKeyClick = false;
 
@@ -57,11 +63,23 @@ export function press<Target extends HTMLElement>(
 			}
 
 			// The state is final by now, so a handler can safely disable or remove the element.
-			for (const action of step.actions) {
-				if (action.type === 'pressstart') options().onpressstart?.(action);
-				else if (action.type === 'pressend') options().onpressend?.(action);
-				else options().onpress?.(action);
+			try {
+				for (const action of step.actions) {
+					if (action.type === 'pressstart') options().onpressstart?.(action);
+					else if (action.type === 'pressend') options().onpressend?.(action);
+					else options().onpress?.(action);
+				}
+			} finally {
+				// Even if a handler throws, or the element would be left looking pressed.
+				reportPressed();
 			}
+		}
+
+		function reportPressed() {
+			const pressed = state.name === 'pointerinside' || state.name === 'keyheld';
+			if (pressed === reportedPressed) return;
+			reportedPressed = pressed;
+			options().onpresschange?.(pressed);
 		}
 
 		function listenForEnd() {
