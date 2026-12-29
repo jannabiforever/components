@@ -35,6 +35,18 @@ type Stuck = {
 }[Held];
 expectNever<Stuck>();
 
+/** Signals other than `click` that press, which would run ahead of the browser. */
+type EarlyPress = {
+	[Name in PressStateName]: {
+		[Type in keyof PressRules[Name]]: Type extends 'click'
+			? never
+			: 'press' extends Kinds<Effects<Name, Type>>[number]
+				? [Name, Type]
+				: never;
+	}[keyof PressRules[Name]];
+}[PressStateName];
+expectNever<EarlyPress>();
+
 type Button = HTMLButtonElement;
 
 const machine = createPressMachine<Button>();

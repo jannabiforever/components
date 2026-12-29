@@ -1,4 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
+import { on } from 'svelte/events';
 import type { ActionProps } from './actions.js';
 import {
 	createPressMachine,
@@ -27,8 +28,11 @@ export type PressOptions<Target extends Element = Element> = Pick<
  * <button {@attach press(() => ({ onpress, disabled }))}>Save</button>
  * ```
  *
- * It adds no role, focus or `disabled` attribute, so prefer a native `<button>`. Native behaviour,
- * such as submitting a form or following a link, still happens.
+ * `onpress` runs on the browser's own click, so it follows what the browser counts as one:
+ * `preventDefault()`, `stopPropagation()` and native disabling all work as they do for `onclick`.
+ *
+ * It adds no role, focus or `disabled` attribute, so prefer a native `<button>`. On any other
+ * element, Enter and Space make a click, as they do on a button.
  */
 export function press<Target extends HTMLElement>(
 	options: () => PressOptions<Target>
@@ -47,19 +51,22 @@ export function press<Target extends HTMLElement>(
 		/** Listens outside the element while it is held, because the end can happen anywhere. */
 		let hold: AbortController | undefined;
 		let reportedPressed = false;
-		let sawPointer = false;
-		let ignoreKeyClick = false;
+		let noClickTimer: ReturnType<typeof setTimeout> | undefined;
 
 		function send(signal: PressSignal<Target>) {
 			const step = nextPress(machine, state, signal);
 			if (!step) return;
 
 			state = step.state;
-			if (state.name === 'idle') {
+			clearTimeout(noClickTimer);
+			if (state.name === 'idle' || state.name === 'released') {
 				hold?.abort();
 				hold = undefined;
 			} else {
 				hold ??= listenForEnd();
+			}
+			if (state.name === 'released') {
+				noClickTimer = setTimeout(clickAfterTouch, CLICK_WAIT);
 			}
 
 			// The state is final by now, so a handler can safely disable or remove the element.
@@ -73,6 +80,20 @@ export function press<Target extends HTMLElement>(
 				// Even if a handler throws, or the element would be left looking pressed.
 				reportPressed();
 			}
+		}
+
+		/**
+		 * A touch gets no click after a long hold, after leaving and coming back, or with a second
+		 * finger down. It was still released on the element, so click for it.
+		 */
+		function clickAfterTouch() {
+			if (state.name === 'released' && state.input === 'touch') element.click();
+			cancelRelease();
+		}
+
+		/** No click reached the element after the release, so it was not a press. */
+		function cancelRelease() {
+			if (state.name === 'released') send({ type: 'cancel', event: undefined });
 		}
 
 		function reportPressed() {
@@ -90,9 +111,7 @@ export function press<Target extends HTMLElement>(
 			view.addEventListener(
 				'pointerup',
 				(event) => {
-					if (!isHeldPointer(event)) return;
-					if (event.pointerType === 'touch') blockClickThrough(event.pointerId);
-					sendPointer('pointerup', event);
+					if (isHeldPointer(event)) sendPointer('pointerup', event);
 				},
 				on
 			);
@@ -108,8 +127,8 @@ export function press<Target extends HTMLElement>(
 				(event) => {
 					if (state.name !== 'keyheld') return;
 					if (event.key === state.key) {
-						ignoreNextKeyClick();
 						send({ type: 'keyup', event });
+						if (!keysOf(element).native) element.click();
 					} else if (event.key === 'Meta') {
 						// macOS sends no keyup for a key released while Command is down.
 						cancel(event);
@@ -144,41 +163,16 @@ export function press<Target extends HTMLElement>(
 			}
 		}
 
-		/**
-		 * The click after a touch goes to whatever is under the finger by then. If a handler removed
-		 * or covered the element, that is something the user did not press.
-		 */
-		function blockClickThrough(pointerId: number) {
-			const controller = new AbortController();
-			const on = { capture: true, signal: controller.signal };
-			view.addEventListener('pointerdown', () => controller.abort(), on);
-			view.addEventListener(
-				'click',
-				(event) => {
-					// Older browsers have no `pointerId` on a click.
-					if ((event.pointerId ?? pointerId) !== pointerId) return;
-					controller.abort();
-					if (event.target instanceof view.Node && element.contains(event.target)) return;
-					event.preventDefault();
-					event.stopImmediatePropagation();
-				},
-				on
-			);
-		}
+		// Svelte's `on` runs these in order with `onclick` and the like, which Svelte handles at the root.
+		const untilDetached = { signal: listeners.signal };
 
-		/** The browser clicks a native button right after keyup, in the same task. */
-		function ignoreNextKeyClick() {
-			ignoreKeyClick = true;
-			setTimeout(() => (ignoreKeyClick = false));
-		}
-
-		const on = { signal: listeners.signal };
-
-		element.addEventListener(
+		on(
+			element,
 			'pointerdown',
 			(event) => {
 				if (event.button !== 0 || !isPointerInput(event.pointerType)) return;
-				sawPointer = true;
+				if (element.matches(':disabled')) return;
+				cancelRelease();
 				// Touch is captured by default, which would hide leaving the element.
 				if (element.hasPointerCapture(event.pointerId)) {
 					element.releasePointerCapture(event.pointerId);
@@ -190,42 +184,58 @@ export function press<Target extends HTMLElement>(
 					currentTarget: element
 				});
 			},
-			on
+			untilDetached
 		);
 		for (const type of ['pointerleave', 'pointerenter'] as const) {
-			element.addEventListener(
+			on(
+				element,
 				type,
 				(event) => {
 					if (isHeldPointer(event)) sendPointer(type, event);
 				},
-				on
+				untilDetached
 			);
 		}
 
-		element.addEventListener(
+		on(
+			element,
 			'keydown',
 			(event) => {
-				if (event.target !== element || !pressesWith(element, event.key)) return;
+				if (event.target !== element || event.defaultPrevented) return;
+				const { native, keys } = keysOf(element);
+				if (!keys.includes(event.key)) return;
 				// Stop the page from scrolling. Native controls handle this themselves.
-				if (event.key === ' ' && !element.matches(NATIVE)) event.preventDefault();
-				if (event.repeat) return ignoreNextKeyClick();
-				if (event.metaKey) return;
+				if (event.key === ' ' && !native) event.preventDefault();
+				if (event.repeat) {
+					// A held Enter would click again and again, even on an element focused by its first click.
+					if (state.name !== 'keyheld') event.preventDefault();
+					return;
+				}
+				// macOS sends no keyup for a key released while Command is down.
+				if (event.key === ' ' && event.metaKey) return;
+				cancelRelease();
 				send({ type: 'keydown', event, currentTarget: element });
+				if (event.key === 'Enter' && !native && state.name === 'keyheld') element.click();
 			},
-			on
+			untilDetached
 		);
 
-		element.addEventListener(
+		on(
+			element,
 			'click',
-			(event) => {
-				const pointerType = 'pointerType' in event ? event.pointerType : '';
-				// `detail` counts pointer clicks, for browsers whose click has no `pointerType`.
-				const fromPointer = isPointerInput(pointerType) || (event.detail > 0 && sawPointer);
-				sawPointer = false;
-				if (fromPointer || ignoreKeyClick) return;
-				send({ type: 'virtualclick', event, currentTarget: element });
+			(event) => send({ type: 'click', event, currentTarget: element }),
+			untilDetached
+		);
+
+		view.addEventListener(
+			'click',
+			() => {
+				if (state.name !== 'released') return;
+				// The click came. If it is stopped or lands elsewhere, do not make another.
+				clearTimeout(noClickTimer);
+				noClickTimer = setTimeout(cancelRelease);
 			},
-			on
+			{ capture: true, signal: listeners.signal }
 		);
 
 		return () => {
@@ -235,13 +245,34 @@ export function press<Target extends HTMLElement>(
 	};
 }
 
-const NATIVE = 'button, input, summary, a[href]';
+/**
+ * How long to wait for the click after a release. Mouse and key clicks come at once, but a touch
+ * click can take 300 ms on a page that allows double-tap zoom.
+ */
+const CLICK_WAIT = 350;
+
+const BOTH = ['Enter', ' '];
+
+/** The keys that press an element, and whether the browser makes the click for them. */
+function keysOf(element: HTMLElement): { native: boolean; keys: readonly string[] } {
+	if (element.matches('a[href], area[href]')) return { native: true, keys: ['Enter'] };
+	if (element.matches('input:is([type=checkbox], [type=radio])')) {
+		return { native: true, keys: [' '] };
+	}
+	if (
+		element.matches(
+			'button, summary, input:is([type=button], [type=submit], [type=reset], [type=image], [type=file], [type=color])'
+		)
+	) {
+		return { native: true, keys: BOTH };
+	}
+	// Keys type or choose here, so they are not presses.
+	if (element.matches('input, textarea, select') || element.isContentEditable) {
+		return { native: true, keys: [] };
+	}
+	return { native: false, keys: BOTH };
+}
 
 function isPointerInput(type: unknown): type is 'mouse' | 'pen' | 'touch' {
 	return type === 'mouse' || type === 'pen' || type === 'touch';
-}
-
-/** Links follow Enter only. Space scrolls the page, as on any link. */
-function pressesWith(element: Element, key: string) {
-	return key === 'Enter' || (key === ' ' && !element.matches('a[href]'));
 }

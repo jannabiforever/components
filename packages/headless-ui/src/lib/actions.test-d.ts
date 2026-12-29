@@ -14,23 +14,30 @@ expectTrue<Equal<keyof ActionProps & keyof HTMLButtonAttributes, never>>();
 export const button: ActionProps<HTMLButtonElement> = {
 	onpress(press) {
 		expectTrue<Equal<typeof press.currentTarget, HTMLButtonElement>>();
-		if (press.input === 'keyboard') return press.event.key;
-		if (press.input === 'virtual') return press.event.detail;
-		return press.event.pointerId;
+		expectTrue<Equal<typeof press.event, MouseEvent>>();
+	},
+	onpressstart(start) {
+		if (start.input === 'keyboard') return void start.event.key;
+		if (start.input === 'virtual') return void start.event.detail;
+		return void start.event.pointerId;
 	},
 	onpressend(end) {
 		if (!end.completed) {
 			expectTrue<Equal<typeof end.event, Event | undefined>>();
-		} else if (end.input === 'touch') {
-			expectTrue<Equal<typeof end.event, PointerEvent>>();
+		} else {
+			expectTrue<Equal<typeof end.event, MouseEvent>>();
 		}
 	},
 	onhoverstart: undefined
 };
 
 export const wrong: ActionProps<HTMLButtonElement> = {
-	onpress(press) {
+	onpressstart(start) {
 		// @ts-expect-error `key` needs `input` narrowed to 'keyboard' first
+		void start.event.key;
+	},
+	onpress(press) {
+		// @ts-expect-error a press is always a click, even from a key
 		void press.event.key;
 		// @ts-expect-error not an input
 		void (press.input === 'finger');

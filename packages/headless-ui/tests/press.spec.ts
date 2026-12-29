@@ -110,6 +110,32 @@ test.describe('touch', () => {
 		await send('touchEnd', []);
 		await expectLog(page, completed('touch'));
 	});
+
+	test('leave and come back counts once', async ({ page }) => {
+		const send = await touch(page);
+		const at = await center(custom(page));
+		await custom(page).evaluate((element) => (element.style.touchAction = 'none'));
+		await send('touchStart', at);
+		await send('touchMove', { x: 600, y: 500 });
+		await expect(page.getByTestId('changes')).toHaveText('true false');
+		await send('touchMove', at);
+		await send('touchEnd');
+		await page.waitForTimeout(500);
+		await expectLog(page, completed('touch'));
+	});
+
+	test('a long hold counts once', async ({ page }) => {
+		// Stands in for iOS, which sends no contextmenu event here and no click.
+		await button(page).evaluate(() =>
+			window.addEventListener('contextmenu', (event) => event.stopImmediatePropagation(), true)
+		);
+		const send = await touch(page);
+		await send('touchStart', await center(button(page)));
+		await page.waitForTimeout(1200);
+		await send('touchEnd');
+		await page.waitForTimeout(500);
+		await expectLog(page, completed('touch'));
+	});
 });
 
 test.describe('keyboard', () => {
@@ -131,6 +157,21 @@ test.describe('keyboard', () => {
 		for (let i = 0; i < 4; i++) await page.keyboard.down('Enter');
 		await page.keyboard.up('Enter');
 		await expectLog(page, completed('keyboard'));
+		await expect(page.locator('output')).toHaveText('1');
+	});
+
+	test('Enter presses on the way down, and Space on the way up', async ({ page }) => {
+		for (const target of [button(page), custom(page)]) {
+			await page.getByRole('button', { name: 'Clear' }).click();
+			await target.focus();
+			await page.keyboard.down('Enter');
+			await expectLog(page, completed('keyboard'));
+			await page.keyboard.up('Enter');
+			await page.keyboard.down('Space');
+			await expectLog(page, [...completed('keyboard'), 'pressstart keyboard']);
+			await page.keyboard.up('Space');
+			await expectLog(page, [...completed('keyboard'), ...completed('keyboard')]);
+		}
 	});
 
 	test('links follow Enter only', async ({ page }) => {
@@ -143,19 +184,40 @@ test.describe('keyboard', () => {
 
 	test('losing focus or the window ends the press', async ({ page }) => {
 		await custom(page).focus();
-		await page.keyboard.down('Enter');
+		await page.keyboard.down('Space');
 		await link(page).focus();
-		await page.keyboard.up('Enter');
+		await page.keyboard.up('Space');
 		await expectLog(page, abandoned('keyboard'));
 
 		await custom(page).focus();
-		await page.keyboard.down('Enter');
+		await page.keyboard.down('Space');
 		await page.evaluate(() => window.dispatchEvent(new FocusEvent('blur')));
 		// The key is still down, so it repeats.
-		await page.keyboard.down('Enter');
-		await page.keyboard.up('Enter');
+		await page.keyboard.down('Space');
+		await page.keyboard.up('Space');
 		await expectLog(page, [...abandoned('keyboard'), ...abandoned('keyboard')]);
 	});
+});
+
+test('releasing Command ends a key press, because macOS hides the other keyup', async ({ page }) => {
+	await custom(page).focus();
+	await page.keyboard.down('Space');
+	await page.keyboard.down('Meta');
+	await page.keyboard.up('Meta');
+	await expectLog(page, abandoned('keyboard'));
+	await page.keyboard.up('Space');
+	await expectLog(page, abandoned('keyboard'));
+});
+
+test('a virtual press still counts after an abandoned one', async ({ page }) => {
+	await button(page).hover();
+	await page.mouse.down();
+	await page.mouse.move(600, 500);
+	await page.mouse.up();
+	await button(page).evaluate((element) =>
+		element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+	);
+	await expectLog(page, [...abandoned('mouse'), ...completed('virtual')]);
 });
 
 test('a new handler during a press does not end it', async ({ page }) => {
@@ -199,8 +261,8 @@ test.describe('pressed look', () => {
 		await expect(changes(page)).toHaveText('true false');
 	});
 
-	test('covers keys, and ends when disabled', async ({ page }) => {
-		await button(page).press('Enter');
+	test('covers Space, and ends when disabled', async ({ page }) => {
+		await button(page).press('Space');
 		await expect(changes(page)).toHaveText('true false');
 		await button(page).hover();
 		await page.mouse.down();
