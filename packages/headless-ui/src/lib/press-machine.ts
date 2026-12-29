@@ -1,6 +1,6 @@
 /**
- * The rules of a press, as types. `PressRules` is the single source: `PressMachine` is derived
- * from it, so an implementation that breaks a rule does not compile.
+ * The rules of a press. `PressRules` is the single source: `PressMachine` is derived from it, so
+ * an implementation that breaks a rule does not compile.
  *
  * Types cannot control what the browser sends. The code that turns DOM events into signals must:
  * - drop signals from a pointer or key other than the one in the state
@@ -134,4 +134,105 @@ export type PressMachine<Target extends Element = Element> = {
 				: never
 			: null;
 	};
+};
+
+export function createPressMachine<Target extends Element>(): PressMachine<Target> {
+	return {
+		idle: {
+			pointerdown: (_, { input, event, currentTarget }) => ({
+				state: { name: 'pointerinside', input, pointerId: event.pointerId, currentTarget },
+				actions: [{ type: 'pressstart', input, event, currentTarget }]
+			}),
+			pointerleave: null,
+			pointerenter: null,
+			pointerup: null,
+			keydown: (_, { event, currentTarget }) => ({
+				state: { name: 'keyheld', key: event.key, currentTarget },
+				actions: [{ type: 'pressstart', input: 'keyboard', event, currentTarget }]
+			}),
+			keyup: null,
+			virtualclick: (state, { event, currentTarget }) => ({
+				state,
+				actions: [
+					{ type: 'pressstart', input: 'virtual', event, currentTarget },
+					{ type: 'pressend', completed: true, input: 'virtual', event, currentTarget },
+					{ type: 'press', input: 'virtual', event, currentTarget }
+				]
+			}),
+			cancel: null
+		},
+		pointerinside: {
+			pointerdown: null,
+			pointerleave: (state) => ({ state: { ...state, name: 'pointeroutside' }, actions: [] }),
+			pointerenter: null,
+			pointerup: ({ input, currentTarget }, { event }) => ({
+				state: { name: 'idle' },
+				actions: [
+					{ type: 'pressend', completed: true, input, event, currentTarget },
+					{ type: 'press', input, event, currentTarget }
+				]
+			}),
+			keydown: null,
+			keyup: null,
+			virtualclick: null,
+			cancel: ({ input, currentTarget }, { event }) => ({
+				state: { name: 'idle' },
+				actions: [{ type: 'pressend', completed: false, input, event, currentTarget }]
+			})
+		},
+		pointeroutside: {
+			pointerdown: null,
+			pointerleave: null,
+			pointerenter: (state) => ({ state: { ...state, name: 'pointerinside' }, actions: [] }),
+			pointerup: ({ input, currentTarget }, { event }) => ({
+				state: { name: 'idle' },
+				actions: [{ type: 'pressend', completed: false, input, event, currentTarget }]
+			}),
+			keydown: null,
+			keyup: null,
+			virtualclick: null,
+			cancel: ({ input, currentTarget }, { event }) => ({
+				state: { name: 'idle' },
+				actions: [{ type: 'pressend', completed: false, input, event, currentTarget }]
+			})
+		},
+		keyheld: {
+			pointerdown: null,
+			pointerleave: null,
+			pointerenter: null,
+			pointerup: null,
+			keydown: null,
+			keyup: ({ currentTarget }, { event }) => ({
+				state: { name: 'idle' },
+				actions: [
+					{ type: 'pressend', completed: true, input: 'keyboard', event, currentTarget },
+					{ type: 'press', input: 'keyboard', event, currentTarget }
+				]
+			}),
+			virtualclick: null,
+			cancel: ({ currentTarget }, { event }) => ({
+				state: { name: 'idle' },
+				actions: [{ type: 'pressend', completed: false, input: 'keyboard', event, currentTarget }]
+			})
+		}
+	};
+}
+
+/** The step for a signal, or `undefined` if the state ignores it. */
+export function nextPress<Target extends Element>(
+	machine: PressMachine<Target>,
+	state: PressState<Target>,
+	signal: PressSignal<Target>
+): AnyPressStep<Target> | undefined {
+	// TypeScript cannot follow that `state` and `signal` match the entry they were just used to look
+	// up. This is the only cast.
+	const transition = machine[state.name][signal.type] as
+		| ((state: PressState<Target>, signal: PressSignal<Target>) => AnyPressStep<Target>)
+		| null;
+	return transition?.(state, signal);
+}
+
+type AnyPressStep<Target extends Element> = {
+	readonly state: PressState<Target>;
+	readonly actions: readonly (PressStart<Target> | PressEnd<Target> | Press<Target>)[];
 };

@@ -1,0 +1,198 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+const completed = (input: string) => [
+	`pressstart ${input}`,
+	`pressend ${input} completed`,
+	`press ${input}`
+];
+const abandoned = (input: string) => [`pressstart ${input}`, `pressend ${input} abandoned`];
+
+const button = (page: Page) => page.getByRole('button', { name: 'Button', exact: true });
+const custom = (page: Page) => page.getByRole('button', { name: 'Custom button' });
+const link = (page: Page) => page.getByRole('link', { name: 'Link' });
+const toggle = (page: Page, name: string) =>
+	page.getByLabel(name).evaluate((input: HTMLInputElement) => input.click());
+
+/** Waits first, so that a late or repeated action would be caught. */
+async function expectLog(page: Page, lines: string[]) {
+	await page.waitForTimeout(50);
+	await expect(page.getByRole('listitem')).toHaveText(lines);
+}
+
+async function center(target: Locator) {
+	const box = await target.boundingBox();
+	if (!box) throw new Error('not visible');
+	return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+async function touch(page: Page) {
+	const session = await page.context().newCDPSession(page);
+	return (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', at?: { x: number; y: number }) =>
+		session.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
+}
+
+test.beforeEach(async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+});
+
+test.describe('mouse', () => {
+	test('press', async ({ page }) => {
+		await button(page).click();
+		await expectLog(page, completed('mouse'));
+		await expect(page.locator('output')).toHaveText('1');
+	});
+
+	test('release outside', async ({ page }) => {
+		await button(page).hover();
+		await page.mouse.down();
+		await page.mouse.move(600, 500);
+		await page.mouse.up();
+		await expectLog(page, abandoned('mouse'));
+	});
+
+	test('leave and come back', async ({ page }) => {
+		await button(page).hover();
+		await page.mouse.down();
+		await page.mouse.move(600, 500);
+		await button(page).hover();
+		await page.mouse.up();
+		await expectLog(page, completed('mouse'));
+	});
+
+	test('ignores the other button, and a release that started outside', async ({ page }) => {
+		await button(page).click({ button: 'right' });
+		await page.mouse.move(600, 500);
+		await page.mouse.down();
+		await button(page).hover();
+		await page.mouse.up();
+		await expectLog(page, []);
+	});
+});
+
+test.describe('touch', () => {
+	test.use({ hasTouch: true });
+
+	test('tap counts once', async ({ page }) => {
+		await button(page).tap();
+		await page.waitForTimeout(400);
+		await expectLog(page, completed('touch'));
+		await expect(page.locator('output')).toHaveText('1');
+	});
+
+	test('a tap that removes the element does not click what is under it', async ({ page }) => {
+		await page.getByRole('button', { name: 'Close' }).tap();
+		await page.waitForTimeout(400);
+		await expect(page.getByRole('button', { name: 'Close' })).toBeHidden();
+		await expectLog(page, []);
+		await expect(page.getByTestId('under')).toHaveText('0');
+	});
+
+	test('cancelled by the browser', async ({ page }) => {
+		const send = await touch(page);
+		await send('touchStart', await center(button(page)));
+		await send('touchCancel');
+		await expectLog(page, abandoned('touch'));
+	});
+
+	test('a second finger does not end the press', async ({ page }) => {
+		const at = await center(button(page));
+		const session = await page.context().newCDPSession(page);
+		const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: object[]) =>
+			session.send('Input.dispatchTouchEvent', { type, touchPoints } as never);
+		await send('touchStart', [{ ...at, id: 1 }]);
+		await send('touchStart', [
+			{ ...at, id: 1 },
+			{ x: 600, y: 500, id: 2 }
+		]);
+		// Leaving a finger out of the list lifts it.
+		await send('touchMove', [{ ...at, id: 1 }]);
+		await expectLog(page, ['pressstart touch']);
+		await send('touchEnd', []);
+		await expectLog(page, completed('touch'));
+	});
+});
+
+test.describe('keyboard', () => {
+	for (const key of ['Enter', 'Space']) {
+		test(`${key} on a native button`, async ({ page }) => {
+			await button(page).press(key);
+			await expectLog(page, completed('keyboard'));
+			await expect(page.locator('output')).toHaveText('1');
+		});
+
+		test(`${key} on a custom button`, async ({ page }) => {
+			await custom(page).press(key);
+			await expectLog(page, completed('keyboard'));
+		});
+	}
+
+	test('holding a key is one press', async ({ page }) => {
+		await button(page).focus();
+		for (let i = 0; i < 4; i++) await page.keyboard.down('Enter');
+		await page.keyboard.up('Enter');
+		await expectLog(page, completed('keyboard'));
+	});
+
+	test('links follow Enter only', async ({ page }) => {
+		await link(page).press('Space');
+		await expectLog(page, []);
+		await link(page).press('Enter');
+		await expectLog(page, completed('keyboard'));
+		expect(page.url()).toContain('#link');
+	});
+
+	test('losing focus or the window ends the press', async ({ page }) => {
+		await custom(page).focus();
+		await page.keyboard.down('Enter');
+		await link(page).focus();
+		await page.keyboard.up('Enter');
+		await expectLog(page, abandoned('keyboard'));
+
+		await custom(page).focus();
+		await page.keyboard.down('Enter');
+		await page.evaluate(() => window.dispatchEvent(new FocusEvent('blur')));
+		// The key is still down, so it repeats.
+		await page.keyboard.down('Enter');
+		await page.keyboard.up('Enter');
+		await expectLog(page, [...abandoned('keyboard'), ...abandoned('keyboard')]);
+	});
+});
+
+test('a new handler during a press does not end it', async ({ page }) => {
+	await button(page).hover();
+	await page.mouse.down();
+	await toggle(page, 'Count twice');
+	await page.mouse.up();
+	await expectLog(page, [...completed('mouse'), 'press again']);
+});
+
+test('dragging a link ends the press', async ({ page }) => {
+	await link(page).hover();
+	await page.mouse.down();
+	await page.mouse.move(400, 400, { steps: 10 });
+	await page.mouse.up();
+	await expectLog(page, abandoned('mouse'));
+});
+
+test('a click with no pointer or key is a virtual press', async ({ page }) => {
+	await button(page).evaluate((element: HTMLElement) => element.click());
+	await expectLog(page, completed('virtual'));
+});
+
+test('disabling or removing the element ends the press once', async ({ page }) => {
+	await button(page).hover();
+	await page.mouse.down();
+	await toggle(page, 'Disabled');
+	await page.mouse.up();
+	await expectLog(page, abandoned('mouse'));
+
+	await button(page).click();
+	await expectLog(page, abandoned('mouse'));
+
+	await toggle(page, 'Disabled');
+	await button(page).hover();
+	await page.mouse.down();
+	await toggle(page, 'Show button');
+	await page.mouse.up();
+	await expectLog(page, [...abandoned('mouse'), ...abandoned('mouse')]);
+});
