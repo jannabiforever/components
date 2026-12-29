@@ -32,6 +32,7 @@ test('removing the owner settles it, and a late open shows nothing', async ({ pa
 	await page.getByRole('button', { name: 'open then remove owner' }).click();
 	await expect(page.locator(shown)).toHaveCount(1);
 	await expect(page.locator(shown)).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'open then remove owner' })).toBeFocused();
 	await expect(page.locator('pre')).toHaveText('result:undefined');
 	await page.getByRole('button', { name: 'open late' }).click();
 	await expect(page.locator('pre')).toHaveText('result:undefined\nresult:undefined');
@@ -43,6 +44,7 @@ test('removing the content settles it, and opening without content fails', async
 	await page.getByRole('button', { name: 'open then remove content' }).click();
 	await expect(page.locator(shown)).toHaveCount(1);
 	await expect(page.locator(shown)).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'open then remove content' })).toBeFocused();
 	await expect(page.locator('pre')).toHaveText('result:undefined');
 	await page.getByRole('button', { name: 'open', exact: true }).click();
 	await expect(page.locator('pre')).toContainText('error:This dialog has no mounted Dialog.Content');
