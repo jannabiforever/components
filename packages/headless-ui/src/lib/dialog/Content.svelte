@@ -1,6 +1,6 @@
 <script lang="ts" generics="Data, Result">
 	import type { Snippet } from 'svelte';
-	import { getDialogProvider, type DialogHandle } from './dialog.svelte.js';
+	import type { DialogHandle, OpenDialog } from './dialog.svelte.js';
 
 	let {
 		of,
@@ -9,23 +9,26 @@
 		of: DialogHandle<Data, Result>;
 		children: Snippet<[data: Data, close: (result: Result) => void]>;
 	} = $props();
-	const provider = getDialogProvider();
+	// A derived, so that another dialog opening or closing does not show this one again.
+	const current = $derived(of.current);
 
 	$effect(() => of.mount());
 
 	/** Rendered here, so context comes from here. Only the DOM node moves into the provider. */
-	function moveIntoShell(node: HTMLElement) {
-		const { shell } = provider;
-		if (!shell) return;
-		shell.close();
-		shell.append(node);
-		shell.showModal();
-		return () => shell.close();
+	function moveIntoShell(dialog: OpenDialog<Data, Result>) {
+		return (node: HTMLElement) => {
+			const { shell } = dialog;
+			if (!shell) return;
+			shell.append(node);
+			shell.showModal();
+		};
 	}
 </script>
 
-{#if of.current}
-	<div style="display: contents" {@attach moveIntoShell}>
-		{@render children(of.current.data, of.current.settle)}
-	</div>
-{/if}
+{#key current}
+	{#if current}
+		<div style="display: contents" {@attach moveIntoShell(current)}>
+			{@render children(current.data, of.settle)}
+		</div>
+	{/if}
+{/key}

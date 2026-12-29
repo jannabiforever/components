@@ -1,44 +1,24 @@
-import { createContext, onDestroy } from 'svelte';
+import { onDestroy } from 'svelte';
+import { getLayerStack, type Layer } from '../layers/stack.svelte.js';
 
 type Args<Data> = [Data] extends [void] ? [] : [data: Data];
 
-/** The open dialog. There is at most one. */
-type Current = {
-	readonly handle: DialogHandle<any, any>;
-	readonly data: unknown;
-	readonly settle: (result: any) => void;
-};
-
-/** Shared by everything under one `Dialog.Provider`. */
-export class DialogProvider {
-	current = $state.raw<Current>();
+/** One open dialog. */
+export class OpenDialog<Data = any, Result = any> implements Layer {
+	readonly kind = 'dialog';
+	/** The element that shows it, set by the provider. */
 	shell = $state.raw<HTMLDialogElement>();
 
-	show(handle: Current['handle'], data: unknown, resolve: (result: any) => void) {
-		this.dismiss();
-		const entry: Current = {
-			handle,
-			data,
-			settle: (result) => {
-				if (this.current === entry) this.current = undefined;
-				resolve(result);
-			}
-		};
-		this.current = entry;
+	constructor(
+		readonly handle: DialogHandle<Data, Result>,
+		readonly data: Data,
+		readonly closed: (result: Result | undefined) => void
+	) {}
+
+	hide() {
+		// Closing, rather than only removing the element, gives focus back.
+		this.shell?.close();
 	}
-
-	dismiss() {
-		this.current?.settle(undefined);
-	}
-}
-
-const [getDialogProvider, setDialogProvider, hasDialogProvider] = createContext<DialogProvider>();
-export { getDialogProvider };
-
-/** Lives as long as the calling component. A second one below it would allow two open dialogs. */
-export function provideDialogs() {
-	if (hasDialogProvider()) throw new Error('There is already a Dialog.Provider above this one');
-	return setDialogProvider(new DialogProvider());
 }
 
 /**
@@ -48,23 +28,25 @@ export function provideDialogs() {
  * the time that component is destroyed, so awaiting one can never hang.
  */
 export class DialogHandle<Data, Result> {
-	readonly #provider = getDialogProvider();
+	readonly #stack = getLayerStack();
+	/** The last one opened. It may be closed already. */
+	#latest: OpenDialog<Data, Result> | undefined;
 	#mounted = false;
 	#destroyed = false;
 
 	constructor() {
 		onDestroy(() => {
 			this.#destroyed = true;
-			this.#dismiss();
+			this.#close();
 		});
 	}
 
-	/** Set only while this dialog is the open one. */
+	/** Set only while this dialog is open. */
 	get current() {
-		const current = this.#provider.current;
-		if (current?.handle !== this) return undefined;
-		// Only this handle's `open` can have stored it, so the types are the ones given here.
-		return current as { readonly data: Data; readonly settle: (result: Result) => void };
+		// Only this handle's `open` can have added it, so the types are the ones given here.
+		return this.#stack.layers.find(
+			(layer) => layer instanceof OpenDialog && layer.handle === this
+		) as OpenDialog<Data, Result> | undefined;
 	}
 
 	/** Called by `Dialog.Content` when it mounts. Returns what to run when it unmounts. */
@@ -73,22 +55,32 @@ export class DialogHandle<Data, Result> {
 		this.#mounted = true;
 		return () => {
 			this.#mounted = false;
-			this.#dismiss();
+			this.#close();
 		};
 	}
 
 	/**
+	 * Shows the dialog above any layers that are open. If it is open already, that showing is
+	 * dismissed first.
+	 *
 	 * Resolves with the result, or `undefined` if it was dismissed. After its component is destroyed,
 	 * for example when a request finishes late, it resolves with `undefined` and shows nothing.
 	 */
 	async open(...args: Args<Data>): Promise<Result | undefined> {
 		if (this.#destroyed) return undefined;
 		if (!this.#mounted) throw new Error('This dialog has no mounted Dialog.Content to show');
-		return new Promise((resolve) => this.#provider.show(this, args[0], resolve));
+		this.#close();
+		return new Promise((resolve) => {
+			this.#latest = new OpenDialog(this, args[0] as Data, resolve);
+			this.#stack.open(this.#latest);
+		});
 	}
 
-	#dismiss() {
-		if (this.#provider.current?.handle === this) this.#provider.dismiss();
+	/** Closes the dialog with a result. */
+	settle = (result: Result) => this.#close(result);
+
+	#close(result?: Result) {
+		if (this.#latest) this.#stack.close(this.#latest, result);
 	}
 }
 

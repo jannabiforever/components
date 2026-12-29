@@ -1,16 +1,25 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { provideDialogs } from './dialog.svelte.js';
+	import type { EscapeRules } from '../layers/rules.js';
+	import { provideLayerStack } from '../layers/stack.svelte.js';
+	import { OpenDialog } from './dialog.svelte.js';
 
-	let { children }: { children: Snippet } = $props();
-	const provider = provideDialogs();
+	let {
+		escape,
+		children
+	}: {
+		/** What Escape does for each pair of layers. There is no default, so the choice is visible. */
+		escape: EscapeRules;
+		children: Snippet;
+	} = $props();
+	const stack = provideLayerStack(() => escape);
+	const dialogs = $derived(stack.layers.filter((layer) => layer instanceof OpenDialog));
 </script>
 
+<svelte:window onkeydown={(event) => stack.onkeydown(event)} />
+
 {@render children()}
-<dialog
-	bind:this={provider.shell}
-	onclose={(event) => {
-		// Replacing the content closes and reopens the element, so check that it stayed closed.
-		if (!event.currentTarget.open) provider.dismiss();
-	}}
-></dialog>
+{#each dialogs as dialog (dialog)}
+	<!-- The browser can close it too, such as from a form with method="dialog". -->
+	<dialog bind:this={dialog.shell} onclose={() => stack.close(dialog)}></dialog>
+{/each}

@@ -13,11 +13,6 @@ test('keeps context, focus and results', async ({ page }) => {
 	await opener.click();
 	await page.keyboard.press('Escape');
 	await expect(page.locator('#log')).toHaveText('true,undefined');
-	await opener.click();
-	await page.getByRole('button', { name: 'other' }).click();
-	await expect(page.locator(shown)).toHaveCount(1);
-	await expect(page.locator(shown)).toContainText('About');
-	await expect(page.locator('#log')).toHaveText('true,undefined,undefined');
 });
 
 test('navigating away in the app closes an open dialog', async ({ page }) => {

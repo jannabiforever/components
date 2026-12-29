@@ -2,6 +2,10 @@
 	import * as Dialog from '#lib/dialog/index.js';
 	import Child from './Child.svelte';
 
+	const escape = {
+		dialog: { dialog: 'stop', popover: 'stop' },
+		popover: { dialog: 'stop', popover: 'stop' }
+	} as const;
 	let child = $state(true);
 	let content = $state(true);
 	let nested = $state(false);
@@ -31,6 +35,6 @@
 {#if child}<Child bind:this={instance} {log} {content} />{/if}
 
 <svelte:boundary onerror={(error) => log(`error:${(error as Error).message}`)}>
-	{#if nested}<Dialog.Provider>nested</Dialog.Provider>{/if}
+	{#if nested}<Dialog.Provider {escape}>nested</Dialog.Provider>{/if}
 	{#snippet failed()}failed{/snippet}
 </svelte:boundary>
