@@ -41,16 +41,29 @@ export class LayerStack {
 		layer.closed(result);
 	}
 
-	/**
-	 * Decides Escape here instead of leaving it to the browser. Other ways to ask for a close, such
-	 * as the Android back gesture, send no key and still follow the browser.
-	 */
+	/** Decides Escape here instead of leaving it to the browser. */
 	onkeydown(event: KeyboardEvent) {
-		// While composing text, Escape belongs to the input method.
-		if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
-		if (this.#open.length === 0) return;
+		if (event.key !== 'Escape' || event.defaultPrevented || this.#open.length === 0) return;
 		event.preventDefault();
-		if (event.repeat) return;
+		// While composing text, Escape belongs to the input method. Safari ends the composition before
+		// it sends the key, and then only the old key code 229 tells.
+		const composing = event.isComposing || event.keyCode === 229;
+		if (!event.repeat && !composing) this.#escape();
+	}
+
+	/**
+	 * For the `cancel` event of a layer's own element: the browser asks to close it without a key,
+	 * such as for the Android back gesture. If the browser does not let us decide, it closes the
+	 * element by itself.
+	 */
+	oncancel(event: Event) {
+		// A file picker inside sends a `cancel` that bubbles up to here.
+		if (event.target !== event.currentTarget || !event.cancelable) return;
+		event.preventDefault();
+		this.#escape();
+	}
+
+	#escape() {
 		const kinds = this.#open.map((layer) => layer.kind);
 		const closing = this.#open.slice(-countClosedByEscape(this.#rules(), kinds));
 		// Top first, so that focus goes back the way it came.

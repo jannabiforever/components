@@ -21,5 +21,9 @@
 {@render children()}
 {#each dialogs as dialog (dialog)}
 	<!-- The browser can close it too, such as from a form with method="dialog". -->
-	<dialog bind:this={dialog.shell} onclose={() => stack.close(dialog)}></dialog>
+	<dialog
+		bind:this={dialog.shell}
+		oncancel={(event) => stack.oncancel(event)}
+		onclose={() => stack.close(dialog)}
+	></dialog>
 {/each}
