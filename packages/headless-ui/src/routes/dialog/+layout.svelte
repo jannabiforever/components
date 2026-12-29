@@ -1,5 +1,5 @@
 <script lang="ts">
-	import * as Dialog from '#lib/dialog-draft/index.js';
+	import * as Dialog from '#lib/dialog/index.js';
 	let { children } = $props();
 </script>
 

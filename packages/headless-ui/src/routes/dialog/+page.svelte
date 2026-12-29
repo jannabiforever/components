@@ -1,5 +1,8 @@
 <script lang="ts">
-	import * as Dialog from '#lib/dialog-draft/index.js';
+	import * as Dialog from '#lib/dialog/index.js';
+	import Place from './Place.svelte';
+	import { setPlace } from './context.js';
+	setPlace('from-page');
 	const remove = Dialog.use<{ name: string }, boolean>();
 	const about = Dialog.use();
 	let log = $state<string[]>([]);
@@ -25,6 +28,7 @@
 <Dialog.Content of={remove}>
 	{#snippet children({ name }, close)}
 		<p>{name.toUpperCase()}</p>
+		<Place />
 		<button onclick={() => close(true)}>yes</button>
 		<button onclick={() => about.open()}>other</button>
 	{/snippet}
