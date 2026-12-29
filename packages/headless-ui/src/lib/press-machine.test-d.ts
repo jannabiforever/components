@@ -79,5 +79,8 @@ export function read(state: PressState<Button>, signal: PressSignal<Button>) {
 	void signal.event.type;
 }
 
+// @ts-expect-error a cancel must say what caused it
+export const unexplained: PressSignal<Button, 'cancel'> = { type: 'cancel', event: undefined };
+
 // @ts-expect-error idle holds no pointer
 export const idle: PressState<Button, 'idle'> = { name: 'idle', pointerId: 1 };

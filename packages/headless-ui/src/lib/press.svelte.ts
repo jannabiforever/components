@@ -4,6 +4,8 @@ import type { ActionProps } from './actions.js';
 import {
 	createPressMachine,
 	nextPress,
+	type CancelCause,
+	type ClickCause,
 	type PressSignal,
 	type PressState
 } from './press-machine.js';
@@ -52,6 +54,7 @@ export function press<Target extends HTMLElement>(
 		let hold: AbortController | undefined;
 		let reportedPressed = false;
 		let noClickTimer: ReturnType<typeof setTimeout> | undefined;
+		let clickCause: ClickCause = 'browser:click';
 
 		function send(signal: PressSignal<Target>) {
 			const step = nextPress(machine, state, signal);
@@ -82,18 +85,30 @@ export function press<Target extends HTMLElement>(
 			}
 		}
 
+		/** Clicks where the browser would not. The click event fires before this returns. */
+		function makeClick(cause: ClickCause) {
+			clickCause = cause;
+			try {
+				element.click();
+			} finally {
+				clickCause = 'browser:click';
+			}
+		}
+
 		/**
 		 * A touch gets no click after a long hold, after leaving and coming back, or with a second
 		 * finger down. It was still released on the element, so click for it.
 		 */
 		function clickAfterTouch() {
-			if (state.name === 'released' && state.input === 'touch') element.click();
+			if (state.name === 'released' && state.input === 'touch') makeClick('press:touch');
 			cancelRelease();
 		}
 
 		/** No click reached the element after the release, so it was not a press. */
 		function cancelRelease() {
-			if (state.name === 'released') send({ type: 'cancel', event: undefined });
+			if (state.name === 'released') {
+				send({ type: 'cancel', cause: 'browser:no-click', event: undefined });
+			}
 		}
 
 		function reportPressed() {
@@ -106,7 +121,8 @@ export function press<Target extends HTMLElement>(
 		function listenForEnd() {
 			const controller = new AbortController();
 			const on = { capture: true, signal: controller.signal };
-			const cancel = (event: Event) => send({ type: 'cancel', event });
+			const cancel = (cause: CancelCause, event: Event) =>
+				send({ type: 'cancel', cause, event });
 
 			view.addEventListener(
 				'pointerup',
@@ -118,7 +134,7 @@ export function press<Target extends HTMLElement>(
 			view.addEventListener(
 				'pointercancel',
 				(event) => {
-					if (isHeldPointer(event)) cancel(event);
+					if (isHeldPointer(event)) cancel('browser:pointercancel', event);
 				},
 				on
 			);
@@ -128,22 +144,22 @@ export function press<Target extends HTMLElement>(
 					if (state.name !== 'keyheld') return;
 					if (event.key === state.key) {
 						send({ type: 'keyup', event });
-						if (!keysOf(element).native) element.click();
+						if (!keysOf(element).native) makeClick('press:key');
 					} else if (event.key === 'Meta') {
 						// macOS sends no keyup for a key released while Command is down.
-						cancel(event);
+						cancel('browser:no-keyup', event);
 					}
 				},
 				on
 			);
-			view.addEventListener('contextmenu', cancel, on);
+			view.addEventListener('contextmenu', (event) => cancel('browser:contextmenu', event), on);
 			// Safari sends no pointercancel when a drag starts.
-			view.addEventListener('dragstart', cancel, on);
+			view.addEventListener('dragstart', (event) => cancel('browser:dragstart', event), on);
 			view.addEventListener(
 				'blur',
 				(event) => {
 					const lostKeyFocus = state.name === 'keyheld' && event.target === element;
-					if (event.target === view || lostKeyFocus) cancel(event);
+					if (event.target === view || lostKeyFocus) cancel('browser:blur', event);
 				},
 				on
 			);
@@ -215,7 +231,9 @@ export function press<Target extends HTMLElement>(
 				if (event.key === ' ' && event.metaKey) return;
 				cancelRelease();
 				send({ type: 'keydown', event, currentTarget: element });
-				if (event.key === 'Enter' && !native && state.name === 'keyheld') element.click();
+				if (event.key === 'Enter' && !native && state.name === 'keyheld') {
+					makeClick('press:key');
+				}
 			},
 			untilDetached
 		);
@@ -223,7 +241,7 @@ export function press<Target extends HTMLElement>(
 		on(
 			element,
 			'click',
-			(event) => send({ type: 'click', event, currentTarget: element }),
+			(event) => send({ type: 'click', cause: clickCause, event, currentTarget: element }),
 			untilDetached
 		);
 
@@ -240,7 +258,7 @@ export function press<Target extends HTMLElement>(
 
 		return () => {
 			listeners.abort();
-			send({ type: 'cancel', event: undefined });
+			send({ type: 'cancel', cause: 'app:disabled-or-removed', event: undefined });
 		};
 	};
 }

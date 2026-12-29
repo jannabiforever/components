@@ -51,11 +51,32 @@ type PressSignals<Target extends Element> = {
 	keyup: { readonly type: 'keyup'; readonly event: KeyboardEvent };
 	click: {
 		readonly type: 'click';
+		readonly cause: ClickCause;
 		readonly event: MouseEvent;
 		readonly currentTarget: Target;
 	};
-	cancel: { readonly type: 'cancel'; readonly event: Event | undefined };
+	cancel: {
+		readonly type: 'cancel';
+		readonly cause: CancelCause;
+		readonly event: Event | undefined;
+	};
 };
+
+/**
+ * Who made the click: the browser, or `press` where the browser makes none. A click made by calling
+ * `click()` elsewhere looks like the browser's.
+ */
+export type ClickCause = 'browser:click' | 'press:key' | 'press:touch';
+
+/** What ended the hold early. The part before the colon is who did it. */
+export type CancelCause =
+	| 'browser:pointercancel'
+	| 'browser:contextmenu'
+	| 'browser:dragstart'
+	| 'browser:blur'
+	| 'browser:no-keyup'
+	| 'browser:no-click'
+	| 'app:disabled-or-removed';
 
 type PointerSignal = { readonly input: PointerInput; readonly event: PointerEvent };
 
