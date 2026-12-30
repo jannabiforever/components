@@ -52,3 +52,7 @@ jobs:
         working-directory: packages/headless-ui
       - run: pnpm exec playwright test --project=${{ matrix.browser }} --reporter=list,github
         working-directory: packages/headless-ui
+      - run: pnpm build:deps
+        working-directory: packages/headless-effect
+      - run: pnpm exec playwright test --project=${{ matrix.browser }} --reporter=list,github
+        working-directory: packages/headless-effect
