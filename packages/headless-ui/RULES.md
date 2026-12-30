@@ -12,9 +12,11 @@ stateDiagram-v2
     idle --> idle: click
     pointerinside --> pointeroutside: pointerleave
     pointerinside --> released: pointerup
+    pointerinside --> idle: click
     pointerinside --> idle: cancel
     pointeroutside --> pointerinside: pointerenter
     pointeroutside --> idle: pointerup
+    pointeroutside --> idle: click
     pointeroutside --> idle: cancel
     keyheld --> released: keyup
     keyheld --> idle: click
@@ -30,9 +32,11 @@ stateDiagram-v2
 | idle | click | idle | `onpressstart`, `onpressend (completed)`, `onpress` |
 | pointerinside | pointerleave | pointeroutside |  |
 | pointerinside | pointerup | released |  |
+| pointerinside | click | idle | `onpressend (abandoned)`, `onpressstart`, `onpressend (completed)`, `onpress` |
 | pointerinside | cancel | idle | `onpressend (abandoned)` |
 | pointeroutside | pointerenter | pointerinside |  |
 | pointeroutside | pointerup | idle | `onpressend (abandoned)` |
+| pointeroutside | click | idle | `onpressend (abandoned)`, `onpressstart`, `onpressend (completed)`, `onpress` |
 | pointeroutside | cancel | idle | `onpressend (abandoned)` |
 | keyheld | keyup | released |  |
 | keyheld | click | idle | `onpressend (completed)`, `onpress` |
@@ -62,7 +66,6 @@ A signal that is not listed for a state is ignored in it.
 | Browser | `browser:blur` | The window lost focus, or the element did while a key was held. |
 | Browser | `browser:no-keyup` | Command was released on macOS, which does not report other keys released while it was down. |
 | Browser | `browser:no-click` | No click reached the element after the release. It was never made, was stopped, or landed elsewhere. |
-| `press` | `press:other-click` | A click arrived while a pointer was held, such as from Enter. `press` ends the hold so that the click counts. |
 | App | `app:disabled-or-removed` | The app disabled or removed the element. |
 
 ### What `press` stops the browser from doing
