@@ -2,7 +2,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import * as Dialog from '#lib/dialog/index.js';
-	import type { EscapeRules, LayerKind } from '#lib/layers/rules.js';
+	import type { EscapeRules, LayerKind } from '#lib/layer-model.js';
 	import Level from './Level.svelte';
 
 	const step = (below: LayerKind, above: LayerKind) =>

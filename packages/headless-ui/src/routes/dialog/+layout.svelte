@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as Dialog from '#lib/dialog/index.js';
-	import type { EscapeRules } from '#lib/layers/rules.js';
+	import type { EscapeRules } from '#lib/layer-model.js';
 
 	const escape: EscapeRules = {
 		dialog: { dialog: 'stop', popover: 'stop' },

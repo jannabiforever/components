@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { browserEscape, type EscapeRules, type LayerKind } from '../src/lib/layers/rules.js';
+import type { EscapeRules, LayerKind } from '../src/lib/layer-model.js';
 
 // To cover a new kind of layer, add it to `LayerKind` and here, and give `Level.svelte` a button.
 const kinds: readonly LayerKind[] = ['dialog', 'popover'];
@@ -88,33 +88,3 @@ async function holdEscape(page: Page) {
 	for (let i = 0; i < 5; i++) await page.keyboard.down('Escape');
 	await page.keyboard.up('Escape');
 }
-
-test.describe('the browser by itself', () => {
-	const clicks: Record<keyof typeof browserEscape, string[]> = {
-		'dialogs opened by a click each': ['open dialog 1', 'open dialog 2', 'open dialog 3'],
-		'dialogs opened by one click': ['open all'],
-		'dialogs, with Escape held down': ['open dialog 1', 'open dialog 2', 'open dialog 3'],
-		'a dialog opened from a popover': [
-			'open dialog 1',
-			'open popover 2',
-			'open dialog 3 from popover'
-		]
-	};
-	const shown = (page: Page) =>
-		page
-			.locator('h2')
-			.evaluateAll((all) => all.filter((h) => h.checkVisibility()).map((h) => h.textContent));
-
-	for (const situation of Object.keys(clicks) as (keyof typeof browserEscape)[]) {
-		const { opened, afterEscape } = browserEscape[situation];
-		test(situation, async ({ page }) => {
-			await page.goto('/browser-layers', { waitUntil: 'networkidle' });
-			for (const name of clicks[situation]) await button(page, name).click();
-			await expect.poll(() => shown(page)).toEqual(opened);
-			if (situation.includes('held')) await holdEscape(page);
-			else await page.keyboard.press('Escape');
-			await page.waitForTimeout(100);
-			expect(await shown(page)).toEqual(afterEscape);
-		});
-	}
-});

@@ -1,5 +1,5 @@
 import { createContext } from 'svelte';
-import { countClosedByEscape, type EscapeRules, type LayerKind } from './rules.js';
+import { layersOf, nextScene, type EscapeRules, type LayerKind } from '../layer-model.js';
 
 /** One open layer. */
 export interface Layer {
@@ -64,8 +64,12 @@ export class LayerStack {
 	}
 
 	#escape() {
-		const kinds = this.#open.map((layer) => layer.kind);
-		const closing = this.#open.slice(-countClosedByEscape(this.#rules(), kinds));
+		const under = this.#open.map((layer) => layer.kind);
+		const focus = under.pop();
+		if (!focus) return;
+		// Which layers close does not depend on where the focus is, so say that it is on top.
+		const next = nextScene(this.#rules(), { under, focus, over: [] }, 'escape');
+		const closing = this.#open.slice(layersOf(next).length);
 		// Top first, so that focus goes back the way it came.
 		for (const layer of closing.toReversed()) this.close(layer);
 	}

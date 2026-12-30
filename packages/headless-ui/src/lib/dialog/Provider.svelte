@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { EscapeRules } from '../layers/rules.js';
+	import type { EscapeRules } from '../layer-model.js';
 	import { provideLayerStack } from '../layers/stack.svelte.js';
 	import { OpenDialog } from './dialog.svelte.js';
 
