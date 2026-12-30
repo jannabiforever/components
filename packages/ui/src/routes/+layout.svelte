@@ -6,12 +6,12 @@
 	let { children }: LayoutProps = $props();
 
 	const themes = ['system', 'light', 'dark'] as const;
-	let theme = $state<(typeof themes)[number]>('system');
 
-	$effect(() => {
+	// Not an effect: that would clear data-theme when the page hydrates.
+	function setTheme(theme: string) {
 		if (theme === 'system') delete document.documentElement.dataset.theme;
 		else document.documentElement.dataset.theme = theme;
-	});
+	}
 </script>
 
 <svelte:head>
@@ -22,7 +22,7 @@
 	<a href="/">Components</a>
 	<label>
 		Theme
-		<select bind:value={theme}>
+		<select onchange={(event) => setTheme(event.currentTarget.value)}>
 			{#each themes as value (value)}<option>{value}</option>{/each}
 		</select>
 	</label>
