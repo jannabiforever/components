@@ -17,7 +17,10 @@ export type PressOptions<Target extends Element = Element> = Pick<
 	 * moving off the element and back while holding. A virtual press has no hold, so it is not called.
 	 */
 	onpresschange?: ((pressed: boolean) => void) | undefined;
-	/** Ignores new presses, and ends a current one as not completed. */
+	/**
+	 * Ignores new presses, and ends a current one as not completed. This does not disable the element
+	 * itself, so a button still submits unless it has a native `disabled` too.
+	 */
 	disabled?: boolean | null | undefined;
 };
 
@@ -36,14 +39,20 @@ export type PressOptions<Target extends Element = Element> = Pick<
  */
 export function press<Target extends HTMLElement>(
 	options: () => PressOptions<Target>
-): Attachment<Target> {
+	// Without `NoInfer`, `{@attach}` infers `any` and the handlers lose their types.
+): Attachment<NoInfer<Target>> {
 	const machine = createPressMachine<Target>();
 	// A derived, so that a new handler does not restart the attachment and cancel the press. It must
 	// be created out here: an effect does not track a derived that it creates itself.
 	const disabled = $derived(Boolean(options().disabled));
 
 	return (element) => {
-		if (disabled) return;
+		if (disabled) {
+			// The key may still be down from the press that disabled this.
+			return on(element, 'keydown', (event) => {
+				if (isPressKey(element, event) && event.repeat) event.preventDefault();
+			});
+		}
 
 		const view = element.ownerDocument.defaultView ?? window;
 		const listeners = new AbortController();
@@ -52,6 +61,7 @@ export function press<Target extends HTMLElement>(
 		let hold: AbortController | undefined;
 		let reportedPressed = false;
 		let noClickTimer: ReturnType<typeof setTimeout> | undefined;
+		let touchEnd: TouchEvent | undefined;
 
 		function send(signal: PressSignal<Target>) {
 			const step = nextPress(machine, state, signal);
@@ -66,20 +76,38 @@ export function press<Target extends HTMLElement>(
 				hold ??= listenForEnd();
 			}
 			if (state.name === 'released') {
-				noClickTimer = setTimeout(clickAfterTouch, CLICK_WAIT);
+				touchEnd = undefined;
+				waitForClick();
 			}
 
-			// The state is final by now, so a handler can safely disable or remove the element.
-			try {
-				for (const action of step.actions) {
+			// The state is final by now, so a handler can safely disable or remove the element. One that
+			// throws does not stop the rest, or a start could be left without its end.
+			const errors: unknown[] = [];
+			const run = (handler: () => void) => {
+				try {
+					handler();
+				} catch (error) {
+					errors.push(error);
+				}
+			};
+			for (const action of step.actions) {
+				run(() => {
 					if (action.type === 'pressstart') options().onpressstart?.(action);
 					else if (action.type === 'pressend') options().onpressend?.(action);
 					else options().onpress?.(action);
-				}
-			} finally {
-				// Even if a handler throws, or the element would be left looking pressed.
-				reportPressed();
+				});
 			}
+			run(reportPressed);
+			if (errors.length > 0) throw errors[0];
+		}
+
+		function waitForClick() {
+			const due = performance.now() + CLICK_WAIT;
+			noClickTimer = setTimeout(() => {
+				// A late timer means the page was busy, so the browser's click may still be queued.
+				if (performance.now() - due > 50) waitForClick();
+				else clickAfterTouch();
+			}, CLICK_WAIT);
 		}
 
 		/**
@@ -87,7 +115,8 @@ export function press<Target extends HTMLElement>(
 		 * finger down. It was still released on the element, so click for it.
 		 */
 		function clickAfterTouch() {
-			if (state.name === 'released' && state.input === 'touch') element.click();
+			const prevented = touchEnd?.defaultPrevented;
+			if (state.name === 'released' && state.input === 'touch' && !prevented) element.click();
 			cancelRelease();
 		}
 
@@ -236,9 +265,8 @@ export function press<Target extends HTMLElement>(
 			element,
 			'keydown',
 			(event) => {
-				if (event.target !== element || event.defaultPrevented) return;
-				const { native, keys } = keysOf(element);
-				if (!keys.includes(event.key)) return;
+				if (!isPressKey(element, event) || event.defaultPrevented) return;
+				const { native } = keysOf(element);
 				// Stop the page from scrolling. Native controls handle this themselves.
 				if (event.key === ' ' && !native) event.preventDefault();
 				if (event.repeat) {
@@ -258,10 +286,21 @@ export function press<Target extends HTMLElement>(
 		on(
 			element,
 			'click',
-			(event) => send({ type: 'click', event, currentTarget: element }),
+			(event) => {
+				// Enter or `click()` while a pointer is down. Its own click may still come later.
+				if ('pointerId' in state) send({ type: 'cancel', event });
+				send({ type: 'click', event, currentTarget: element });
+			},
 			untilDetached
 		);
 
+		view.addEventListener(
+			'touchend',
+			(event) => {
+				if (state.name === 'released') touchEnd = event;
+			},
+			{ capture: true, passive: true, signal: listeners.signal }
+		);
 		view.addEventListener(
 			'click',
 			() => {
@@ -306,6 +345,10 @@ function keysOf(element: HTMLElement): { native: boolean; keys: readonly string[
 		return { native: true, keys: [] };
 	}
 	return { native: false, keys: BOTH };
+}
+
+function isPressKey(element: HTMLElement, event: KeyboardEvent) {
+	return event.target === element && keysOf(element).keys.includes(event.key);
 }
 
 function isPointerInput(type: unknown): type is 'mouse' | 'pen' | 'touch' {
