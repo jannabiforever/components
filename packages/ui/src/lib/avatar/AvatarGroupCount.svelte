@@ -17,7 +17,7 @@
 		/* Grows for a long count instead of cutting it off. */
 		min-inline-size: var(--_avatar-size, 2rem);
 		block-size: var(--_avatar-size, 2rem);
-		padding-inline: 0.25rem;
+		padding-inline: 0.125rem;
 		border-radius: calc(var(--_avatar-size, 2rem) / 2);
 		background: var(--ui-muted);
 		color: var(--ui-muted-foreground);
