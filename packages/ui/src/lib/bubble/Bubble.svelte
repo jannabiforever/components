@@ -1,16 +1,20 @@
 <script lang="ts">
+	import { getPlacement } from '../message/context.js';
 	import type { BubbleProps } from './types.js';
 
 	let {
 		variant = 'default',
-		align = 'start',
+		align,
 		class: className,
 		children,
 		...rest
 	}: BubbleProps = $props();
+
+	const message = getPlacement();
+	const side = $derived(align ?? message?.align ?? 'start');
 </script>
 
-<div {...rest} class={['bubble', className]} data-variant={variant} data-align={align}>
+<div {...rest} class={['bubble', className]} data-variant={variant} data-align={side}>
 	{@render children()}
 </div>
 

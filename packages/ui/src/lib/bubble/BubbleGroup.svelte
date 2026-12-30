@@ -13,6 +13,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: calc(var(--ui-space) * 2);
+		/* The bubbles' 80% limit needs a width that does not depend on them. */
+		width: 100%;
 		min-width: 0;
 	}
 </style>

@@ -28,6 +28,7 @@ type WithChildren<Attributes> = Omit<Attributes, 'children'> & { children: Snipp
 
 export type BubbleProps = WithChildren<HTMLAttributes<HTMLDivElement>> & {
 	variant?: BubbleVariant | undefined;
+	/** Defaults to the side of the `Message` around it, or `start` without one. */
 	align?: BubbleAlign | undefined;
 };
 
