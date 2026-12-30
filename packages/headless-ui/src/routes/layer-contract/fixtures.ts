@@ -1,6 +1,7 @@
 import type { Component, Snippet } from 'svelte';
 import type { LayerKind } from '#lib/layer-model.js';
 import Dialog from './fixtures/Dialog.svelte';
+import Popover from './fixtures/Popover.svelte';
 
 /**
  * What a component has to offer to be tested by `tests/layer-contract.spec.ts`. Render `children`
@@ -21,5 +22,5 @@ export type LayerFixture = Component<
  */
 export const fixtures: Readonly<Record<LayerKind, LayerFixture | null>> = {
 	dialog: Dialog,
-	popover: null
+	popover: Popover
 };

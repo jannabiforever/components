@@ -10,9 +10,11 @@ import * as fc from 'fast-check';
 import {
 	browserEscapeRules,
 	closed,
+	layersOf,
 	nextScene,
 	type EscapeRules,
 	type LayerKind,
+	type Scene,
 	type SceneSignal
 } from '../src/lib/layer-model.js';
 import type { Contract, Snapshot } from '../src/routes/layer-contract/contract.js';
@@ -225,13 +227,23 @@ const everyEscapeRules = (kinds: readonly LayerKind[]): EscapeRules[] =>
 			[browserEscapeRules]
 		);
 
+/** A table that only differs in pairs that are not in the scene is tested once, to save time. */
+function matters(rules: EscapeRules, scene: Scene): boolean {
+	const layers = layersOf(scene);
+	const pairs = layers.slice(1).map((above, i) => `${layers[i]}-${above}`);
+	return continuing(rules).every((pair) => pairs.includes(pair));
+}
+
 /** Such as `, continuing for dialog-popover`, read as below-above. */
 function continues(rules: EscapeRules): string {
-	const pairs = Object.entries(rules).flatMap(([below, steps]) =>
-		Object.entries(steps).flatMap(([above, step]) => (step === 'continue' ? `${below}-${above}` : []))
-	);
+	const pairs = continuing(rules);
 	return pairs.length > 0 ? `, continuing for ${pairs.join(' and ')}` : '';
 }
+
+const continuing = (rules: EscapeRules): string[] =>
+	Object.entries(rules).flatMap(([below, steps]) =>
+		Object.entries(steps).flatMap(([above, step]) => (step === 'continue' ? `${below}-${above}` : []))
+	);
 
 /** Only the steps that the listed components can take. Opening is common, so that layers pile up. */
 function stepsFor(available: readonly LayerKind[]) {
@@ -270,6 +282,7 @@ for (const step of modelSteps) {
 		const actual: string[] = [];
 		for (const rules of tables) {
 			for (const scene of scenes) {
+				if (!matters(rules, scene)) continue;
 				let now = await layers.reset(rules);
 				// Opens each layer from the one below it, then moves focus down to where it belongs.
 				for (const kind of [...scene.under, scene.focus, ...scene.over]) {
