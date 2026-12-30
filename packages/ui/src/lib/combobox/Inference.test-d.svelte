@@ -10,6 +10,10 @@
 
 	let fruit = $state<Fruit>();
 	let fruits = $state<readonly Fruit[]>([]);
+	const groups = [
+		{ label: 'Red', items: [{ value: 'apple', label: 'Apple' }] },
+		{ label: 'Yellow', items: [{ value: 'banana', label: 'Banana' }] }
+	] as const;
 	let vegetable = $state<'carrot'>();
 	const removeLabel = (label: string) => `Remove ${label}`;
 </script>
@@ -37,6 +41,13 @@
 	onchange={(value) => value satisfies 1 | 2 | undefined}
 />
 
+<!-- Each group has values of its own. -->
+<Combobox options={groups} empty="None" bind:value={fruit} />
+<MultiCombobox options={groups} empty="None" {removeLabel} bind:value={fruits} />
+<PopupCombobox options={groups} empty="None" searchLabel="Search" bind:value={fruit} />
+
+<!-- @ts-expect-error cannot hold a fruit -->
+<Combobox options={groups} empty="None" bind:value={vegetable} />
 <!-- @ts-expect-error cannot hold a fruit -->
 <Combobox {options} empty="None" bind:value={vegetable} />
 <!-- @ts-expect-error the buttons that remove an option need a name -->

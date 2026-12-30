@@ -1,6 +1,11 @@
 <!-- A button that shows the chosen option, and opens a list with a search field above it. -->
-<script lang="ts" generics="const Item extends ComboboxItem">
-	import { createCombobox, type ComboboxItem } from '@jannabiforever/headless-ui/combobox';
+<script lang="ts" generics="const Entry extends ComboboxEntry">
+	import {
+		comboboxEntries,
+		createCombobox,
+		type ComboboxEntry,
+		type ComboboxItemOf
+	} from '@jannabiforever/headless-ui/combobox';
 	import { buttonControl } from '@jannabiforever/headless-ui/field';
 	import { Icon } from '../icon/index.js';
 	import ComboboxPopup from './ComboboxPopup.svelte';
@@ -25,8 +30,9 @@
 		required = false,
 		class: className,
 		...rest
-	}: PopupComboboxProps<Item> = $props();
+	}: PopupComboboxProps<Entry> = $props();
 
+	const entries = $derived(comboboxEntries(options));
 	const id = $props.id();
 	const initial = value;
 	const control = buttonControl({ role: 'combobox', labelClick: 'focus' }, () => ({
@@ -35,9 +41,9 @@
 	}));
 	const disabled = $derived(Boolean(control.props.disabled));
 	const isRequired = $derived(String(control.props['aria-required']) === 'true');
-	const combobox = createCombobox<Item>(() => ({
+	const combobox = createCombobox<ComboboxItemOf<Entry>>(() => ({
 		id,
-		options,
+		options: entries,
 		value,
 		onchange(next) {
 			value = next;

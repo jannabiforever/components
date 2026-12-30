@@ -9,6 +9,7 @@ export type {
 } from './types.js';
 export {
 	labelContains,
+	type ComboboxEntry,
 	type ComboboxFilter,
 	type ComboboxHighlight,
 	type ComboboxItem,

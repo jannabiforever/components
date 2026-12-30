@@ -1,11 +1,5 @@
 <script lang="ts">
-	import {
-		Combobox,
-		MultiCombobox,
-		PopupCombobox,
-		type ComboboxItem,
-		type ListEntries
-	} from '#lib/combobox/index.js';
+	import { Combobox, MultiCombobox, PopupCombobox } from '#lib/combobox/index.js';
 	import * as Dialog from '#lib/dialog/index.js';
 	import { Field, FieldDescription, FieldError, FieldLabel } from '#lib/field/index.js';
 
@@ -18,8 +12,7 @@
 	] as const;
 	type Fruit = (typeof fruits)[number]['value'];
 	type Zone = 'seoul' | 'singapore' | 'london' | 'paris';
-	// Named here, because TypeScript only takes the values of the first group by itself.
-	const zones: ListEntries<ComboboxItem<Zone> & { offset: string }> = [
+	const zones = [
 		{
 			label: 'Asia',
 			items: [
@@ -34,7 +27,7 @@
 				{ value: 'paris', label: 'Paris', offset: '+1' }
 			]
 		}
-	];
+	] as const;
 	const years = Array.from({ length: 80 }, (_, index) => ({
 		value: 1950 + index,
 		label: String(1950 + index)

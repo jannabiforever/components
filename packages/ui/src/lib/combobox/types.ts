@@ -1,10 +1,11 @@
 import type { Snippet } from 'svelte';
 import type { HTMLButtonAttributes, HTMLInputAttributes } from 'svelte/elements';
 import type {
+	ComboboxEntry,
 	ComboboxFilter,
 	ComboboxHighlight,
 	ComboboxItem,
-	ListEntries
+	ComboboxItemOf
 } from '@jannabiforever/headless-ui/combobox';
 
 export type ComboboxSize = 'sm' | 'md';
@@ -23,9 +24,12 @@ type OwnedAttributes =
 	| 'placeholder';
 
 /** What every combobox shares. */
-interface ComboboxBaseProps<Item extends ComboboxItem> {
+interface ComboboxBaseProps<
+	Entry extends ComboboxEntry,
+	Item extends ComboboxItem = ComboboxItemOf<Entry>
+> {
 	/** Options, or groups of them. Your own fields on an option reach the `item` snippet. */
-	options: ListEntries<Item>;
+	options: readonly Entry[];
 	/** Shown in the list, and read out, when no option matches. */
 	empty: string;
 	/** Shown while nothing is chosen. */
@@ -50,32 +54,32 @@ interface ComboboxBaseProps<Item extends ComboboxItem> {
 type InputProps = Omit<HTMLInputAttributes, OwnedAttributes | 'required' | 'readonly'>;
 type ButtonProps = Omit<HTMLButtonAttributes, OwnedAttributes>;
 
-interface OneValue<Item extends ComboboxItem> {
+interface OneValue<Entry extends ComboboxEntry> {
 	/** `undefined` while nothing is chosen. */
-	value?: Item['value'] | undefined;
-	onchange?: ((value: Item['value'] | undefined) => void) | undefined;
+	value?: ComboboxItemOf<Entry>['value'] | undefined;
+	onchange?: ((value: ComboboxItemOf<Entry>['value'] | undefined) => void) | undefined;
 }
 
 /** Other attributes go to the text field. */
-export interface ComboboxProps<Item extends ComboboxItem>
-	extends InputProps, ComboboxBaseProps<Item>, OneValue<Item> {
+export interface ComboboxProps<Entry extends ComboboxEntry>
+	extends InputProps, ComboboxBaseProps<Entry>, OneValue<Entry> {
 	/** Names the button that clears the value. Without it there is no button. */
 	clearLabel?: string | undefined;
 }
 
 /** Other attributes go to the text field. */
-export interface MultiComboboxProps<Item extends ComboboxItem>
-	extends InputProps, ComboboxBaseProps<Item> {
+export interface MultiComboboxProps<Entry extends ComboboxEntry>
+	extends InputProps, ComboboxBaseProps<Entry> {
 	/** In the order they were chosen. */
-	value?: readonly Item['value'][] | undefined;
-	onchange?: ((value: Item['value'][]) => void) | undefined;
+	value?: readonly ComboboxItemOf<Entry>['value'][] | undefined;
+	onchange?: ((value: ComboboxItemOf<Entry>['value'][]) => void) | undefined;
 	/** Names the button that removes one chosen option, such as `Remove Apple`. */
 	removeLabel: (label: string) => string;
 }
 
 /** Other attributes go to the button. */
-export interface PopupComboboxProps<Item extends ComboboxItem>
-	extends ButtonProps, ComboboxBaseProps<Item>, OneValue<Item> {
+export interface PopupComboboxProps<Entry extends ComboboxEntry>
+	extends ButtonProps, ComboboxBaseProps<Entry>, OneValue<Entry> {
 	/** Names the text field above the list, and is its placeholder. */
 	searchLabel: string;
 }

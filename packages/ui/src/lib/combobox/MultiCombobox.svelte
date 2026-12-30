@@ -1,6 +1,11 @@
 <!-- A text field that searches the list, after a chip for each chosen option. -->
-<script lang="ts" generics="const Item extends ComboboxItem">
-	import { createMultiCombobox, type ComboboxItem } from '@jannabiforever/headless-ui/combobox';
+<script lang="ts" generics="const Entry extends ComboboxEntry">
+	import {
+		comboboxEntries,
+		createMultiCombobox,
+		type ComboboxEntry,
+		type ComboboxItemOf
+	} from '@jannabiforever/headless-ui/combobox';
 	import { inputControl } from '@jannabiforever/headless-ui/field';
 	import { Icon } from '../icon/index.js';
 	import ComboboxPopup from './ComboboxPopup.svelte';
@@ -25,20 +30,21 @@
 		removeLabel,
 		class: className,
 		...rest
-	}: MultiComboboxProps<Item> = $props();
+	}: MultiComboboxProps<Entry> = $props();
 
+	const entries = $derived(comboboxEntries(options));
 	const id = $props.id();
 	const initial = value;
 	const control = inputControl(() => ({ ...rest, required }));
 	const disabled = $derived(Boolean(control.props.disabled));
 
-	function change(next: Item['value'][]) {
+	function change(next: ComboboxItemOf<Entry>['value'][]) {
 		value = next;
 		onchange?.(next);
 	}
-	const combobox = createMultiCombobox<Item>(() => ({
+	const combobox = createMultiCombobox<ComboboxItemOf<Entry>>(() => ({
 		id,
-		options,
+		options: entries,
 		value,
 		onchange: change,
 		afterChoose: 'stay',
