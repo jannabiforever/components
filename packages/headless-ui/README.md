@@ -101,6 +101,38 @@ Then register a dialog in the component that uses it:
 - Context inside the content comes from the component that declares it.
 - A click outside does not close a dialog.
 
+### `Popover`
+
+A panel next to a button. It uses the same provider and Escape rules as `Dialog`, and the two nest in any order.
+
+```svelte
+<script lang="ts">
+	import * as Popover from '@jannabiforever/headless-ui/popover';
+
+	const size = Popover.use({ outsideClick: 'close', focusOnOpen: 'stay' });
+</script>
+
+<button {@attach size.trigger}>Size</button>
+
+<Popover.Content of={size} side="bottom" align="start" gap={4}>
+	{#snippet children(close)}
+		<Popover.Title>Size</Popover.Title>
+		<button onclick={close}>Done</button>
+	{/snippet}
+</Popover.Content>
+```
+
+- `outsideClick` and `focusOnOpen` have no default, because browsers decide both silently. With `'stay'`, Tab still goes from the trigger into the popover.
+- An outside click closes popovers from the top down to the clicked one, or to the first that says `'stay'`. A dialog always stays.
+- Closing one closes everything above it first. Opening a dialog or popover closes the popovers above the layer it is opened from.
+- Focus goes back to the trigger if it was inside, even when the focused element was removed. If the user moved it elsewhere, it stays there.
+- `{@attach size.anchor}` places it next to another element. `{@attach size.part}` makes a click on another element count as inside.
+- To open it over a dialog, put `Popover.Content` inside that dialog. Otherwise the browser makes it unreachable, so `open` throws.
+
+### `anchored`
+
+Keeps any element in the top layer next to another element or a point: `{@attach anchored(() => ({ anchor, side: 'bottom' }))}`, from `@jannabiforever/headless-ui/anchored`. It uses the opposite side if yours does not fit and there is more room there, then slides along the edge to stay in view. `data-side` and `--_available-height` tell your CSS the result.
+
 ### Action types
 
 `ActionProps`, `Press`, `PressStart` and `PressEnd` type these handlers in your own components. `HoverStart` and `HoverEnd` are types only: nothing reports hover yet.
