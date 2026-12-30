@@ -84,6 +84,8 @@ test('keeps the active command in view, and shows the heading at the top', async
 	const input = field(page, 'Files');
 	const box = list(page, 'Files');
 	await input.focus();
+	// Only the list scrolls by itself, and WebKit leaves it below the window when the field gets focus.
+	await box.evaluate((element) => element.scrollIntoView({ block: 'end' }));
 	for (let press = 0; press < 5; press++) await input.press('PageDown');
 	await expect(active(page, 'Files')).toHaveText('File 40');
 	await expect(active(page, 'Files')).toBeInViewport({ ratio: 1 });
