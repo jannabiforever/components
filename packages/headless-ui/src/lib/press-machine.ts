@@ -76,6 +76,7 @@ export type CancelCause =
 	| 'browser:blur'
 	| 'browser:no-keyup'
 	| 'browser:no-click'
+	| 'press:other-click'
 	| 'app:disabled-or-removed';
 
 type PointerSignal = { readonly input: PointerInput; readonly event: PointerEvent };
