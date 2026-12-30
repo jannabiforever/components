@@ -285,6 +285,7 @@ export class MessageScroller<Id extends string = string> {
 			});
 		});
 
+		let touch: Touch | undefined;
 		const stop = [
 			on(node, 'scroll', () => {
 				if (!this.#measured || node.clientHeight === 0) return;
@@ -292,6 +293,23 @@ export class MessageScroller<Id extends string = string> {
 				this.#report();
 			}),
 			on(node, 'scrollend', () => (this.#gliding = false)),
+			// Following moves the position on every change, which ends the browser's own smooth scroll
+			// before it gets anywhere. So let go when the reader starts, not once it has moved.
+			on(node, 'wheel', (event) => {
+				if (event.deltaY < 0 && !event.ctrlKey) this.#startUp(event);
+			}, { passive: true }),
+			on(node, 'keydown', (event) => {
+				const up =
+					['ArrowUp', 'PageUp', 'Home'].includes(event.key) || (event.key === ' ' && event.shiftKey);
+				if (up && !usesKeys(event.target)) this.#startUp(event);
+			}),
+			on(node, 'touchstart', ({ touches }) => (touch = touches[0]), { passive: true }),
+			on(node, 'touchmove', (event) => {
+				const now = event.touches[0];
+				if (!touch || !now || event.touches.length > 1) return;
+				const down = now.clientY - touch.clientY;
+				if (down > 3 && down > Math.abs(now.clientX - touch.clientX)) this.#startUp(event);
+			}, { passive: true }),
 			// These cut a smooth scroll short, and older browsers have no `scrollend`.
 			...(['wheel', 'touchmove', 'pointerdown', 'keydown'] as const).map((type) =>
 				on(node, type, () => (this.#gliding = false), { passive: true })
@@ -432,6 +450,18 @@ export class MessageScroller<Id extends string = string> {
 			this.#cause('reader:reached-end');
 	}
 
+	/** The reader began to scroll up, unless something inside the messages scrolls instead. */
+	#startUp(event: Event) {
+		const viewport = this.#viewport;
+		if (!viewport || !this.#measured || event.defaultPrevented || viewport.scrollTop <= 0) return;
+		let inner = event.target instanceof Element ? event.target : null;
+		for (; inner && inner !== viewport; inner = inner.parentElement) {
+			if (inner.scrollTop > 0 && /auto|scroll/.test(getComputedStyle(inner).overflowY)) return;
+		}
+		this.#cause('reader:moved-up');
+		this.#report();
+	}
+
 	#placed() {
 		const atEnd = this.#end() - this.#position <= this.#threshold;
 		this.#cause(atEnd ? 'scroller:placed-at-end' : 'scroller:placed-above-end');
@@ -543,6 +573,14 @@ export class MessageScroller<Id extends string = string> {
 
 function isAnchor(item: HTMLElement | undefined) {
 	return item?.hasAttribute(anchorAttribute) ?? false;
+}
+
+/** Whether the element does something of its own with arrow keys, so they do not scroll. */
+function usesKeys(target: EventTarget | null) {
+	return (
+		target instanceof HTMLElement &&
+		(target.isContentEditable || target.matches('input, textarea, select, audio, video'))
+	);
 }
 
 /** The index of the first item that passes, when all the ones after it do too. */

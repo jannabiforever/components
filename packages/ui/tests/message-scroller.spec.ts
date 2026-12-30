@@ -12,7 +12,8 @@ test.beforeEach(async ({ page }) => {
 
 test('scrolls inside its parent', async ({ page }) => {
 	const box = await viewport(page).boundingBox();
-	expect(box?.height).toBeLessThanOrEqual(448);
+	// Firefox reports a tiny fraction more than the 28rem of the parent.
+	expect(box?.height).toBeCloseTo(448, 1);
 	expect(await viewport(page).evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
 });
 

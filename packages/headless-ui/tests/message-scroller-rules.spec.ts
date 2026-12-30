@@ -14,7 +14,7 @@ import {
 const causes: Record<FollowCause, { who: string; when: string }> = {
 	'reader:moved-up': {
 		who: 'Reader',
-		when: 'Scrolled up, by wheel, touch, key, scrollbar or find in page. The smallest move counts.'
+		when: 'Started to scroll up by wheel, touch or key, or the position moved up in any other way, such as by scrollbar or find in page. The smallest move counts.'
 	},
 	'reader:reached-end': {
 		who: 'Reader',

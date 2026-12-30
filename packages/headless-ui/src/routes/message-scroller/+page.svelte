@@ -77,7 +77,12 @@
 <div {...chat.viewport} class="viewport" hidden={hidden || undefined}>
 	<div {...chat.content}>
 		{#each messages as { id, anchor, height } (id)}
-			<div {...chat.item(id, { anchor })} class="item" style:height="{height}px">{id}</div>
+			<div {...chat.item(id, { anchor })} class="item" style:height="{height}px">
+				{id}
+				{#if id === 'm19'}
+					<div class="inner" data-testid="inner"><div>Scrolls by itself</div></div>
+				{/if}
+			</div>
 		{/each}
 	</div>
 </div>
@@ -89,7 +94,17 @@
 		overflow-y: auto;
 		border: 1px solid;
 	}
+	.inner {
+		height: 100px;
+		overflow-y: auto;
+		position: absolute;
+		inset: auto 0 0;
+	}
+	.inner > div {
+		height: 1000px;
+	}
 	.item {
+		position: relative;
 		box-sizing: border-box;
 		border-top: 1px solid;
 	}

@@ -27,7 +27,7 @@ const settle = (page: Page) =>
 	);
 
 async function wheel(page: Page, by: number) {
-	await viewport(page).hover();
+	await viewport(page).hover({ position: { x: 150, y: 50 } });
 	const before = await position(page);
 	await page.mouse.wheel(0, by);
 	await expect.poll(() => position(page)).not.toBe(before);
@@ -117,7 +117,7 @@ test.describe('following', () => {
 	test('the reader can get away while a reply streams in', async ({ page }) => {
 		await open(page);
 		await press(page, 'Stream');
-		await viewport(page).hover();
+		await viewport(page).hover({ position: { x: 150, y: 50 } });
 		await page.waitForTimeout(200);
 		await page.mouse.wheel(0, -150);
 		await expect(status(page)).toContainText('free');
@@ -125,6 +125,26 @@ test.describe('following', () => {
 		const before = await position(page);
 		await page.waitForTimeout(300);
 		expect(await position(page)).toBe(before);
+	});
+
+	test('so can the keyboard', async ({ page }) => {
+		await open(page);
+		await press(page, 'Stream');
+		await viewport(page).focus();
+		await page.waitForTimeout(200);
+		await page.keyboard.press('PageUp');
+		await expect(status(page)).toContainText('free');
+		await expect.poll(() => left(page)).toBeGreaterThan(100);
+	});
+
+	test('scrolling something inside a message does not stop it', async ({ page }) => {
+		await open(page);
+		const inner = page.getByTestId('inner');
+		await inner.evaluate((node) => (node.scrollTop = 500));
+		await inner.hover();
+		await page.mouse.wheel(0, -100);
+		await expect.poll(() => inner.evaluate((node) => node.scrollTop)).toBeLessThan(500);
+		await expect(status(page)).toContainText('following');
 	});
 
 	test('the keyboard stops it too', async ({ page }) => {

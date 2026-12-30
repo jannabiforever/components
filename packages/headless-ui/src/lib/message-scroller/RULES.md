@@ -6,7 +6,7 @@ It is either `free` or `following`. The last cause decides, whatever the mode wa
 
 | Who | Cause | With `autoScroll` | Without | When |
 | --- | --- | --- | --- | --- |
-| Reader | `reader:moved-up` | free | free | Scrolled up, by wheel, touch, key, scrollbar or find in page. The smallest move counts. |
+| Reader | `reader:moved-up` | free | free | Started to scroll up by wheel, touch or key, or the position moved up in any other way, such as by scrollbar or find in page. The smallest move counts. |
 | Reader | `reader:reached-end` | following | free | Scrolled down to within `scrollEdgeThreshold` of the end. |
 | App | `app:scrolled-to-end` | following | free | `scrollToEnd()`, or a press on the end button. |
 | App | `app:jumped` | free | free | `scrollToMessage()`, `scrollToStart()`, or a press on the start button. |
