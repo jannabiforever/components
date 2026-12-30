@@ -2,7 +2,12 @@ import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
 	await page.goto('/dialog', { waitUntil: 'networkidle' });
-	await page.getByRole('button', { name: 'Rename' }).click();
+	const dialog = page.getByRole('dialog');
+	// The network can be idle before the page has hydrated, and a click does nothing until then.
+	await expect(async () => {
+		if (!(await dialog.isVisible())) await page.getByRole('button', { name: 'Rename' }).click();
+		await expect(dialog).toBeVisible({ timeout: 500 });
+	}).toPass();
 });
 
 test('has a name, a description and a typed result', async ({ page }) => {
