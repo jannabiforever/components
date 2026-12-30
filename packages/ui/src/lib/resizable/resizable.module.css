@@ -1,0 +1,83 @@
+.group {
+	width: 100%;
+	height: 100%;
+}
+
+.panel {
+	overflow: auto;
+}
+
+/* The line is a border, not a background: forced colours mode removes backgrounds. */
+.handle {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 0 solid var(--ui-border);
+	transition: border-color var(--ui-duration) var(--ui-ease);
+}
+
+.handle:where([aria-orientation='vertical']) {
+	width: 0;
+	border-inline-start-width: 1px;
+	cursor: col-resize;
+}
+
+.handle:where([aria-orientation='horizontal']) {
+	height: 0;
+	border-block-start-width: 1px;
+	cursor: row-resize;
+}
+
+.handle:where(:hover, :active) {
+	border-color: var(--ui-ring);
+}
+
+.handle:where(:focus-visible) {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 1px;
+}
+
+/* The line is too thin to hit, so this makes room for a pointer around it. */
+.handle::before {
+	--_reach: calc(var(--ui-space) * -1);
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+
+.handle:where([aria-orientation='vertical'])::before {
+	inset-inline: var(--_reach);
+}
+
+.handle:where([aria-orientation='horizontal'])::before {
+	inset-block: var(--_reach);
+}
+
+@media (any-pointer: coarse) {
+	.handle::before {
+		--_reach: calc(var(--ui-space) * -3);
+	}
+}
+
+.grip {
+	position: relative;
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: calc(var(--ui-space) * 3);
+	height: calc(var(--ui-space) * 4);
+	/* Centres it on the line, which is beside the handle's own box. */
+	margin: -1px;
+	border: 1px solid var(--ui-border);
+	border-radius: var(--ui-radius-sm);
+	background: var(--ui-background);
+	color: var(--ui-muted-foreground);
+	font-size: calc(var(--ui-space) * 2.5);
+}
+
+.handle:where([aria-orientation='horizontal']) .grip {
+	rotate: 90deg;
+}
