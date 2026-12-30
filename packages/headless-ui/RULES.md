@@ -75,6 +75,103 @@ A signal that is not listed for a state is ignored in it.
 - Scrolling on Space, on an element that is not a native control.
 - Touch capture, which would hide the finger leaving the element.
 
+## Hover
+
+```mermaid
+stateDiagram-v2
+    [*] --> idle
+    idle --> hovered: enter
+    hovered --> idle: leave
+    hovered --> idle: cancel
+```
+
+| State | Signal | Next state | Runs |
+| --- | --- | --- | --- |
+| idle | enter | hovered | `onhoverstart` |
+| hovered | leave | idle | `onhoverend` |
+| hovered | cancel | idle | `onhoverend` |
+
+A signal that is not listed for a state is ignored in it.
+
+### What starts and ends a hover
+
+| Who | Cause | When |
+| --- | --- | --- |
+| Browser | `browser:pointerenter` | Starts it. A mouse or pen moved onto the element. |
+| `hover` | `hover:pointermove` | Starts it. The pointer was already there when `hover` was attached or enabled, and then moved. |
+| Browser | `browser:pointerleave` | Ends it. The pointer left, or the element moved, was hidden or was covered. Chromium may report the last three only when the pointer next moves. |
+| `hover` | `hover:pointerover-elsewhere` | Ends it. The pointer is on something else, but the browser sent no `pointerleave`. |
+| App | `app:disabled-or-removed` | Ends it. The app disabled or removed the element. |
+
+### What is not a hover
+
+| Who | Cause | When |
+| --- | --- | --- |
+| Input type | `input:touch` | Touch has no hover, in any browser. |
+| Browser | `browser:mouse-after-touch` | iOS can repeat a tap as a mouse. A mouse is ignored for 500 ms after a touch. |
+
+## Focus
+
+```mermaid
+stateDiagram-v2
+    [*] --> idle
+    idle --> focused: focus
+    focused --> focusvisible: show
+    focused --> idle: blur
+    focused --> idle: cancel
+    focusvisible --> idle: blur
+    focusvisible --> idle: cancel
+```
+
+| State | Signal | Next state | Runs |
+| --- | --- | --- | --- |
+| idle | focus | focused | `onfocusstart` |
+| focused | show | focusvisible | `onfocusvisiblestart` |
+| focused | blur | idle | `onfocusend` |
+| focused | cancel | idle | `onfocusend` |
+| focusvisible | blur | idle | `onfocusvisibleend`, `onfocusend` |
+| focusvisible | cancel | idle | `onfocusvisibleend`, `onfocusend` |
+
+A signal that is not listed for a state is ignored in it.
+
+### What starts, shows and ends focus
+
+| Who | Cause | When |
+| --- | --- | --- |
+| Browser | `browser:focus` | Starts it. The user or the app moved focus here. |
+| `focus` | `focus:already-there` | Starts it. The element had focus when `focus` was attached, such as from `autofocus` or before hydration. |
+| Browser | `browser:with-focus` | Shows it. The element matched `:focus-visible` as soon as it got focus. |
+| Browser | `browser:later-key` | Shows it. A key was pressed, and the browser then began to show focus. |
+| Browser | `browser:blur` | Ends it. Focus went elsewhere, or the element was disabled or hidden. |
+| Browser | `browser:window-blur` | Ends it. The window lost focus. The element gets it back, as a new start, when the window does. |
+| App | `app:removed` | Ends it. The app removed the element. Firefox and WebKit send no `blur` for this. |
+
+### When focus is shown
+
+The browser decides, and `focus` reports its answer, so it agrees with `:focus-visible` in CSS while the window is focused. `tests/hover-focus.spec.ts` checks this table in each browser. WebKit is Playwright's, not Safari itself.
+
+| When | Chromium | Firefox | WebKit | Same |
+| --- | --- | --- | --- | --- |
+| Tab moves focus to it | shown | shown | shown | yes |
+| A mouse clicks a button | not shown | not shown | not shown | yes |
+| A mouse clicks a text field | shown | shown | shown | yes |
+| Focus was shown, then a mouse clicks the same button | shown | shown | shown | yes |
+| `focus()` with nothing focused before | shown | shown | shown | yes |
+| `focus()` while focus is elsewhere and not shown | not shown | not shown | not shown | yes |
+| `focus({ focusVisible: false })` after Tab | not shown | not shown | not shown | yes |
+| A mouse clicks a button, then a letter or arrow key is pressed | shown | not shown | shown | **no** |
+| A mouse clicks a button, then Shift is pressed | shown | not shown | not shown | **no** |
+| A mouse click opens a dialog, which focuses its first button | not shown | not shown | shown | **no** |
+| Escape closes that dialog, and focus returns to the opener | shown | not shown | shown | **no** |
+
+## Together
+
+Press, hover and focus do not read each other, so any of them can be used alone. On one element:
+
+- A mouse press keeps the hover, unless the pointer is dragged off.
+- A touch press focuses the element, but never hovers it.
+- `hover` still reports on a natively disabled button. `press` does not.
+
 ## Layers
 
 A model of stacked dialogs and popovers. `Dialog` asks it which layers Escape closes. `tests/layer-model.spec.ts` checks it against browsers.

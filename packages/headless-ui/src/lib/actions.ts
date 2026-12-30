@@ -1,8 +1,9 @@
 /**
  * What a user does to an element, independent of the DOM events behind it.
  *
- * Only actions that the DOM has no single event for belong here. Focus and keyboard events
- * are already typed by `svelte/elements`.
+ * Only actions that the DOM has no single event for belong here. Keyboard events are already typed
+ * by `svelte/elements`. Focus is here because `blur` is not sent in every browser when the element is
+ * removed, and nothing is sent when focus becomes visible.
  */
 
 /** The element that handled the action. */
@@ -54,13 +55,53 @@ export type PressEnd<Target extends Element = Element> = ActionOn<Target> & {
 	);
 
 /** Touch has no hover, so only a mouse or pen can start one. */
-type HoverSource = { readonly input: 'mouse' | 'pen'; readonly event: PointerEvent };
+export type HoverInput = 'mouse' | 'pen';
 
-export type HoverStart<Target extends Element = Element> = ActionOn<Target> &
-	HoverSource & { readonly type: 'hoverstart' };
+export type HoverStart<Target extends Element = Element> = ActionOn<Target> & {
+	readonly type: 'hoverstart';
+	readonly input: HoverInput;
+	readonly event: PointerEvent;
+};
 
-export type HoverEnd<Target extends Element = Element> = ActionOn<Target> &
-	HoverSource & { readonly type: 'hoverend' };
+/**
+ * The pointer left. Every `hoverstart` is followed by exactly one of these. `event` is undefined if
+ * no DOM event ended it, such as when the element was disabled or removed.
+ */
+export type HoverEnd<Target extends Element = Element> = ActionOn<Target> & {
+	readonly type: 'hoverend';
+	readonly input: HoverInput;
+	readonly event: PointerEvent | undefined;
+};
+
+/** The element got focus. `event` is undefined if it had focus before anything was listening. */
+export type FocusStart<Target extends Element = Element> = ActionOn<Target> & {
+	readonly type: 'focusstart';
+	readonly event: FocusEvent | undefined;
+};
+
+/**
+ * The element lost focus. Every `focusstart` is followed by exactly one of these. `event` is
+ * undefined if the element was removed.
+ */
+export type FocusEnd<Target extends Element = Element> = ActionOn<Target> & {
+	readonly type: 'focusend';
+	readonly event: FocusEvent | undefined;
+};
+
+/**
+ * The browser wants the focus to be seen. It comes after `focusstart`, either at once or on a later
+ * key, and `event` is whichever of the two it was.
+ */
+export type FocusVisibleStart<Target extends Element = Element> = ActionOn<Target> & {
+	readonly type: 'focusvisiblestart';
+	readonly event: FocusEvent | KeyboardEvent | undefined;
+};
+
+/** Comes once after each `focusvisiblestart`, just before `focusend`. */
+export type FocusVisibleEnd<Target extends Element = Element> = ActionOn<Target> & {
+	readonly type: 'focusvisibleend';
+	readonly event: FocusEvent | undefined;
+};
 
 /** Every action, narrowed by `type`. */
 export type Action<Target extends Element = Element> =
@@ -68,7 +109,11 @@ export type Action<Target extends Element = Element> =
 	| Press<Target>
 	| PressEnd<Target>
 	| HoverStart<Target>
-	| HoverEnd<Target>;
+	| HoverEnd<Target>
+	| FocusStart<Target>
+	| FocusEnd<Target>
+	| FocusVisibleStart<Target>
+	| FocusVisibleEnd<Target>;
 
 export type ActionType = Action['type'];
 
