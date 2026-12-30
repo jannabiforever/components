@@ -1,0 +1,100 @@
+/* A CSS module, because three components share the box and the headless popover renders its own
+   element, out of reach of scoped styles. */
+.box {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ui-space);
+	box-sizing: border-box;
+	width: 100%;
+	min-height: var(--ui-control-md);
+	padding: 0 calc(var(--ui-space) * 3);
+	border: 1px solid var(--ui-input);
+	border-radius: var(--ui-radius-md);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: var(--ui-text-sm);
+	text-align: start;
+	box-shadow: var(--ui-shadow-xs);
+	transition: border-color var(--ui-duration) var(--ui-ease);
+}
+.box[data-size='sm'] {
+	min-height: var(--ui-control-sm);
+}
+.box:has(> .field:focus-visible),
+.box:focus-visible {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 2px;
+}
+.box:has(> .field[aria-invalid='true']),
+.box[aria-invalid='true'] {
+	border-color: var(--ui-destructive);
+}
+.box:has(> .field:disabled),
+.box:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.field {
+	flex: 1;
+	min-width: 4rem;
+	padding: 0;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+.field::placeholder {
+	color: var(--ui-muted-foreground);
+	opacity: 1;
+}
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: calc(var(--ui-space) * 6);
+	height: calc(var(--ui-space) * 6);
+	padding: 0;
+	border: 0;
+	border-radius: var(--ui-radius-sm);
+	background: transparent;
+	color: inherit;
+	opacity: 0.6;
+}
+.button:hover:not(:disabled) {
+	opacity: 1;
+}
+
+.popup {
+	box-sizing: border-box;
+	width: max-content;
+	min-width: var(--_anchor-width);
+	max-width: var(--_available-width);
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid var(--ui-border);
+	border-radius: var(--ui-radius-md);
+	background: var(--ui-popover);
+	color: var(--ui-popover-foreground);
+	font-size: var(--ui-text-sm);
+	box-shadow: var(--ui-shadow-md);
+}
+.popup:popover-open {
+	display: flex;
+	flex-direction: column;
+	max-height: min(24rem, var(--_available-height, 24rem));
+	transition: opacity var(--ui-duration-fast) var(--ui-ease);
+}
+@starting-style {
+	.popup:popover-open {
+		opacity: 0;
+	}
+}
+.popup:focus-visible {
+	outline: none;
+}

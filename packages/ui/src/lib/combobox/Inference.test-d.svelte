@@ -1,0 +1,47 @@
+<!-- Type tests for what a caller gets without writing any types. Never rendered. -->
+<script lang="ts">
+	import { Combobox, MultiCombobox, PopupCombobox } from './index.js';
+
+	const options = [
+		{ value: 'apple', label: 'Apple', emoji: '🍎' },
+		{ value: 'banana', label: 'Banana', emoji: '🍌' }
+	] as const;
+	type Fruit = 'apple' | 'banana';
+
+	let fruit = $state<Fruit>();
+	let fruits = $state<readonly Fruit[]>([]);
+	let vegetable = $state<'carrot'>();
+	const removeLabel = (label: string) => `Remove ${label}`;
+</script>
+
+<Combobox
+	{options}
+	empty="None"
+	bind:value={fruit}
+	matches={(item, query) => item.emoji === query}
+	onchange={(value) => value satisfies Fruit | undefined}
+>
+	{#snippet item(one)}{one.emoji satisfies string}{/snippet}
+</Combobox>
+<MultiCombobox
+	{options}
+	empty="None"
+	{removeLabel}
+	bind:value={fruits}
+	onchange={(value) => value satisfies Fruit[]}
+/>
+<PopupCombobox {options} empty="None" searchLabel="Search" bind:value={fruit} />
+<Combobox
+	options={[{ value: 1, label: 'One' }, { value: 2, label: 'Two' }]}
+	empty="None"
+	onchange={(value) => value satisfies 1 | 2 | undefined}
+/>
+
+<!-- @ts-expect-error cannot hold a fruit -->
+<Combobox {options} empty="None" bind:value={vegetable} />
+<!-- @ts-expect-error the buttons that remove an option need a name -->
+<MultiCombobox {options} empty="None" />
+<!-- @ts-expect-error the search field needs a name -->
+<PopupCombobox {options} empty="None" />
+<!-- @ts-expect-error what to say when nothing matches -->
+<Combobox {options} />

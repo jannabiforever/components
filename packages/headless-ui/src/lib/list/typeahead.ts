@@ -52,7 +52,7 @@ export function findByTypeahead(
  * Outside a text field a Korean keyboard sends single letters (ㅎ, ㅏ, ㄴ) that never join into 한.
  * Labels are taken apart the same way, so typing ㅎㅏㄴ finds 한국.
  */
-function lettersOf(text: string): string {
+export function lettersOf(text: string): string {
 	return text
 		.normalize('NFKD')
 		.replace(/\p{Mn}/gu, '')

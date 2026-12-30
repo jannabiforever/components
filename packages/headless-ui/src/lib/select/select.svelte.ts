@@ -261,15 +261,15 @@ function isLetter(event: KeyboardEvent) {
 	return [...event.key].length === 1;
 }
 
-/** The list is named like the button that opens it. */
-function nameOf(element: HTMLElement | undefined): string | undefined {
+/** The list is named like the element that opens it. */
+export function nameOf(element: HTMLElement | undefined): string | undefined {
 	if (!element) return undefined;
 	const root = element.ownerDocument;
 	const labelled = element.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
 	const labels = labelled.length
 		? labelled.map((id) => root.getElementById(id))
-		: element instanceof HTMLButtonElement
-			? [...element.labels]
+		: element instanceof HTMLButtonElement || element instanceof HTMLInputElement
+			? [...(element.labels ?? [])]
 			: [];
 	const text = labels.map((label) => label?.textContent?.trim()).join(' ').trim();
 	return text || element.getAttribute('aria-label') || undefined;
