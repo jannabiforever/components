@@ -1,0 +1,65 @@
+/* A CSS module, because Item and ItemLink share it. `:where` keeps every rule as weak as one
+   class, so a class of your own can override it. */
+.item {
+	/* Read by the parts inside the item. */
+	--_item-gap: calc(var(--ui-space) * 4);
+	--_item-image: calc(var(--ui-space) * 10);
+	--_item-text: var(--ui-text-sm);
+	--_item-media-align: center;
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	/* Keeps the rows together when a grid makes the item taller. */
+	align-content: flex-start;
+	gap: var(--_item-gap);
+	min-inline-size: 0;
+	padding: calc(var(--ui-space) * 4);
+	border: 1px solid transparent;
+	border-radius: var(--ui-radius-md);
+	color: inherit;
+	font-size: var(--ui-text-sm);
+	line-height: 1.5;
+	text-decoration: none;
+}
+
+.item:where([data-size='sm']) {
+	--_item-gap: calc(var(--ui-space) * 2.5);
+	--_item-image: calc(var(--ui-space) * 8);
+	padding-block: calc(var(--ui-space) * 3);
+}
+
+.item:where([data-size='xs']) {
+	--_item-gap: calc(var(--ui-space) * 2);
+	--_item-image: calc(var(--ui-space) * 6);
+	--_item-text: var(--ui-text-xs);
+	padding: calc(var(--ui-space) * 2) calc(var(--ui-space) * 2.5);
+}
+
+/* Beside two or more lines of text, media lines up with the first. */
+.item:where(:has(> * > [data-item-description])) {
+	--_item-media-align: flex-start;
+}
+
+.item:where([data-variant='outline']) {
+	border-color: var(--ui-border);
+}
+
+.item:where([data-variant='muted']) {
+	background: color-mix(in oklab, var(--ui-muted) 50%, transparent);
+}
+
+.item:where(a) {
+	transition: background-color var(--ui-duration) var(--ui-ease);
+}
+
+.item:where(a:focus-visible) {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 2px;
+}
+
+@media (hover: hover) {
+	.item:where(a:hover) {
+		background: var(--ui-accent);
+	}
+}
