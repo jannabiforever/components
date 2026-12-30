@@ -1,9 +1,15 @@
 import { createContext } from 'svelte';
 import { layersOf, nextScene, type EscapeRules, type LayerKind } from '../layer-model.js';
 
+/** What a click outside a layer does to it. It never reaches layers below one that stays. */
+export type OutsideClick = 'close' | 'stay';
+
 /** One open layer. */
 export interface Layer {
 	readonly kind: LayerKind;
+	readonly outsideClick: OutsideClick;
+	/** Whether an element belongs to it, so that a click there is not outside. */
+	contains(target: EventTarget | null): boolean;
 	/** Takes it off the screen and gives focus back. Called once, by the stack. */
 	hide(): void;
 	/** Called once, after `hide`. `result` is undefined if it was dismissed. */
@@ -18,6 +24,7 @@ export class LayerStack {
 	 */
 	#open: readonly Layer[] = [];
 	#shown = $state.raw(this.#open);
+	#pressed: { readonly on: Layer | undefined } | undefined;
 	readonly #rules: () => EscapeRules;
 
 	constructor(rules: () => EscapeRules) {
@@ -29,7 +36,18 @@ export class LayerStack {
 		return this.#shown;
 	}
 
-	open(layer: Layer) {
+	/**
+	 * Popovers above the layer it is opened from close first. That is the focused layer, or the one
+	 * whose content owns it: a popover's content can open something while focus is still on the page,
+	 * and Safari does not focus a clicked button.
+	 */
+	open(layer: Layer, owner: Layer | undefined, opener: Element | null = document.activeElement) {
+		const from = Math.max(this.#indexOf(this.layerOf(opener)), this.#indexOf(owner));
+		while (this.#open.length - 1 > from) {
+			const top = this.#open.at(-1);
+			if (top?.kind !== 'popover') break;
+			this.close(top);
+		}
 		this.#set([...this.#open, layer]);
 	}
 
@@ -41,9 +59,37 @@ export class LayerStack {
 		const index = this.#open.indexOf(layer);
 		if (index < 0) return;
 		for (const above of this.#open.slice(index + 1).toReversed()) this.close(above);
+		// Closing those runs code of the app, which may have closed this one.
+		if (!this.#open.includes(layer)) return;
 		this.#set(this.#open.filter((other) => other !== layer));
 		layer.hide();
 		layer.closed(result);
+	}
+
+	/** The highest layer that an element belongs to, or `undefined` for the page. */
+	layerOf(target: EventTarget | null) {
+		return this.#open.findLast((layer) => layer.contains(target));
+	}
+
+	/** Remembers where a press started: selecting text and releasing outside is no outside click. */
+	onpointerdown(event: PointerEvent) {
+		this.#pressed = event.isPrimary ? { on: this.layerOf(event.target) } : undefined;
+	}
+
+	/** Scrolling by touch sends no `pointerup`, so it closes nothing. */
+	onpointerup(event: PointerEvent) {
+		if (!event.isPrimary) return;
+		const pressed = this.#pressed;
+		this.#pressed = undefined;
+		const clicked = this.layerOf(event.target);
+		if (!pressed || pressed.on !== clicked) return;
+		for (
+			let top = this.#open.at(-1);
+			top && top !== clicked && top.outsideClick === 'close';
+			top = this.#open.at(-1)
+		) {
+			this.close(top);
+		}
 	}
 
 	/** Decides Escape here instead of leaving it to the browser. */
@@ -79,6 +125,11 @@ export class LayerStack {
 		for (const layer of closing.toReversed()) this.close(layer);
 	}
 
+	/** The page is below every layer. */
+	#indexOf(layer: Layer | undefined) {
+		return layer ? this.#open.indexOf(layer) : -1;
+	}
+
 	#set(layers: readonly Layer[]) {
 		this.#open = layers;
 		this.#shown = layers;
@@ -87,6 +138,15 @@ export class LayerStack {
 
 const [getLayerStack, setLayerStack, hasLayerStack] = createContext<LayerStack>();
 export { getLayerStack };
+
+const [getOwner, setOwner, hasOwner] = createContext<() => Layer | undefined>();
+
+/** Tells everything rendered below the calling component which layer it is in. */
+export const provideOwner = (owner: () => Layer | undefined) => setOwner(owner);
+
+/** The layer that the calling component is rendered in. Ask again each time: it opens and closes. */
+export const getLayerOwner = (): (() => Layer | undefined) =>
+	hasOwner() ? getOwner() : () => undefined;
 
 /** Lives as long as the calling component. A second one below it would not see the first. */
 export function provideLayerStack(rules: () => EscapeRules) {
