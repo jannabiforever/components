@@ -178,8 +178,9 @@ test('works without dragging: the handle steps, and Tab shows what it reaches', 
 	for (const next of ['60%', 'full', '200px']) {
 		await handle.click();
 		await expect(page.locator('#snap')).toHaveText(next);
+		// Or the next click can land where the handle was a moment ago.
+		await settled(page);
 	}
-	await settled(page);
 	await button(page, 'last').evaluate((last: HTMLElement) => {
 		// Keyboard focus, however many stops are in between.
 		last.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
