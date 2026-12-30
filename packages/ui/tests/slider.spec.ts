@@ -226,6 +226,15 @@ test('sends its values, and a reset goes back to the first ones', async ({ page 
 	await expect(slider(page, 'Oldest')).toHaveValue('35');
 });
 
+test('a cancelled reset changes nothing', async ({ page }) => {
+	await page.evaluate(() => window.addEventListener('reset', (event) => event.preventDefault()));
+	await slider(page, 'Rating').press('ArrowRight');
+	await page.getByRole('button', { name: 'Reset' }).click();
+	await page.getByRole('button', { name: 'Send' }).click();
+	await expect(page.getByTestId('sent')).toHaveText(/"rating","8"/);
+	await expect(slider(page, 'Rating')).toHaveValue('8');
+});
+
 test('disabled, alone or by a FieldSet, does not move', async ({ page }) => {
 	await expect(slider(page, 'Brightness')).toBeDisabled();
 	const group = page.getByTestId('disabled');

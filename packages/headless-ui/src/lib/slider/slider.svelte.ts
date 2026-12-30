@@ -141,8 +141,9 @@ const attachInput =
 				if (input.value !== before) send(input, 'change');
 			}),
 			on(input.ownerDocument, 'reset', (event) => {
-				// Later listeners can still cancel the reset.
-				queueMicrotask(() => {
+				// Later listeners can still cancel the reset. A microtask would run before them when the
+				// user, not a script, starts it.
+				setTimeout(() => {
 					if (!event.defaultPrevented && input.form === event.target) thumbs.reset();
 				});
 			})
