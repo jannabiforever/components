@@ -1,0 +1,24 @@
+/* A CSS module, because ButtonGroupText and ButtonGroupLabel share it. */
+.text {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--ui-space) * 2);
+	box-sizing: border-box;
+	padding-inline: calc(var(--ui-space) * 4);
+	border: 1px solid var(--ui-input);
+	border-radius: var(--ui-radius-md);
+	background: var(--ui-muted);
+	color: var(--ui-foreground);
+	font-size: var(--ui-text-sm);
+	font-weight: 500;
+	line-height: 1.25rem;
+	white-space: nowrap;
+}
+
+.text :where(svg) {
+	flex-shrink: 0;
+	inline-size: 1em;
+	block-size: 1em;
+	font-size: var(--ui-text-md);
+	pointer-events: none;
+}
