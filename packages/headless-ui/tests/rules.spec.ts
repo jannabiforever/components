@@ -53,8 +53,6 @@ const cancelCauses: Record<CancelCause, string> = {
 		'Command was released on macOS, which does not report other keys released while it was down.',
 	'browser:no-click':
 		'No click reached the element after the release. It was never made, was stopped, or landed elsewhere.',
-	'press:other-click':
-		'A click arrived while a pointer was held, such as from Enter. `press` ends the hold so that the click counts.',
 	'app:disabled-or-removed': 'The app disabled or removed the element.'
 };
 
