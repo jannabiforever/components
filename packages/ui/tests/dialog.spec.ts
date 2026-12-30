@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dialog', { waitUntil: 'networkidle' });
+	await page.goto('/dialog');
+	await page.locator('html[data-hydrated]').waitFor();
 	await page.getByRole('button', { name: 'Rename' }).click();
 });
 

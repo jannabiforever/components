@@ -5,6 +5,11 @@
 
 	let { children }: LayoutProps = $props();
 
+	// Tests wait for this: until the page hydrates, a click on it does nothing.
+	$effect(() => {
+		document.documentElement.dataset.hydrated = '';
+	});
+
 	const themes = ['system', 'light', 'dark'] as const;
 
 	// Not an effect: that would clear data-theme when the page hydrates.
