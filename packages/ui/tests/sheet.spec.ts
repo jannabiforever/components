@@ -46,8 +46,12 @@ test('it slides out instead of vanishing', async ({ page }) => {
 		const sheet = document.querySelector('dialog')!;
 		const before = sheet.getBoundingClientRect().x;
 		sheet.querySelector<HTMLElement>('[aria-label="Close"]')!.click();
-		await new Promise((resolve) => setTimeout(resolve, 150));
-		return { open: sheet.open, seen: sheet.checkVisibility(), moved: sheet.getBoundingClientRect().x - before };
+		// Until a frame shows it moving. A fixed time can pass on a busy computer before the first one.
+		const moved = () => sheet.getBoundingClientRect().x - before;
+		const deadline = performance.now() + 5000;
+		do await new Promise(requestAnimationFrame);
+		while (sheet.isConnected && moved() === 0 && performance.now() < deadline);
+		return { open: sheet.open, seen: sheet.checkVisibility(), moved: moved() };
 	});
 	expect(leaving).toMatchObject({ open: false, seen: true });
 	expect(leaving.moved).toBeGreaterThan(0);
