@@ -1,3 +1,4 @@
+import type { Direction } from '../direction/rules.js';
 import { startOfWeek, type Weekday } from './month-grid.js';
 import { addDays, addMonths, monthOf, sameDayIn, type PlainDate } from './plain-date.js';
 
@@ -43,7 +44,7 @@ export type DayKey = keyof typeof dayKeys;
 type KeyPress = Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'altKey' | 'metaKey'>;
 
 /** The move for a key, or nothing if the browser should keep the key. */
-export function moveForKey(event: KeyPress, direction: 'ltr' | 'rtl'): DayMove | undefined {
+export function moveForKey(event: KeyPress, direction: Direction): DayMove | undefined {
 	if (event.ctrlKey || event.altKey || event.metaKey) return undefined;
 	const key = event.shiftKey ? `Shift+${event.key}` : event.key;
 	if (!Object.hasOwn(dayKeys, key)) return undefined;

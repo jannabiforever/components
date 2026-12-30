@@ -1,7 +1,7 @@
 import type { Snippet } from 'svelte';
 import type { DialogAttributes, DialogHandle } from '../dialog/dialog.svelte.js';
 import type { CloseOrStay } from '../dialog/outside.js';
-import type { Side } from '../drawer/gesture.js';
+import type { Side } from '../anchored/place.js';
 
 export type SheetContentProps<Data, Result> = DialogAttributes & {
 	/** From `Dialog.use()`. A `Dialog.Content` or `Drawer.Content` could show the same one. */

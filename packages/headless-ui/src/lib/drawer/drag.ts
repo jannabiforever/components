@@ -1,4 +1,5 @@
 import { on } from 'svelte/events';
+import type { Side } from '../anchored/place.js';
 import { isInside, type CloseOrStay } from '../dialog/outside.js';
 import { nextDrag, type DragSignal, type DragState } from './drag-machine.js';
 import {
@@ -9,7 +10,6 @@ import {
 	slop,
 	withResistance,
 	type Rest,
-	type Side,
 	type SnapPoint
 } from './gesture.js';
 
@@ -72,18 +72,20 @@ export function dragDrawer<Snap extends SnapPoint>(
 		if (!step) return;
 		state = step.state;
 		const { onsettle } = options();
-		switch (step.effect) {
-			case 'start':
-				justDragged = true;
-				recent = [];
-				if (event) drawer.setPointerCapture(event.pointerId);
-				break;
-			case 'return':
-				onsettle(undefined);
-				break;
-			case 'settle':
-				onsettle(restFor(rests(), hidden, velocity(event)).at);
-				break;
+		for (const { type } of step.actions) {
+			switch (type) {
+				case 'start':
+					justDragged = true;
+					recent = [];
+					if (event) drawer.setPointerCapture(event.pointerId);
+					break;
+				case 'return':
+					onsettle(undefined);
+					break;
+				case 'settle':
+					onsettle(restFor(rests(), hidden, velocity(event)).at);
+					break;
+			}
 		}
 		if (state.name === 'dragging' && event) follow(event);
 	}

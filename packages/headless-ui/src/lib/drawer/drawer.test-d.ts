@@ -30,5 +30,5 @@ export const unclear: SnapPoint = 0.5;
 export const wrong: DragMachine['held']['yield'] = () => ({
 	// @ts-expect-error a held pointer that scrolls must not move the drawer
 	state: { name: 'dragging', pointerId: 1 },
-	effect: null
+	actions: []
 });

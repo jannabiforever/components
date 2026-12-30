@@ -1,17 +1,11 @@
 import { createContext, flushSync } from 'svelte';
 import { on } from 'svelte/events';
+import type { Side } from '../anchored/place.js';
 import type { DialogHandle } from '../dialog/dialog.svelte.js';
 import { watchOutside, type CloseOrStay } from '../dialog/outside.js';
 import { getLayerStack } from '../layers/stack.svelte.js';
 import { dragDrawer, measure } from './drag.js';
-import {
-	restingCss,
-	restingPx,
-	sides,
-	translateCss,
-	type Side,
-	type SnapPoint
-} from './gesture.js';
+import { restingCss, restingPx, sides, translateCss, type SnapPoint } from './gesture.js';
 
 export type DrawerOptions<Snap extends SnapPoint> = {
 	readonly of: DialogHandle<any, any>;

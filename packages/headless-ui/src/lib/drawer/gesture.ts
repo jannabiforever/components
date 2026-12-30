@@ -1,7 +1,5 @@
 /** The decisions behind a drag, as plain functions of numbers. Nothing here touches the DOM. */
-
-/** The edge of the screen the drawer is attached to. */
-export type Side = 'top' | 'right' | 'bottom' | 'left';
+import type { Side } from '../anchored/place.js';
 
 /** How `x` and `y` turn into one direction: along `axis`, `outward` is towards the edge. */
 export const sides = {

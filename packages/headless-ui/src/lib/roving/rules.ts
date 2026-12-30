@@ -5,6 +5,7 @@
  *
  * `rules/roving.md` is written by running these.
  */
+import type { Direction } from '../direction/rules.js';
 
 /** The keys that move. With `both`, all four arrows do, so they cannot do anything else. */
 export type RovingAxis = 'horizontal' | 'vertical' | 'both';
@@ -34,8 +35,6 @@ export type RovingItemState = {
 	/** The selected or checked item. If several are, the first one counts. */
 	readonly current: boolean;
 };
-
-type Direction = 'ltr' | 'rtl';
 
 const horizontal = {
 	ltr: { ArrowRight: 'next', ArrowLeft: 'previous' },

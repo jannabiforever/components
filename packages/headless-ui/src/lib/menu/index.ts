@@ -19,7 +19,8 @@ export {
 	type OpenOptions
 } from './menu.svelte.js';
 export type { CheckboxState } from '../checkbox/index.js';
-export type { Align, Placement, Point, Side } from './geometry.js';
+export type { Align, Side } from '../anchored/place.js';
+export type { Placement, Point } from './geometry.js';
 export type {
 	AfterSelect,
 	CloseCause,

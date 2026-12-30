@@ -1,3 +1,4 @@
+import type { Side } from '../anchored/place.js';
 import type { CheckboxState } from '../checkbox/index.js';
 import { createContext, onDestroy, tick } from 'svelte';
 import { createAttachmentKey } from 'svelte/attachments';
@@ -5,7 +6,7 @@ import { on } from 'svelte/events';
 import { getLayerOwner, getLayerStack, hasLayerStack, type Layer } from '../layers/stack.svelte.js';
 import { findByTypeahead, isTyping, noTypeahead, typeLetter } from '../list/typeahead.js';
 import { moveForKey, moveTarget, type RovingMove } from '../roving/index.js';
-import { isHeadingTo, place, type Box, type Placement, type Point, type Side } from './geometry.js';
+import { isHeadingTo, place, type Box, type Placement, type Point } from './geometry.js';
 import {
 	createMenuMachine,
 	focusAfterClose,
