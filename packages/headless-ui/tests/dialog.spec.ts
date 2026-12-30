@@ -50,13 +50,26 @@ test('removing the content settles it, and opening without content fails', async
 	await expect(page.locator('pre')).toContainText('error:This dialog has no mounted Dialog.Content');
 });
 
-test('a provider inside another fails', async ({ page }) => {
+test('a provider inside another fails', async ({ page, browserName }) => {
 	await page.goto('/dialog/lifecycle', { waitUntil: 'networkidle' });
-	// SvelteKit hides the message from the boundary, but logs it.
-	const logged = page.waitForEvent('console', (message) =>
-		message.text().includes('There is already a Dialog.Provider above this one')
-	);
+	const logged: string[] = [];
+	page.on('console', (message) => logged.push(message.text()));
 	await page.getByRole('button', { name: 'nest' }).click();
-	await logged;
 	await expect(page.locator('pre')).toContainText('error:');
+	// SvelteKit hides the message from the boundary but logs it. Firefox does not give its text.
+	if (browserName !== 'firefox') {
+		await expect
+			.poll(() => logged.join())
+			.toContain('There is already a Dialog.Provider above this one');
+	}
+});
+
+test('closing a lower dialog dismisses the one above it and gives focus back', async ({ page }) => {
+	await page.goto('/dialog/lower', { waitUntil: 'networkidle' });
+	await page.getByRole('button', { name: 'open lower' }).click();
+	await page.getByRole('button', { name: 'open upper' }).click();
+	await page.getByRole('button', { name: 'finish lower' }).click();
+	await expect(page.locator(shown)).toHaveCount(0);
+	await expect(page.locator('output')).toHaveText('upper:undefined lower:saved');
+	await expect(page.getByRole('button', { name: 'open lower' })).toBeFocused();
 });

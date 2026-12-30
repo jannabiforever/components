@@ -33,9 +33,14 @@ export class LayerStack {
 		this.#set([...this.#open, layer]);
 	}
 
-	/** Does nothing if it is closed already. */
+	/**
+	 * Closes the layers above it first, top first: the page stays inert under an upper dialog, so
+	 * focus could not go back. Does nothing if it is closed already.
+	 */
 	close(layer: Layer, result?: unknown) {
-		if (!this.#open.includes(layer)) return;
+		const index = this.#open.indexOf(layer);
+		if (index < 0) return;
+		for (const above of this.#open.slice(index + 1).toReversed()) this.close(above);
 		this.#set(this.#open.filter((other) => other !== layer));
 		layer.hide();
 		layer.closed(result);
