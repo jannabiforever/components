@@ -1,0 +1,65 @@
+/* Native controls until Button, Input and Checkbox can be used here. Shared by the parts. */
+.button,
+.input {
+	box-sizing: border-box;
+	height: var(--ui-control-sm);
+	margin: 0;
+	padding: 0 calc(var(--ui-space) * 3);
+	border: 1px solid var(--ui-input);
+	border-radius: var(--ui-radius-md);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: var(--ui-text-sm);
+}
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	gap: calc(var(--ui-space) * 1.5);
+	font-weight: 500;
+	white-space: nowrap;
+	transition: background-color var(--ui-duration) var(--ui-ease);
+}
+
+.button[aria-disabled='true'] {
+	opacity: 0.5;
+}
+
+.input {
+	/* iOS zooms the page when focusing text smaller than 1rem. */
+	font-size: var(--ui-text-md);
+}
+
+@media (min-width: 48rem) {
+	.input {
+		font-size: var(--ui-text-sm);
+	}
+}
+
+.input::placeholder {
+	color: var(--ui-muted-foreground);
+	opacity: 1;
+}
+
+.checkbox {
+	display: block;
+	width: calc(var(--ui-space) * 4);
+	height: calc(var(--ui-space) * 4);
+	margin: 0;
+	accent-color: var(--ui-primary);
+}
+
+.button:focus-visible,
+.input:focus-visible,
+.checkbox:focus-visible {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 2px;
+}
+
+@media (hover: hover) {
+	.button:hover:not([aria-disabled='true']) {
+		background: var(--ui-accent);
+		color: var(--ui-accent-foreground);
+	}
+}
