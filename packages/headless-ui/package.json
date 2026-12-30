@@ -38,6 +38,7 @@
     "check:ts7": "svelte-check --tsconfig ./tsconfig.json --tsgo",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "watch": "svelte-package --watch",
+    "rules": "playwright test rules --project=chromium --update-snapshots",
     "test": "playwright test"
   },
   "devDependencies": {

@@ -35,6 +35,18 @@ type Stuck = {
 }[Held];
 expectNever<Stuck>();
 
+/** Signals other than `click` that press, which would run ahead of the browser. */
+type EarlyPress = {
+	[Name in PressStateName]: {
+		[Type in keyof PressRules[Name]]: Type extends 'click'
+			? never
+			: 'press' extends Kinds<Effects<Name, Type>>[number]
+				? [Name, Type]
+				: never;
+	}[keyof PressRules[Name]];
+}[PressStateName];
+expectNever<EarlyPress>();
+
 type Button = HTMLButtonElement;
 
 const machine = createPressMachine<Button>();
@@ -66,6 +78,9 @@ export function read(state: PressState<Button>, signal: PressSignal<Button>) {
 	// @ts-expect-error a cancel may have no DOM event
 	void signal.event.type;
 }
+
+// @ts-expect-error a cancel must say what caused it
+export const unexplained: PressSignal<Button, 'cancel'> = { type: 'cancel', event: undefined };
 
 // @ts-expect-error idle holds no pointer
 export const idle: PressState<Button, 'idle'> = { name: 'idle', pointerId: 1 };
