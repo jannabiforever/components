@@ -1,14 +1,14 @@
 import { createContext, flushSync } from 'svelte';
 import { on } from 'svelte/events';
 import type { DialogHandle } from '../dialog/dialog.svelte.js';
+import { watchOutside, type CloseOrStay } from '../dialog/outside.js';
 import { getLayerStack } from '../layers/stack.svelte.js';
-import { dragDrawer, isInside, measure } from './drag.js';
+import { dragDrawer, measure } from './drag.js';
 import {
 	restingCss,
 	restingPx,
 	sides,
 	translateCss,
-	type CloseOrStay,
 	type Side,
 	type SnapPoint
 } from './gesture.js';
@@ -95,17 +95,14 @@ export class Drawer<Snap extends SnapPoint> implements DrawerControls {
 			}
 		}));
 
-		/** Both ends of a click must be outside, so selecting text past the edge does not close it. */
-		let downOutside = false;
-		const isOutside = (event: MouseEvent) => event.target === shell && !isInside(shell, event);
+		const options = this.#options;
 		const off = [
-			on(shell, 'pointerdown', (event) => {
-				// An open popover on top takes the click for itself.
-				downOutside = isOutside(event) && this.#stack.layers.at(-1) === of.current;
-			}),
-			on(shell, 'click', (event) => {
-				if (downOutside && isOutside(event) && this.#options.outside === 'close') of.dismiss();
-				downOutside = false;
+			watchOutside(shell, {
+				stack: this.#stack,
+				of,
+				get outside() {
+					return options.outside;
+				}
 			}),
 			// Tab can reach something that is still off the screen, and the browser cannot scroll there.
 			on(shell, 'focusin', ({ target }) => {
