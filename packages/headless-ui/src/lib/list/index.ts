@@ -10,5 +10,6 @@ export {
 	type ListFocus,
 	type ListGroup,
 	type ListItem,
+	type ListItemOf,
 	type ListMove
 } from './rules.js';
