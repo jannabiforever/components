@@ -1,11 +1,11 @@
 /**
  * Turns a table of rules, written as a type, into the shape its implementation must have. An
- * implementation that breaks a rule does not compile. `press-machine.ts` has its own version,
- * because its effects also depend on the input.
+ * implementation that breaks a rule does not compile. `press-machine.ts` derives its own shape
+ * from the same `Go`, because its actions also depend on the input.
  */
 
 /** Go to a state and run these actions, in this order. */
-export type Go<To extends string, Runs extends readonly string[] = []> = { to: To; runs: Runs };
+export type Go<To extends string, Runs extends readonly unknown[] = []> = { to: To; runs: Runs };
 
 type Named = Record<string, unknown>;
 

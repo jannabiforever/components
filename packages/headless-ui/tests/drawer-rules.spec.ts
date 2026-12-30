@@ -3,8 +3,8 @@
 import { expect, test } from '@playwright/test';
 import {
 	nextDrag,
+	type DragActionType,
 	type DragCancelCause,
-	type DragEffect,
 	type DragSignal,
 	type DragSignalType,
 	type DragState,
@@ -12,7 +12,7 @@ import {
 } from '../src/lib/drawer/drag-machine.js';
 import { glide, ownerOf, restFor, slop, withResistance } from '../src/lib/drawer/gesture.js';
 
-// These are records, so a new state, signal, effect or cause does not compile until it is here.
+// These are records, so a new state, signal, action or cause does not compile until it is here.
 const states: { [Name in DragStateName]: DragState<Name> } = {
 	idle: { name: 'idle' },
 	held: { name: 'held', pointerId: 1 },
@@ -34,7 +34,7 @@ const signalMeanings: Record<DragSignalType, string> = {
 	release: 'The pointer goes up.',
 	cancel: 'The browser takes the pointer away.'
 };
-const effects: Record<DragEffect, string> = {
+const actions: Record<DragActionType, string> = {
 	start: 'starts to follow the pointer',
 	follow: 'follows the pointer',
 	settle: 'goes to a rest, see below',
@@ -49,7 +49,8 @@ const transitions = Object.values(states).flatMap((from) =>
 	Object.values(signals).flatMap((signal) => {
 		const step = nextDrag(from, signal);
 		if (!step) return [];
-		return [{ from: from.name, on: signal.type, to: step.state.name, effect: step.effect }];
+		const does = step.actions.map(({ type }) => actions[type]).join(', ') || 'stays';
+		return [{ from: from.name, on: signal.type, to: step.state.name, does }];
 	})
 );
 
@@ -105,10 +106,7 @@ function rulesPage() {
 		'',
 		'| State | Signal | Next state | The drawer |',
 		'| --- | --- | --- | --- |',
-		...transitions.map(
-			({ from, on, to, effect }) =>
-				`| ${from} | ${on} | ${to} | ${effect ? effects[effect] : 'stays'} |`
-		),
+		...transitions.map(({ from, on, to, does }) => `| ${from} | ${on} | ${to} | ${does} |`),
 		'',
 		'A signal that is not listed for a state is ignored in it.',
 		'',

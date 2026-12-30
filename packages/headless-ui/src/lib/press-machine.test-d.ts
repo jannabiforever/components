@@ -12,7 +12,7 @@ const expectNever = <T extends never>(): T | void => {};
 
 type Held = Exclude<PressStateName, 'idle'>;
 type Effects<Name extends PressStateName, Type extends keyof PressRules[Name]> =
-	PressRules[Name][Type] extends { effects: infer E extends readonly { do: string }[] } ? E : never;
+	PressRules[Name][Type] extends { runs: infer E extends readonly { do: string }[] } ? E : never;
 type Kinds<E extends readonly { do: string }[]> = { [I in keyof E]: E[I]['do'] };
 
 /** The hold ends once: completed, abandoned, or abandoned for a click that is a press of its own. */

@@ -1,4 +1,5 @@
 /** The rules of a questionnaire, without a browser. `rules/questionnaire.md` is written from them. */
+import type { Direction } from '../direction/rules.js';
 import type { Question, WrittenAnswer } from './questions.js';
 
 export interface QuestionnaireRules {
@@ -162,7 +163,7 @@ export function keyAction(
 	key: 'Enter' | 'Mod+Enter' | 'ArrowLeft' | 'ArrowRight' | 'character',
 	place: KeyPlace,
 	chosen: boolean,
-	direction: 'ltr' | 'rtl'
+	direction: Direction
 ): KeyAction {
 	switch (key) {
 		case 'Mod+Enter':

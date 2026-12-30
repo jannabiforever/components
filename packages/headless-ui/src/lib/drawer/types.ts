@@ -2,7 +2,8 @@ import type { Snippet } from 'svelte';
 import type { HTMLButtonAttributes } from 'svelte/elements';
 import type { DialogAttributes, DialogHandle } from '../dialog/dialog.svelte.js';
 import type { CloseOrStay } from '../dialog/outside.js';
-import type { Side, SnapPoint } from './gesture.js';
+import type { Side } from '../anchored/place.js';
+import type { SnapPoint } from './gesture.js';
 
 /** From smallest to largest. */
 export type SnapPoints = readonly [SnapPoint, ...SnapPoint[]];

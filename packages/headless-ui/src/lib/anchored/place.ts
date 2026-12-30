@@ -1,3 +1,4 @@
+/** A side of a box, or of the screen. */
 export type Side = 'top' | 'right' | 'bottom' | 'left';
 
 /** Along the edge of the anchor. `start` and `end` follow the reading direction. */

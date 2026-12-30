@@ -1,4 +1,5 @@
 // What moves a slider. Plain functions, so rules/slider.md can be written by running them.
+import type { Direction } from '../direction/rules.js';
 
 export type SliderOrientation = 'horizontal' | 'vertical';
 
@@ -11,13 +12,13 @@ export interface SliderScale {
 type Move = 'more' | 'less' | 'min' | 'max';
 
 const anyDirection = { ArrowUp: 'more', ArrowDown: 'less', Home: 'min', End: 'max' } as const;
-const keys: Record<'ltr' | 'rtl', Readonly<Record<string, Move>>> = {
+const keys: Record<Direction, Readonly<Record<string, Move>>> = {
 	ltr: { ...anyDirection, ArrowRight: 'more', ArrowLeft: 'less' },
 	rtl: { ...anyDirection, ArrowRight: 'less', ArrowLeft: 'more' }
 };
 
 /** `undefined` leaves the key to the browser. Page Up and Page Down agree everywhere. */
-export const moveForKey = (key: string, direction: 'ltr' | 'rtl') => keys[direction][key];
+export const moveForKey = (key: string, direction: Direction) => keys[direction][key];
 
 /** Where both thumbs end up when one is moved past the other. */
 const collisions = {

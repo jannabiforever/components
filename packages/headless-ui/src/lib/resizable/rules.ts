@@ -2,6 +2,7 @@
  * How panels share a group, and how far a handle can go. Nothing here touches the DOM. `RULES.md` is
  * written by running these.
  */
+import type { Direction } from '../direction/rules.js';
 
 /**
  * The unit also says what happens when the group itself changes size. A `px` panel keeps its pixels.
@@ -31,12 +32,12 @@ export const handleKeys = {
 	vertical: { ltr: vertical, rtl: vertical }
 } as const satisfies Record<
 	ResizableOrientation,
-	Record<'ltr' | 'rtl', Readonly<Record<string, HandleMove>>>
+	Record<Direction, Readonly<Record<string, HandleMove>>>
 >;
 
 export function moveForKey(
 	orientation: ResizableOrientation,
-	direction: 'ltr' | 'rtl',
+	direction: Direction,
 	key: string
 ): HandleMove | undefined {
 	const keys: Readonly<Record<string, HandleMove>> = handleKeys[orientation][direction];

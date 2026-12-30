@@ -9,6 +9,7 @@
  *   follows a release
  */
 import type { Press, PressEnd, PressStart } from './actions.js';
+import type { Go } from './machine.js';
 
 type PointerInput = 'mouse' | 'pen' | 'touch';
 type HeldInput = PointerInput | 'keyboard';
@@ -99,11 +100,6 @@ type Completed<By extends Input> = { do: 'complete'; by: By };
 type Abandoned<By extends Input> = { do: 'abandon'; by: By };
 type Pressed<By extends Input> = { do: 'press'; by: By };
 
-type Go<To extends PressStateName, Effects extends readonly unknown[] = []> = {
-	to: To;
-	effects: Effects;
-};
-
 type VirtualPress = [Started<'virtual'>, Completed<'virtual'>, Pressed<'virtual'>];
 
 /** Every transition. A signal that is not listed for a state is ignored in it. */
@@ -166,7 +162,7 @@ export type PressStep<
 export type PressMachine<Target extends Element = Element> = {
 	readonly [Name in PressStateName]: {
 		readonly [Type in PressSignalType]: Type extends keyof PressRules[Name]
-			? PressRules[Name][Type] extends Go<infer To, infer Effects>
+			? PressRules[Name][Type] extends Go<infer To extends PressStateName, infer Effects>
 				? (
 						state: PressState<Target, Name>,
 						signal: PressSignal<Target, Type>

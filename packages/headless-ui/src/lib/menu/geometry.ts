@@ -1,3 +1,5 @@
+import type { Align, Side } from '../anchored/place.js';
+
 export type Point = { readonly x: number; readonly y: number };
 export type Box = {
 	readonly left: number;
@@ -20,8 +22,6 @@ export function isHeadingTo(submenu: Box, from: Point, now: Point): boolean {
 	return now.y >= top && now.y <= bottom;
 }
 
-export type Side = 'top' | 'bottom' | 'left' | 'right';
-export type Align = 'start' | 'center' | 'end';
 export type Placement = { readonly side: Side; readonly align: Align };
 
 /**

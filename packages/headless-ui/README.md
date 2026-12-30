@@ -42,7 +42,7 @@ On an element that is not a native control, Enter and Space make a click. After 
 
 In `onpressstart`, checking `input` narrows `event`, so `'keyboard'` gives a `KeyboardEvent`.
 
-`press` adds no role, focus or `disabled` attribute, so its `disabled` option only stops presses. Set the native `disabled` as well to stop a submit. Use a native `<button>` where you can. Needs Svelte 5.32.2 or later.
+`press` adds no role, focus or `disabled` attribute, so its `disabled` option only stops presses. Set the native `disabled` as well to stop a submit. Use a native `<button>` where you can. Needs Svelte 5.57 or later.
 
 [RULES.md](RULES.md) shows every transition, and which steps the browser takes on its own.
 
