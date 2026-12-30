@@ -1,5 +1,6 @@
 <script lang="ts" generics="Data, Result">
 	import type { Snippet } from 'svelte';
+	import { provideOwner } from '../layers/stack.svelte.js';
 	import type { DialogHandle, OpenDialog } from './dialog.svelte.js';
 
 	let {
@@ -12,6 +13,7 @@
 	// A derived, so that another dialog opening or closing does not show this one again.
 	const current = $derived(of.current);
 
+	provideOwner(() => of.current);
 	$effect(() => of.mount());
 
 	/** Rendered here, so context comes from here. Only the DOM node moves into the provider. */

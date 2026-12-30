@@ -1,11 +1,12 @@
 import { onDestroy } from 'svelte';
-import { getLayerStack, type Layer } from '../layers/stack.svelte.js';
+import { getLayerOwner, getLayerStack, type Layer } from '../layers/stack.svelte.js';
 
 type Args<Data> = [Data] extends [void] ? [] : [data: Data];
 
 /** One open dialog. */
 export class OpenDialog<Data = any, Result = any> implements Layer {
 	readonly kind = 'dialog';
+	readonly outsideClick = 'stay';
 	/** The element that shows it, set by the provider. */
 	shell = $state.raw<HTMLDialogElement>();
 
@@ -14,6 +15,10 @@ export class OpenDialog<Data = any, Result = any> implements Layer {
 		readonly data: Data,
 		readonly closed: (result: Result | undefined) => void
 	) {}
+
+	contains(target: EventTarget | null) {
+		return target instanceof Node && !!this.shell?.contains(target);
+	}
 
 	hide() {
 		// Closing, rather than only removing the element, gives focus back.
@@ -29,6 +34,7 @@ export class OpenDialog<Data = any, Result = any> implements Layer {
  */
 export class DialogHandle<Data, Result> {
 	readonly #stack = getLayerStack();
+	readonly #owner = getLayerOwner();
 	/** The last one opened. It may be closed already. */
 	#latest: OpenDialog<Data, Result> | undefined;
 	#mounted = false;
@@ -72,7 +78,7 @@ export class DialogHandle<Data, Result> {
 		this.#close();
 		return new Promise((resolve) => {
 			this.#latest = new OpenDialog(this, args[0] as Data, resolve);
-			this.#stack.open(this.#latest);
+			this.#stack.open(this.#latest, this.#owner());
 		});
 	}
 

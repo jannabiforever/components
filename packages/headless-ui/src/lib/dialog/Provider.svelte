@@ -16,7 +16,11 @@
 	const dialogs = $derived(stack.layers.filter((layer) => layer instanceof OpenDialog));
 </script>
 
-<svelte:window onkeydown={(event) => stack.onkeydown(event)} />
+<svelte:window
+	onkeydown={(event) => stack.onkeydown(event)}
+	onpointerdowncapture={(event) => stack.onpointerdown(event)}
+	onpointerupcapture={(event) => stack.onpointerup(event)}
+/>
 
 {@render children()}
 {#each dialogs as dialog (dialog)}
