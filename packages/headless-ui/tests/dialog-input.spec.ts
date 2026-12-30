@@ -14,7 +14,8 @@ test.beforeEach(async ({ page }) => {
 	await expect(headings(page)).toHaveText(['dialog']);
 });
 
-test('Escape that ends an IME composition does not close it', async ({ page }) => {
+test('Escape that ends an IME composition does not close it', async ({ page, browserName }) => {
+	test.skip(browserName !== 'chromium', 'Playwright can only compose text in Chromium');
 	await page.getByLabel('name').click();
 	const client = await page.context().newCDPSession(page);
 	await client.send('Input.imeSetComposition', { text: '하', selectionStart: 1, selectionEnd: 1 });

@@ -1,0 +1,102 @@
+/*
+ * Every design token. Names follow shadcn/ui, with a `ui-` prefix.
+ * Colours are light-dark(light, dark). The page follows the system setting
+ * unless an element sets data-theme="light" or data-theme="dark".
+ */
+:root {
+	color-scheme: light dark;
+
+	/* Surfaces and the text on them */
+	--ui-background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+	--ui-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+	--ui-card: light-dark(oklch(1 0 0), oklch(0.205 0 0));
+	--ui-card-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+	--ui-popover: light-dark(oklch(1 0 0), oklch(0.205 0 0));
+	--ui-popover-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+	--ui-overlay: light-dark(oklch(0 0 0 / 50%), oklch(0 0 0 / 60%));
+
+	/* Roles */
+	--ui-primary: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
+	--ui-primary-foreground: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
+	--ui-secondary: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+	--ui-secondary-foreground: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
+	--ui-muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+	--ui-muted-foreground: light-dark(oklch(0.53 0 0), oklch(0.72 0 0));
+	--ui-accent: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+	--ui-accent-foreground: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
+	--ui-destructive: light-dark(oklch(0.55 0.23 27), oklch(0.704 0.191 22));
+	--ui-destructive-foreground: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+
+	/* Lines */
+	--ui-border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+	--ui-input: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
+	--ui-ring: light-dark(oklch(0.6 0 0), oklch(0.6 0 0));
+
+	/* Data series */
+	--ui-chart-1: light-dark(oklch(0.646 0.222 41), oklch(0.488 0.243 264));
+	--ui-chart-2: light-dark(oklch(0.6 0.118 185), oklch(0.696 0.17 162));
+	--ui-chart-3: light-dark(oklch(0.398 0.07 227), oklch(0.769 0.188 70));
+	--ui-chart-4: light-dark(oklch(0.828 0.189 84), oklch(0.627 0.265 304));
+	--ui-chart-5: light-dark(oklch(0.769 0.188 70), oklch(0.645 0.246 16));
+
+	/* Sidebar */
+	--ui-sidebar: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
+	--ui-sidebar-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+	--ui-sidebar-primary: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
+	--ui-sidebar-primary-foreground: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
+	--ui-sidebar-accent: light-dark(oklch(0.95 0 0), oklch(0.269 0 0));
+	--ui-sidebar-accent-foreground: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
+	--ui-sidebar-border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+	--ui-sidebar-ring: light-dark(oklch(0.6 0 0), oklch(0.6 0 0));
+
+	/* Corners */
+	--ui-radius-sm: 0.375rem;
+	--ui-radius-md: 0.5rem;
+	--ui-radius-lg: 0.625rem;
+	--ui-radius-xl: 0.875rem;
+	--ui-radius-full: 9999px;
+
+	/* Shadows */
+	--ui-shadow-xs: 0 1px 2px oklch(0 0 0 / 5%);
+	--ui-shadow-sm: 0 1px 3px oklch(0 0 0 / 10%), 0 1px 2px -1px oklch(0 0 0 / 10%);
+	--ui-shadow-md: 0 4px 6px -1px oklch(0 0 0 / 10%), 0 2px 4px -2px oklch(0 0 0 / 10%);
+	--ui-shadow-lg: 0 10px 15px -3px oklch(0 0 0 / 10%), 0 4px 6px -4px oklch(0 0 0 / 10%);
+
+	/* Text. Family is inherited from the page, except for code. */
+	--ui-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--ui-text-xs: 0.75rem;
+	--ui-text-sm: 0.875rem;
+	--ui-text-md: 1rem;
+	--ui-text-lg: 1.125rem;
+	--ui-text-xl: 1.25rem;
+
+	/* Spacing step: calc(var(--ui-space) * 4) is 1rem */
+	--ui-space: 0.25rem;
+
+	/* Height shared by buttons, inputs and select triggers */
+	--ui-control-sm: 2rem;
+	--ui-control-md: 2.25rem;
+	--ui-control-lg: 2.5rem;
+
+	/* Motion */
+	--ui-duration-fast: 100ms;
+	--ui-duration: 150ms;
+	--ui-duration-slow: 300ms;
+	--ui-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--ui-duration-fast: 0ms;
+		--ui-duration: 0ms;
+		--ui-duration-slow: 0ms;
+	}
+}
+
+[data-theme='light'] {
+	color-scheme: light;
+}
+
+[data-theme='dark'] {
+	color-scheme: dark;
+}

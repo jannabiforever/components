@@ -52,17 +52,14 @@ export class LayerStack {
 	}
 
 	/**
-	 * Closes everything above it first, so that focus goes back one layer at a time. Closing it from
-	 * underneath would leave the layers above with nowhere to return focus to.
-	 *
-	 * Does nothing if it is closed already.
+	 * Closes the layers above it first, top first: the page stays inert under an upper dialog, so
+	 * focus could not go back. Does nothing if it is closed already.
 	 */
 	close(layer: Layer, result?: unknown) {
-		if (!this.#open.includes(layer)) return;
-		for (let top = this.#open.at(-1); top && top !== layer; top = this.#open.at(-1)) {
-			this.close(top);
-		}
-		// Closing those ran code of the app, which may have closed this one.
+		const index = this.#open.indexOf(layer);
+		if (index < 0) return;
+		for (const above of this.#open.slice(index + 1).toReversed()) this.close(above);
+		// Closing those runs code of the app, which may have closed this one.
 		if (!this.#open.includes(layer)) return;
 		this.#set(this.#open.filter((other) => other !== layer));
 		layer.hide();
