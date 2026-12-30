@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/popover', { waitUntil: 'networkidle' });
+	await page.goto('/popover');
+	await page.locator('html[data-hydrated]').waitFor();
 });
 
 test('opens next to its trigger and closes', async ({ page }) => {
