@@ -1,0 +1,63 @@
+/* A CSS module, because Input, NumberInput and FileInput share it. `:where` keeps every rule as weak
+   as one class, so a class of your own can override it. */
+.input {
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: var(--ui-control-md);
+	margin: 0;
+	padding: 0 calc(var(--ui-space) * 3);
+	border: 1px solid var(--ui-input);
+	border-radius: var(--ui-radius-md);
+	background: transparent;
+	box-shadow: var(--ui-shadow-xs);
+	color: inherit;
+	font: inherit;
+	/* iOS zooms the page when focusing text smaller than 1rem. */
+	font-size: var(--ui-text-md);
+	line-height: 1.5;
+	transition: border-color var(--ui-duration) var(--ui-ease);
+}
+@media (min-width: 48rem) {
+	.input {
+		font-size: var(--ui-text-sm);
+	}
+}
+
+.input::placeholder {
+	color: var(--ui-muted-foreground);
+	opacity: 1;
+}
+.input:where(:focus-visible) {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 2px;
+}
+.input:where([aria-invalid]:not([aria-invalid='false'])) {
+	border-color: var(--ui-destructive);
+}
+.input:where(:disabled) {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+/* Safari leaves a date or time at the top of a taller box, so its line fills the box: the height
+   without the border and the 4px that Safari adds around the parts. */
+.input::-webkit-datetime-edit {
+	line-height: calc(var(--ui-control-md) - 6px);
+}
+
+.input:where([type='file']) {
+	color: var(--ui-muted-foreground);
+}
+.input::file-selector-button {
+	/* As tall as the input inside its border, which centres the file name beside it. */
+	block-size: calc(var(--ui-control-md) - 2px);
+	margin: 0;
+	margin-inline-end: calc(var(--ui-space) * 3);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--ui-foreground);
+	font: inherit;
+	font-weight: 500;
+}
