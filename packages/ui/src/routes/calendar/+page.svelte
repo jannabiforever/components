@@ -70,7 +70,7 @@
 		<RangeCalendar
 			{...korean}
 			aria-label="Booked"
-			class="large"
+			cellSize="3rem"
 			month={plainMonth('2026-12')}
 			disabled={booked}
 			bind:value={stay}
@@ -137,9 +137,6 @@
 	section > :global([role='group']) {
 		border: 1px solid var(--ui-border);
 		border-radius: var(--ui-radius-lg);
-	}
-	section > :global(.large) {
-		--calendar-cell-size: 3rem;
 	}
 	.priced {
 		display: grid;

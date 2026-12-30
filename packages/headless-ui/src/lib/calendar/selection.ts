@@ -32,11 +32,11 @@ export type RangeRules = typeof rangeRules;
 
 export const emptyRange: DateRange<'empty'> = { name: 'empty' };
 
-export function nextRange<Name extends RangeStateName, Signal extends RangeSignal>(
-	range: DateRange<Name>,
+export function nextRange<From extends DateRange, Signal extends RangeSignal>(
+	range: From,
 	signal: Signal,
 	date: PlainDate
-): DateRange<RangeRules[Name][Signal]>;
+): DateRange<RangeRules[From['name']][Signal]>;
 export function nextRange(range: DateRange, signal: RangeSignal, date: PlainDate): DateRange {
 	if (range.name === 'started' && rangeRules[range.name][signal] === 'complete') {
 		const [start, end] = date < range.start ? [date, range.start] : [range.start, date];

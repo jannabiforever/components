@@ -22,6 +22,7 @@
 		caption = 'label',
 		outsideDays = true,
 		weekNumbers = false,
+		cellSize,
 		day: dayContent,
 		class: className,
 		...rest
@@ -47,7 +48,7 @@
 	}));
 </script>
 
-<div role="group" {...rest} class={['calendar', className]}>
+<div role="group" {...rest} class={['calendar', className]} style:--_cell={cellSize}>
 	<div class="steps">
 		<button {...calendar.previousProps} class="step"><Icon name="chevron-left" /></button>
 		<button {...calendar.nextProps} class="step"><Icon name="chevron-right" /></button>
@@ -116,9 +117,8 @@
 </div>
 
 <style>
-	/* Set --calendar-cell-size on the calendar, or above it, to resize the days. */
 	.calendar {
-		--_cell: var(--calendar-cell-size, var(--ui-control-sm));
+		--_cell: var(--ui-control-sm);
 		position: relative;
 		display: inline-flex;
 		flex-wrap: wrap;
@@ -195,6 +195,8 @@
 		font-weight: 400;
 	}
 	th {
+		/* Some languages have no short weekday names, and the full ones would touch. */
+		padding-inline: calc(var(--ui-space) / 2);
 		color: var(--ui-muted-foreground);
 		font-size: var(--ui-text-xs);
 	}

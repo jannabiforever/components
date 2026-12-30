@@ -38,13 +38,13 @@ test('MultiCalendar adds and removes days, in order', async ({ page }) => {
 
 test('the menus change the month and stay inside the bounds', async ({ page }) => {
 	const menus = calendar(page, 'Menus');
-	await menus.getByLabel('연도').selectOption({ label: '2020년' });
+	await menus.getByLabel('년', { exact: true }).selectOption({ label: '2020년' });
 	await expect(menus.getByRole('grid', { name: '2020년 12월' })).toBeVisible();
 	await menus.getByLabel('월', { exact: true }).selectOption({ label: '3월' });
 	await expect(menus.getByRole('grid', { name: '2020년 3월' })).toBeVisible();
 	await expect(menus.getByRole('option', { name: '2월', exact: true })).toBeDisabled();
 	// March 2027 is past the last month, so the nearest one is shown.
-	await menus.getByLabel('연도').selectOption({ label: '2027년' });
+	await menus.getByLabel('년', { exact: true }).selectOption({ label: '2027년' });
 	await expect(menus.getByRole('grid', { name: '2027년 2월' })).toBeVisible();
 	await expect(menus.getByLabel('월', { exact: true })).toHaveValue('2027-02');
 });
@@ -54,7 +54,7 @@ test('a preset can move the month', async ({ page }) => {
 	await expect(day(page, 'Presets', '2027-01-06')).toHaveAttribute('aria-selected', 'true');
 });
 
-test('--calendar-cell-size sets the size of a day', async ({ page }) => {
+test('cellSize sets the size of a day', async ({ page }) => {
 	const box = await day(page, 'Booked', '2026-12-10').boundingBox();
 	expect(box?.height).toBe(48);
 	expect(box?.width).toBeGreaterThanOrEqual(48);

@@ -70,7 +70,8 @@ test('a disabled day can be reached but not picked', async ({ page }) => {
 	await expect(day(page, '2026-12-25')).toBeFocused();
 	await expect(day(page, '2026-12-25')).toHaveAttribute('aria-disabled', 'true');
 	await page.keyboard.press('Enter');
-	await day(page, '2026-12-25').click();
+	// Forced, because Playwright waits for an `aria-disabled` element to become enabled.
+	await day(page, '2026-12-25').click({ force: true });
 	await expect(page.locator('output')).toHaveText('2026-12-24 0');
 });
 
@@ -79,7 +80,7 @@ test('keys and buttons stop at min and max', async ({ page }) => {
 	const previous = page.getByRole('button', { name: 'last month' });
 	const next = page.getByRole('button', { name: 'next month' });
 	await expect(previous).toHaveAttribute('aria-disabled', 'true');
-	await previous.click();
+	await previous.click({ force: true });
 	await expect(page.getByRole('grid', { name: 'December 2026' })).toBeVisible();
 	await day(page, '2026-12-30').focus();
 	await page.keyboard.press('PageUp');

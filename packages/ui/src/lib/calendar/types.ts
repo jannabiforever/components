@@ -27,6 +27,8 @@ export interface CalendarBaseProps
 	outsideDays?: boolean | undefined;
 	/** Shows ISO 8601 week numbers. */
 	weekNumbers?: boolean | undefined;
+	/** The height and least width of a day, as a CSS length. The default is `--ui-control-sm`. */
+	cellSize?: string | undefined;
 	/** What a day shows instead of its number. Its accessible name stays the full date. */
 	day?: Snippet<[CalendarDay]> | undefined;
 }

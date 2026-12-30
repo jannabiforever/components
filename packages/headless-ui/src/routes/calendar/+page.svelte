@@ -14,8 +14,10 @@
 	const min = parseDate(query.get('min') ?? '');
 	const max = parseDate(query.get('max') ?? '');
 
-	let picked = $state<PlainDate | undefined>(parseDate(query.get('value') ?? ''));
-	let month = $state(monthOf(picked ?? today));
+	const value = parseDate(query.get('value') ?? '');
+
+	let picked = $state<PlainDate | undefined>(value);
+	let month = $state(monthOf(value ?? today));
 	let picks = $state(0);
 
 	const calendar = createCalendar(() => ({
