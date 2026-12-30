@@ -35,20 +35,23 @@ test.describe('touch', () => {
 		await expect(log(page)).toHaveText(['unstopped start']);
 	});
 
-	test('a tap counts once when the page is busy', async ({ page }) => {
-		await page.evaluate(() =>
-			window.addEventListener('pointerup', () => {
-				const end = performance.now() + 600;
-				while (performance.now() < end);
-			})
-		);
-		// The browser's click and the timer race, so one tap could pass by luck.
-		for (let i = 0; i < 3; i++) {
-			await button(page, 'Plain').tap();
-			await page.waitForTimeout(900);
-		}
-		await expect(log(page)).toHaveText(Array(3).fill(['plain start', 'plain']).flat());
-	});
+	// Around 350 ms, the browser's click and the timer that stands in for it are both due.
+	for (const busy of [340, 360, 380, 400, 600]) {
+		test(`a tap counts once when the page is busy for ${busy} ms`, async ({ page }) => {
+			await page.evaluate((busy) => {
+				window.addEventListener('pointerup', () => {
+					const end = performance.now() + busy;
+					while (performance.now() < end);
+				});
+			}, busy);
+			// Which comes first varies, so one tap could pass by luck.
+			for (let i = 0; i < 3; i++) {
+				await button(page, 'Plain').tap();
+				await page.waitForTimeout(busy + 200);
+			}
+			await expect(log(page)).toHaveText(Array(3).fill(['plain start', 'plain']).flat());
+		});
+	}
 
 	test('a stopped click is not made up for', async ({ page }) => {
 		await button(page, 'Inside').tap();
@@ -132,4 +135,19 @@ test('a handler that throws does not stop the others', async ({ page }) => {
 	await button(page, 'Throws').evaluate((element: HTMLElement) => element.click());
 	await expect(log(page)).toHaveText(['throws end', 'throws']);
 	expect(errors).toEqual(['from onpressstart']);
+});
+
+test('a click during a mouse hold abandons it and presses', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const target = button(page, 'Button');
+	await target.hover();
+	await page.mouse.down();
+	await target.evaluate((element: HTMLElement) => element.click());
+	await expect(log(page)).toHaveText([
+		'pressstart mouse',
+		'pressend mouse abandoned',
+		'pressstart virtual',
+		'pressend virtual completed',
+		'press virtual'
+	]);
 });
