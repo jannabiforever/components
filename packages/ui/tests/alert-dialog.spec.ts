@@ -29,7 +29,7 @@ test('it fits a narrow screen', async ({ page }) => {
 	await page.setViewportSize({ width: 280, height: 500 });
 	for (const name of ['Basic', 'Small', 'Destructive', 'Type to confirm']) {
 		await button(page, name).click();
-		const box = await alert(page).locator('.alert-dialog').boundingBox();
+		const box = await alert(page).boundingBox();
 		expect(box?.x).toBeGreaterThanOrEqual(0);
 		expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(280);
 		await page.keyboard.press('Escape');
