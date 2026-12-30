@@ -263,8 +263,12 @@ export function createInputOtp(options: () => InputOtpOptions): InputOtp {
 		document.addEventListener(
 			'reset',
 			(event) => {
-				// The browser puts the initial value back in the input after this event.
-				if (event.target === node.form && !event.defaultPrevented) options().onvalue(initial);
+				// The browser puts the initial value back in the input after this event. Later listeners
+				// can still cancel it, and a microtask would run before them when the user starts it.
+				setTimeout(() => {
+					if (!signal.aborted && event.target === node.form && !event.defaultPrevented)
+						options().onvalue(initial);
+				});
 			},
 			{ signal }
 		);

@@ -237,6 +237,18 @@ test('a form reset goes back to the first value without completing', async ({ pa
 	await expect(pin).toHaveValue('1234');
 });
 
+test('a cancelled reset changes nothing', async ({ page }) => {
+	await page.evaluate(() => window.addEventListener('reset', (event) => event.preventDefault()));
+	const code = page.getByLabel('Verification code');
+	await code.fill('123');
+	await page.getByRole('button', { name: 'Reset' }).click();
+	// Typing on proves that both the input and the bound value kept it.
+	await code.focus();
+	await page.keyboard.type('4');
+	await expect(code).toHaveValue('1234');
+	await expect(page.getByTestId('value')).toHaveText('1234');
+});
+
 test('takes its label, description, error and state from the Field', async ({ page }) => {
 	const code = page.getByRole('textbox', { name: 'Verification code' });
 	await expect(code).toHaveAccessibleDescription('We sent it to your phone.');
