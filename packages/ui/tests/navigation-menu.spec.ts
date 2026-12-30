@@ -5,6 +5,9 @@ const trigger = (page: Page, name: string) => page.getByRole('button', { name, e
 const link = (page: Page, name: string) => page.getByRole('link', { name });
 const panel = (page: Page) => page.locator(':popover-open');
 
+/** Adding 0 turns -0 into 0, which `toBe` tells apart. */
+const whole = (pixels: number) => Math.round(pixels) + 0;
+
 test.beforeEach(async ({ page }) => {
 	await page.goto('/navigation-menu', { waitUntil: 'networkidle' });
 });
@@ -12,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 test('opens under its trigger on hover, and moves on to the next', async ({ page }) => {
 	const placed = async (name: string) => {
 		const [from, to] = [await trigger(page, name).boundingBox(), await panel(page).boundingBox()];
-		return from && to && [to.x - from.x, to.y - (from.y + from.height)].map(Math.round);
+		return from && to && [to.x - from.x, to.y - (from.y + from.height)].map(whole);
 	};
 	await trigger(page, 'Getting started').hover();
 	await expect(link(page, 'Theming')).toBeVisible();
@@ -68,7 +71,7 @@ test('from right to left, the panel starts at the right edge', async ({ page }) 
 			await trigger(page, 'المنتجات').boundingBox(),
 			await panel(page).boundingBox()
 		];
-		return from && to && Math.round(from.x + from.width - (to.x + to.width));
+		return from && to && whole(from.x + from.width - (to.x + to.width));
 	};
 	await expect.poll(difference).toBe(0);
 });
