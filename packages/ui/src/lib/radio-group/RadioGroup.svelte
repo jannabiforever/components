@@ -9,6 +9,7 @@
 		required,
 		disabled,
 		onchange,
+		ends = 'wrap',
 		children,
 		class: className,
 		...rest
@@ -22,7 +23,8 @@
 		form,
 		required,
 		disabled,
-		onchange
+		onchange,
+		ends
 	}));
 </script>
 

@@ -1,5 +1,5 @@
-// Writes headless-ui/rules/radio-group.md by pressing the keys in a real browser, because the
-// browser, not this library, decides what they do. Update it with
+// Writes headless-ui/rules/radio-group.md by pressing the keys in a real browser, because some of
+// them are left to it. Every browser has to give the same page. Update it with
 // `pnpm test radio-group-rules --project=chromium --update-snapshots`.
 // @ts-expect-error this package has no Node types
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -52,16 +52,27 @@ test('the radio group rules page matches the browser', async ({ page }, { config
 	for (const key of ['ArrowRight', 'ArrowLeft']) {
 		rtl.push([`\`${key}\``, await press(page, { name: '', group: 'rtl', at: 'b' }, key)]);
 	}
+	const stop = [
+		['`ArrowDown` on D', await press(page, { name: '', group: 'stops', at: 'd' }, 'ArrowDown')],
+		['`ArrowUp` on A', await press(page, { name: '', group: 'stops', at: 'a' }, 'ArrowUp')],
+		['`ArrowDown` on A', await press(page, { name: '', group: 'stops', at: 'a' }, 'ArrowDown')]
+	];
 
 	const text = `<!-- Written by packages/ui/tests/radio-group-rules.spec.ts, which says how to update it. -->
 
 # Radio group
 
-These are real \`<input type="radio">\` elements, so the browser handles the keys. The tables show what it did with four radios, A to D, where C is disabled. "-" means nothing changed.
+These are real \`<input type="radio">\` elements, so the browser handles forms, \`required\`, Tab and Space. The arrow keys are handled here, because browsers disagree: Chromium and Firefox go round at the ends and mirror left and right in right-to-left text, and WebKit does neither.
+
+The tables show what happened to four radios, A to D, where C is disabled. "-" means nothing changed. With \`ends: 'wrap'\`:
 
 ${[row(['Key', ...starts.map(({ name }) => name)]), row(['---', ...starts.map(() => '---')]), ...table.map(row)].join('\n')}
 
-An arrow key always chooses as it moves. It skips disabled radios and goes round at both ends. There is no way to move without choosing.
+An arrow key always chooses as it moves. It skips disabled radios. There is no way to move without choosing.
+
+With \`ends: 'stop'\`:
+
+${[row(['Key', 'Result']), row(['---', '---']), ...stop.map(row)].join('\n')}
 
 In right-to-left text, with B chosen:
 

@@ -1,4 +1,8 @@
-import type { OwnRadioGroupProps, RadioGroupHandle } from '@jannabiforever/headless-ui/radio-group';
+import type {
+	OwnRadioGroupProps,
+	RadioGroupHandle,
+	RadioGroupRules
+} from '@jannabiforever/headless-ui/radio-group';
 import type { Snippet } from 'svelte';
 import type { HTMLAttributes, HTMLInputAttributes } from 'svelte/elements';
 
@@ -9,6 +13,8 @@ export interface RadioGroupProps<Value extends string>
 		OwnRadioGroupProps<Value> {
 	/** What `useRadioGroup` returned. */
 	of: Of<Value>;
+	/** An arrow key past the last or first radio goes to the other end (the default), or stops. */
+	ends?: RadioGroupRules['ends'] | undefined;
 	children: Snippet;
 }
 

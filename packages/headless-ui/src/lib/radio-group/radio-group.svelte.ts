@@ -10,6 +10,7 @@ import {
 	type InputControlProps,
 	type OwnControlProps
 } from '../field/index.js';
+import { moveForKey, moveTarget, type RovingRules } from '../roving/index.js';
 
 /**
  * One choice out of a few. `Value` is every option it has, so a misspelled option does not compile.
@@ -54,6 +55,12 @@ export interface OwnRadioGroupProps<Value extends string> extends OwnControlProp
 	onchange?: ((value: Value) => void) | undefined;
 }
 
+/** What a radio group has to state, because browsers do not agree on it. */
+export interface RadioGroupRules {
+	/** An arrow key past the last or first radio goes to the other end, or does nothing. */
+	readonly ends: RovingRules['ends'];
+}
+
 interface Member {
 	readonly input: HTMLInputElement;
 	readonly value: string;
@@ -65,7 +72,7 @@ class Group {
 	constructor(
 		readonly of: AnyHandle<string>,
 		readonly uid: string,
-		readonly own: () => OwnRadioGroupProps<string>,
+		readonly own: () => OwnRadioGroupProps<string> & RadioGroupRules,
 		readonly control: FieldControl<ElementControlProps<'radiogroup'>>
 	) {}
 
@@ -84,6 +91,34 @@ class Group {
 		return () => {
 			this.#members = untrack(() => this.#members).filter((other) => other !== member);
 		};
+	}
+
+	/**
+	 * WebKit stops at the ends and does not mirror left and right in right-to-left text, so the arrow
+	 * keys are handled here. Every other key is left to the browser.
+	 */
+	#onkeydown(event: KeyboardEvent) {
+		const from = this.#members.find(({ input }) => input === event.target);
+		if (!from || event.defaultPrevented) return;
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		const direction = getComputedStyle(from.input).direction === 'rtl' ? 'rtl' : 'ltr';
+		const move = moveForKey('both', direction, event.key);
+		if (move !== 'next' && move !== 'previous') return;
+		event.preventDefault();
+
+		const items = this.#members
+			.map((member) => ({ member, disabled: !canFocus(member.input) }))
+			.sort((a, b) => inDocument(a.member.input, b.member.input));
+		const target = moveTarget(
+			{ ends: this.own().ends, disabledItems: 'skip' },
+			items,
+			items.find(({ member }) => member === from),
+			move
+		)?.member;
+		if (!target || target === from) return;
+		target.input.focus();
+		// Chooses it with the same events as a click, which is also what browsers do.
+		target.input.click();
 	}
 
 	/** Runs after every radio in the first render has been added. */
@@ -114,12 +149,20 @@ class Group {
 		const offFormData = on(node.ownerDocument, 'formdata', (event) => {
 			if (!this.own().name) event.formData.delete(this.uid);
 		});
+		const offKeys = on(node, 'keydown', (event) => this.#onkeydown(event));
 		return () => {
+			offKeys();
 			offReset();
 			offFormData();
 		};
 	};
 }
+
+const canFocus = (input: HTMLInputElement) =>
+	!input.matches(':disabled') && input.checkVisibility({ visibilityProperty: true });
+
+const inDocument = (a: Node, b: Node) =>
+	a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 
 const key = Symbol('radio-group');
 
@@ -132,7 +175,7 @@ export type RadioGroupProps = ElementControlProps<'radiogroup'>;
 export function createRadioGroup<Value extends string>(
 	of: AnyHandle<Value>,
 	uid: string,
-	own: () => OwnRadioGroupProps<Value>
+	own: () => OwnRadioGroupProps<Value> & RadioGroupRules
 ): FieldControl<RadioGroupProps> & { readonly attach: Attachment<HTMLElement> } {
 	const control = elementControl({ role: 'radiogroup', labelClick: 'focus' }, own);
 	// Keeps each radio from taking the Field around the group as its own, and tells the Fields around
@@ -142,7 +185,7 @@ export function createRadioGroup<Value extends string>(
 	const group = new Group(
 		of as unknown as AnyHandle<string>,
 		uid,
-		own as () => OwnRadioGroupProps<string>,
+		own as () => OwnRadioGroupProps<string> & RadioGroupRules,
 		control
 	);
 	setContext(key, group);
@@ -168,7 +211,7 @@ export type RadioProps = Omit<InputControlProps, 'aria-invalid'> & {
 	onchange: () => void;
 };
 
-/** One `<input type="radio">`. The browser moves between them with the arrow keys. */
+/** One `<input type="radio">`. Arrow keys on it are handled by the group. */
 export function createRadio<Value extends string>(
 	of: AnyHandle<Value>,
 	value: () => NoInfer<Value>,

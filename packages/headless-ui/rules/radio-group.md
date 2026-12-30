@@ -2,7 +2,9 @@
 
 # Radio group
 
-These are real `<input type="radio">` elements, so the browser handles the keys. The tables show what it did with four radios, A to D, where C is disabled. "-" means nothing changed.
+These are real `<input type="radio">` elements, so the browser handles forms, `required`, Tab and Space. The arrow keys are handled here, because browsers disagree: Chromium and Firefox go round at the ends and mirror left and right in right-to-left text, and WebKit does neither.
+
+The tables show what happened to four radios, A to D, where C is disabled. "-" means nothing changed. With `ends: 'wrap'`:
 
 | Key | A chosen | B chosen | D chosen | nothing chosen, focus on A |
 | --- | --- | --- | --- | --- |
@@ -14,7 +16,15 @@ These are real `<input type="radio">` elements, so the browser handles the keys.
 | `Home` | - | - | - | - |
 | `End` | - | - | - | - |
 
-An arrow key always chooses as it moves. It skips disabled radios and goes round at both ends. There is no way to move without choosing.
+An arrow key always chooses as it moves. It skips disabled radios. There is no way to move without choosing.
+
+With `ends: 'stop'`:
+
+| Key | Result |
+| --- | --- |
+| `ArrowDown` on D | - |
+| `ArrowUp` on A | - |
+| `ArrowDown` on A | chooses B |
 
 In right-to-left text, with B chosen:
 
