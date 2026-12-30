@@ -1,4 +1,4 @@
-import { createContext, tick } from 'svelte';
+import { createContext } from 'svelte';
 import { createMenu, type Menu, type MenuOptions } from '../menu/index.js';
 import {
 	LONG_PRESS,
@@ -61,21 +61,7 @@ export class ContextMenu {
 					: { x: event.clientX, y: event.clientY },
 			highlight
 		});
-		void this.#keepOnScreen();
 	};
-
-	/** The menu takes the side with more room, but does not slide when neither has enough. */
-	async #keepOnScreen() {
-		await tick();
-		const { element } = this.menu.root;
-		if (!element || element.offsetTop + element.offsetHeight <= window.innerHeight) return;
-		const rtl = getComputedStyle(element).direction === 'rtl';
-		this.menu.anchor = {
-			x: element.offsetLeft + (rtl ? element.offsetWidth : 0),
-			y: Math.max(0, window.innerHeight - element.offsetHeight)
-		};
-		this.menu.root.move();
-	}
 
 	#send(signal: TouchSignal) {
 		this.#touch = touchRules[this.#touch][signal] ?? this.#touch;
