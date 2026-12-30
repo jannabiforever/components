@@ -1,0 +1,41 @@
+/* A CSS module, because scoped styles do not reach the element inside IconButton. `[data-edge]` is
+   there to win over the button's own look, whichever file loads first. */
+.button[data-edge] {
+	position: absolute;
+	inset-inline: 0;
+	margin-inline: auto;
+	border-radius: var(--ui-radius-full);
+	/* Messages pass behind it, so it cannot be see-through. */
+	background: var(--ui-background);
+	box-shadow: var(--ui-shadow-sm);
+	transition:
+		opacity var(--ui-duration) var(--ui-ease),
+		translate var(--ui-duration) var(--ui-ease),
+		background-color var(--ui-duration) var(--ui-ease);
+}
+
+.button[data-edge='end'] {
+	inset-block-end: calc(var(--ui-space) * 4);
+}
+
+.button[data-edge='start'] {
+	inset-block-start: calc(var(--ui-space) * 4);
+}
+
+.button[data-active='false'] {
+	opacity: 0;
+}
+
+.button[data-active='false'][data-edge='end'] {
+	translate: 0 100%;
+}
+
+.button[data-active='false'][data-edge='start'] {
+	translate: 0 -100%;
+}
+
+@media (hover: hover) {
+	.button[data-edge]:hover {
+		background: var(--ui-accent);
+	}
+}
