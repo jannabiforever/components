@@ -102,11 +102,9 @@ export function press<Target extends HTMLElement>(
 		}
 
 		function waitForClick() {
-			const due = performance.now() + CLICK_WAIT;
 			noClickTimer = setTimeout(() => {
-				// A late timer means the page was busy, so the browser's click may still be queued.
-				if (performance.now() - due > 50) waitForClick();
-				else clickAfterTouch();
+				// If the page was busy, the browser's click may be queued behind this timer. Let it run.
+				noClickTimer = setTimeout(clickAfterTouch, 50);
 			}, CLICK_WAIT);
 		}
 
@@ -286,11 +284,7 @@ export function press<Target extends HTMLElement>(
 		on(
 			element,
 			'click',
-			(event) => {
-				// Enter or `click()` while a pointer is down. Its own click may still come later.
-				if ('pointerId' in state) send({ type: 'cancel', event });
-				send({ type: 'click', event, currentTarget: element });
-			},
+			(event) => send({ type: 'click', event, currentTarget: element }),
 			untilDetached
 		);
 

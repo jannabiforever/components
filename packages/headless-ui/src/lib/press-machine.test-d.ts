@@ -15,11 +15,17 @@ type Effects<Name extends PressStateName, Type extends keyof PressRules[Name]> =
 	PressRules[Name][Type] extends { effects: infer E extends readonly { do: string }[] } ? E : never;
 type Kinds<E extends readonly { do: string }[]> = { [I in keyof E]: E[I]['do'] };
 
-/** Transitions out of a held state that end the hold without one `pressend`, or the reverse. */
+/** The hold ends once: completed, abandoned, or abandoned for a click that is a press of its own. */
+type GoodEnd =
+	| ['complete', 'press']
+	| ['abandon']
+	| ['abandon', 'start', 'complete', 'press'];
+
+/** Transitions out of a held state that end the hold in any other way, or that stay and act. */
 type BadEnds = {
 	[Name in Held]: {
 		[Type in keyof PressRules[Name]]: PressRules[Name][Type] extends { to: 'idle' }
-			? Kinds<Effects<Name, Type>> extends ['complete', 'press'] | ['abandon']
+			? Kinds<Effects<Name, Type>> extends GoodEnd
 				? never
 				: [Name, Type]
 			: Kinds<Effects<Name, Type>> extends []

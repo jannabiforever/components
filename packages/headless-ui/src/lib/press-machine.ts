@@ -83,21 +83,26 @@ type Go<To extends PressStateName, Effects extends readonly unknown[] = []> = {
 	effects: Effects;
 };
 
+type VirtualPress = [Started<'virtual'>, Completed<'virtual'>, Pressed<'virtual'>];
+
 /** Every transition. A signal that is not listed for a state is ignored in it. */
 export type PressRules = {
 	idle: {
 		pointerdown: Go<'pointerinside', [Started<PointerInput>]>;
 		keydown: Go<'keyheld', [Started<'keyboard'>]>;
-		click: Go<'idle', [Started<'virtual'>, Completed<'virtual'>, Pressed<'virtual'>]>;
+		click: Go<'idle', VirtualPress>;
 	};
 	pointerinside: {
 		pointerleave: Go<'pointeroutside'>;
 		pointerup: Go<'released'>;
+		/** Enter or `click()` during the hold. The pointer's own click can only come after it. */
+		click: Go<'idle', [Abandoned<PointerInput>, ...VirtualPress]>;
 		cancel: Go<'idle', [Abandoned<PointerInput>]>;
 	};
 	pointeroutside: {
 		pointerenter: Go<'pointerinside'>;
 		pointerup: Go<'idle', [Abandoned<PointerInput>]>;
+		click: Go<'idle', [Abandoned<PointerInput>, ...VirtualPress]>;
 		cancel: Go<'idle', [Abandoned<PointerInput>]>;
 	};
 	keyheld: {
@@ -167,11 +172,7 @@ export function createPressMachine<Target extends Element>(): PressMachine<Targe
 			keyup: null,
 			click: (state, { event, currentTarget }) => ({
 				state,
-				actions: [
-					{ type: 'pressstart', input: 'virtual', event, currentTarget },
-					{ type: 'pressend', completed: true, input: 'virtual', event, currentTarget },
-					{ type: 'press', input: 'virtual', event, currentTarget }
-				]
+				actions: virtualPress(event, currentTarget)
 			}),
 			cancel: null
 		},
@@ -185,7 +186,13 @@ export function createPressMachine<Target extends Element>(): PressMachine<Targe
 			}),
 			keydown: null,
 			keyup: null,
-			click: null,
+			click: ({ input, currentTarget }, { event }) => ({
+				state: { name: 'idle' },
+				actions: [
+					{ type: 'pressend', completed: false, input, event, currentTarget },
+					...virtualPress(event, currentTarget)
+				]
+			}),
 			cancel: ({ input, currentTarget }, { event }) => ({
 				state: { name: 'idle' },
 				actions: [{ type: 'pressend', completed: false, input, event, currentTarget }]
@@ -201,7 +208,13 @@ export function createPressMachine<Target extends Element>(): PressMachine<Targe
 			}),
 			keydown: null,
 			keyup: null,
-			click: null,
+			click: ({ input, currentTarget }, { event }) => ({
+				state: { name: 'idle' },
+				actions: [
+					{ type: 'pressend', completed: false, input, event, currentTarget },
+					...virtualPress(event, currentTarget)
+				]
+			}),
 			cancel: ({ input, currentTarget }, { event }) => ({
 				state: { name: 'idle' },
 				actions: [{ type: 'pressend', completed: false, input, event, currentTarget }]
@@ -249,6 +262,17 @@ export function createPressMachine<Target extends Element>(): PressMachine<Targe
 			})
 		}
 	};
+}
+
+function virtualPress<Target extends Element>(
+	event: MouseEvent,
+	currentTarget: Target
+): PressStep<Target, 'idle', VirtualPress>['actions'] {
+	return [
+		{ type: 'pressstart', input: 'virtual', event, currentTarget },
+		{ type: 'pressend', completed: true, input: 'virtual', event, currentTarget },
+		{ type: 'press', input: 'virtual', event, currentTarget }
+	];
 }
 
 /** The step for a signal, or `undefined` if the state ignores it. */
