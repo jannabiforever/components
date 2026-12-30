@@ -1,6 +1,8 @@
-import { onDestroy } from 'svelte';
+import { createContext, onDestroy } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
+import type { HTMLAttributes } from 'svelte/elements';
 import { on } from 'svelte/events';
+import type { AnchoredOptions } from '../anchored/anchored.js';
 import { getLayerOwner, getLayerStack, type Layer, type OutsideClick } from '../layers/stack.svelte.js';
 
 /** Neither has a default, so that what the popover does by itself is written where it is used. */
@@ -18,8 +20,15 @@ export interface PopoverOptions {
 	 */
 	readonly focusOnOpen: 'stay' | 'move';
 	/** Runs once for each time it was open, however it closed. */
-	readonly onclose?: () => void;
+	readonly onclose?: (() => void) | undefined;
 }
+
+/** What `Popover.Content` puts on its element, and where that goes. */
+export type PopoverAttributes = Omit<
+	HTMLAttributes<HTMLDivElement>,
+	'children' | 'popover' | 'tabindex'
+> &
+	Omit<AnchoredOptions, 'anchor'>;
 
 /** One showing of a popover. */
 class OpenPopover implements Layer {
@@ -76,8 +85,14 @@ class OpenPopover implements Layer {
 export class PopoverHandle {
 	readonly #stack = getLayerStack();
 	readonly #owner = getLayerOwner();
-	#panel = $state.raw<HTMLElement>();
+	/** Not state: `mount` both reads and writes it. */
+	#panel: HTMLElement | undefined;
+	#panelId = $state.raw<string>();
+	#anchor: Element | undefined;
 	readonly #triggers = new Set<Element>();
+	/** The ids of the title and description, while they are rendered. */
+	labelledby = $state.raw<string>();
+	describedby = $state.raw<string>();
 	/** The last one opened. It may be closed already. */
 	#latest: OpenPopover | undefined;
 	#destroyed = false;
@@ -108,9 +123,11 @@ export class PopoverHandle {
 	mount: Attachment<HTMLElement> = (panel) => {
 		if (this.#panel) throw new Error('This popover already has a Popover.Content');
 		this.#panel = panel;
+		this.#panelId = panel.id;
 		return () => {
 			this.close();
 			this.#panel = undefined;
+			this.#panelId = undefined;
 		};
 	};
 
@@ -120,7 +137,7 @@ export class PopoverHandle {
 		const off = on(node, 'click', () => (this.#isOpenNow() ? this.close() : this.#open(node)));
 		$effect(() => {
 			node.setAttribute('aria-expanded', String(this.isOpen));
-			if (this.#panel) node.setAttribute('aria-controls', this.#panel.id);
+			if (this.#panelId) node.setAttribute('aria-controls', this.#panelId);
 			else node.removeAttribute('aria-controls');
 		});
 		return () => {
@@ -128,6 +145,23 @@ export class PopoverHandle {
 			this.#triggers.delete(node);
 		};
 	};
+
+	/** Puts the popover next to this element instead of the trigger. */
+	anchor: Attachment = (node) => {
+		this.#anchor = node;
+		return () => {
+			if (this.#anchor === node) this.#anchor = undefined;
+		};
+	};
+
+	/** What it is shown next to: the `anchor`, the trigger that was used, or the first trigger. */
+	get anchorElement() {
+		const opener = this.#latest?.opener;
+		if (this.#anchor) return this.#anchor;
+		if (opener && this.#triggers.has(opener)) return opener;
+		const [trigger] = this.#triggers;
+		return trigger ?? (opener === document.body ? undefined : opener);
+	}
 
 	/**
 	 * Opens it from whatever has focus. Popovers above the layer it is opened from close first.
@@ -163,6 +197,9 @@ export class PopoverHandle {
 		this.#stack.open(popover, this.#owner(), opener);
 	}
 }
+
+/** The popover whose content the calling component is in. */
+export const [getContentPopover, setContentPopover] = createContext<PopoverHandle>();
 
 /** Call it while a component initialises, below a `Dialog.Provider`. */
 export function usePopover(options: PopoverOptions) {
