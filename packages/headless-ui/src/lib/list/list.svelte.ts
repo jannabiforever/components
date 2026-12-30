@@ -67,6 +67,10 @@ export class List<Item extends ListItem> {
 
 	deactivate(): void {
 		this.#active = undefined;
+	}
+
+	/** The next letter starts a new search, however soon it comes. */
+	endSearch(): void {
 		this.#typeahead = noTypeahead;
 	}
 
