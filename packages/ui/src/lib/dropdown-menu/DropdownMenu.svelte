@@ -5,7 +5,12 @@
 
 	let { choices = menuChoices, onopenchange, children }: DropdownMenuProps = $props();
 	const id = $props.id();
-	const menu = createMenu(() => ({ id, choices, onopenchange }));
+	const menu = createMenu(() => ({
+		id,
+		choices,
+		onopen: () => onopenchange?.(true),
+		onclose: () => onopenchange?.(false)
+	}));
 
 	export const open = (options?: Pick<OpenOptions, 'highlight'>) => menu.show(options);
 	export const close = () => menu.close();

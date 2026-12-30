@@ -50,6 +50,7 @@ export type CloseCause =
 	| 'browser:focus-left'
 	| 'layers:closed'
 	| 'app:close'
+	| 'app:switch'
 	| 'app:removed';
 
 /** Where focus goes when the whole menu closes. */
@@ -63,8 +64,16 @@ export const focusAfterClose = {
 	/** The stack of dialogs and popovers closed it, such as for Escape or along with its dialog. */
 	'layers:closed': 'opener',
 	'app:close': 'opener',
+	/** Another menu opens instead, as in a menubar, and takes focus. */
+	'app:switch': 'leave',
 	'app:removed': 'opener'
 } as const satisfies Record<CloseCause, 'opener' | 'leave'>;
+
+/**
+ * Everything that can close the whole menu. Under a `Dialog.Provider`, Escape in the first menu
+ * goes through the shared stack, so it is `layers:closed` there.
+ */
+export type ClosedBy = CloseCause | 'user:escape' | 'user:select';
 
 /**
  * What menus on the web disagree about. There are no defaults, so the choice is visible where the

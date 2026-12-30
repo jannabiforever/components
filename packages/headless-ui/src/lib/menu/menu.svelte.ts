@@ -11,6 +11,7 @@ import {
 	nextMenu,
 	type AfterSelect,
 	type CloseCause,
+	type ClosedBy,
 	type MenuChoices,
 	type MenuSignal,
 	type MenuState,
@@ -21,7 +22,14 @@ export type MenuOptions = {
 	/** Unique in the page, and the same on the server. Use `$props.id()`. */
 	readonly id: string;
 	readonly choices: MenuChoices;
-	readonly onopenchange?: ((open: boolean) => void) | undefined;
+	readonly onopen?: (() => void) | undefined;
+	/** Runs after focus has moved. */
+	readonly onclose?: ((by: ClosedBy) => void) | undefined;
+	/**
+	 * Whether an element outside the menu still counts as part of it, so that pressing or focusing it
+	 * does not close the menu. The trigger always does. For the other triggers of a menubar.
+	 */
+	readonly isInside?: ((element: Element) => boolean) | undefined;
 	/**
 	 * An arrow key pointed out of the menu: left in the first menu, or right on an item without a
 	 * submenu. For a menubar, which then opens the menu beside this one.
@@ -129,9 +137,13 @@ export class Menu {
 			this.focusCurrent();
 		}
 		if ((before.name === 'closed') !== (next.name === 'closed')) {
-			if (next.name === 'closed') this.#layers?.close(this.#layer);
-			else this.#layers?.open(this.#layer);
-			this.#options().onopenchange?.(next.name !== 'closed');
+			if (next.name === 'closed') {
+				this.#layers?.close(this.#layer);
+				this.#options().onclose?.(closedBy(signal));
+			} else {
+				this.#layers?.open(this.#layer);
+				this.#options().onopen?.();
+			}
 		}
 	}
 
@@ -301,7 +313,8 @@ export class Menu {
 		const isOutside = (target: EventTarget | null) =>
 			target instanceof Node &&
 			!content.contains(target) &&
-			!this.trigger.element?.contains(target);
+			!this.trigger.element?.contains(target) &&
+			!(target instanceof Element && this.#options().isInside?.(target));
 
 		const closeFrom = (event: PointerEvent) => {
 			if (!isOutside(event.target)) return;
@@ -333,6 +346,11 @@ export class Menu {
 		);
 		return () => listeners.abort();
 	}
+}
+
+function closedBy(signal: MenuSignal<MenuItem>): ClosedBy {
+	if (signal.type === 'close') return signal.cause;
+	return signal.type === 'escape' ? 'user:escape' : 'user:select';
 }
 
 /** Keeps the rest of a click from reaching the page. */

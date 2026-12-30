@@ -58,6 +58,7 @@ Escape and choosing an item give focus back to the opener. Otherwise it depends 
 | `browser:focus-left` | Focus moved out, such as when a dialog opened. It stays where it went. | stays |
 | `layers:closed` | The shared stack closed it: for Escape in the first menu, or along with the dialog around it. | back to the opener |
 | `app:close` | The app closed it. | back to the opener |
+| `app:switch` | The app opens another menu instead, as in a menubar. That menu takes focus. | stays |
 | `app:removed` | The app removed the menu. | back to the opener |
 
 ## What the app chooses

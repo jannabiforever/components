@@ -23,6 +23,7 @@ export type { Align, Placement, Point, Side } from './geometry.js';
 export type {
 	AfterSelect,
 	CloseCause,
+	ClosedBy,
 	MenuChoices,
 	MenuState,
 	SelectableKind

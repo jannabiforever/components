@@ -63,6 +63,7 @@ const causes: Record<CloseCause, string> = {
 	'layers:closed':
 		'The shared stack closed it: for Escape in the first menu, or along with the dialog around it.',
 	'app:close': 'The app closed it.',
+	'app:switch': 'The app opens another menu instead, as in a menubar. That menu takes focus.',
 	'app:removed': 'The app removed the menu.'
 };
 
