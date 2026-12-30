@@ -145,7 +145,8 @@ test('forms: submits plain dates, holds back a wrong text, and resets', async ({
 	await expect(submitted).toHaveText('due=2026-12-08&from=&to=&start=2026-12-09');
 	expect(await start.evaluate((node: HTMLInputElement) => node.validationMessage)).toContain('날짜');
 
-	await page.getByRole('button', { name: 'Reset' }).click();
+	// By keyboard: the click after a refused submit may only close the browser's message, as in Firefox.
+	await page.getByRole('button', { name: 'Reset' }).press('Enter');
 	await expect(start).toHaveValue('December 24, 2026');
 	await submit.click();
 	await expect(submitted).toHaveText('due=2026-12-31&from=&to=&start=2026-12-24');
