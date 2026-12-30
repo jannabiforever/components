@@ -57,7 +57,7 @@ class OpenPopover implements Layer {
 	}
 
 	contains(target: EventTarget | null) {
-		return target instanceof Node && (this.panel.contains(target) || this.handle.isTrigger(target));
+		return target instanceof Node && (this.panel.contains(target) || this.handle.isPart(target));
 	}
 
 	show() {
@@ -90,6 +90,7 @@ export class PopoverHandle {
 	#panelId = $state.raw<string>();
 	#anchor: Element | undefined;
 	readonly #triggers = new Set<Element>();
+	readonly #parts = new Set<Element>();
 	/** The ids of the title and description, while they are rendered. */
 	labelledby = $state.raw<string>();
 	describedby = $state.raw<string>();
@@ -115,8 +116,9 @@ export class PopoverHandle {
 		return this.current !== undefined;
 	}
 
-	isTrigger(target: Node) {
-		return [...this.#triggers].some((trigger) => trigger.contains(target));
+	/** Whether an element outside the content still counts as inside: a trigger or a `part`. */
+	isPart(target: Node) {
+		return [...this.#triggers, ...this.#parts].some((part) => part.contains(target));
 	}
 
 	/** Used by `Popover.Content` on its element. */
@@ -143,6 +145,14 @@ export class PopoverHandle {
 		return () => {
 			off();
 			this.#triggers.delete(node);
+		};
+	};
+
+	/** Makes a click on this element count as inside, such as the text field of a combobox. */
+	part: Attachment = (node) => {
+		this.#parts.add(node);
+		return () => {
+			this.#parts.delete(node);
 		};
 	};
 

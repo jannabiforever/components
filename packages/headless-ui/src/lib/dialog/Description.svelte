@@ -10,7 +10,10 @@
 	$effect.pre(() => {
 		dialog.describedby = id ?? uid;
 	});
-	onDestroy(() => (dialog.describedby = undefined));
+	onDestroy(() => {
+		// Opened again while it was leaving, the new one has set its own by now.
+		if (dialog.describedby === (id ?? uid)) dialog.describedby = undefined;
+	});
 </script>
 
 <p {...attributes} id={id ?? uid}>{@render children?.()}</p>

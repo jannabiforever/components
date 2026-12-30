@@ -7,6 +7,7 @@
 		type DialogHandle,
 		type OpenDialog
 	} from './dialog.svelte.js';
+	import { afterExit } from './exit.js';
 
 	let {
 		of,
@@ -37,7 +38,7 @@
 
 {#key current}
 	{#if current}
-		<div style="display: contents" {@attach moveIntoShell(current)}>
+		<div style="display: contents" {@attach moveIntoShell(current)} out:afterExit|global>
 			{@render children(current.data, of.settle)}
 		</div>
 	{/if}
