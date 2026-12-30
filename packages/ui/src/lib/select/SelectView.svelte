@@ -2,7 +2,7 @@
 <script lang="ts" generics="Item extends SelectItem">
 	import type { Snippet } from 'svelte';
 	import type { ButtonControlProps } from '@jannabiforever/headless-ui/field';
-	import { isListGroup, type Select, type SelectItem } from '@jannabiforever/headless-ui/select';
+	import { isListGroup, type ListEntries, type Select, type SelectItem } from '@jannabiforever/headless-ui/select';
 	import { Icon } from '../icon/index.js';
 	import type { SelectBaseProps } from './types.js';
 
@@ -21,6 +21,7 @@
 		class: className,
 		...rest
 	}: SelectBaseProps<Item> & {
+		options: ListEntries<Item>;
 		select: Select<Item>;
 		control: ButtonControlProps<'combobox'>;
 		summary: Snippet<[chosen: Item[], item: SelectBaseProps<Item>['item']]>;

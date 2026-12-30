@@ -22,6 +22,18 @@ export type ListGroup<Item extends ListItem> = {
 /** Options, with or without groups around them. */
 export type ListEntries<Item extends ListItem> = readonly (Item | ListGroup<Item>)[];
 
+/**
+ * The option type inside a list written as an array of options and groups.
+ *
+ * Make a component generic over the entry and take `options: readonly Entry[]`. Generic over the
+ * option instead, TypeScript takes the values from the first group and rejects the others.
+ */
+export type ListItemOf<Entry, Item extends ListItem = ListItem> = Entry extends Item
+	? Entry
+	: Entry extends { readonly items: readonly (infer Inner extends Item)[] }
+		? Inner
+		: never;
+
 export function isListGroup<Item extends ListItem>(
 	entry: Item | ListGroup<Item>
 ): entry is ListGroup<Item> {

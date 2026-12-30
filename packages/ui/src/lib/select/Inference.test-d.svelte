@@ -10,6 +10,10 @@
 
 	let fruit = $state<Fruit>();
 	let fruits = $state<readonly Fruit[]>([]);
+	const groups = [
+		{ label: 'Red', items: [{ value: 'apple', label: 'Apple' }] },
+		{ label: 'Yellow', items: [{ value: 'banana', label: 'Banana' }] }
+	] as const;
 	let vegetable = $state<'carrot'>();
 </script>
 
@@ -26,6 +30,18 @@
 	options={[{ value: 'apple', label: 'Apple' }, { value: 'banana', label: 'Banana' }]}
 	bind:value={fruit}
 />
+
+<!-- Each group has values of its own. -->
+<Select options={groups} bind:value={fruit} onchange={(value) => value satisfies Fruit} />
+<MultiSelect
+	options={[
+		{ value: 'apple', label: 'Apple' },
+		{ label: 'Yellow', items: [{ value: 'banana', label: 'Banana' }] }
+	]}
+	bind:value={fruits}
+/>
+<!-- @ts-expect-error cannot hold a fruit -->
+<Select options={groups} bind:value={vegetable} />
 
 <!-- @ts-expect-error cannot hold a fruit -->
 <Select {options} bind:value={vegetable} />

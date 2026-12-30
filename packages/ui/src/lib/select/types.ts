@@ -1,6 +1,6 @@
 import type { Snippet } from 'svelte';
 import type { HTMLButtonAttributes } from 'svelte/elements';
-import type { ListEntries, SelectItem } from '@jannabiforever/headless-ui/select';
+import type { SelectEntry, SelectItem, SelectItemOf } from '@jannabiforever/headless-ui/select';
 
 export type SelectSize = 'sm' | 'md';
 
@@ -9,8 +9,6 @@ export interface SelectBaseProps<Item extends SelectItem> extends Omit<
 	HTMLButtonAttributes,
 	'children' | 'value' | 'onchange' | 'type' | 'role' | 'name' | 'form' | 'popover'
 > {
-	/** Options, or groups of them. Your own fields on an option reach the `item` snippet. */
-	options: ListEntries<Item>;
 	/** Shown while nothing is chosen. */
 	placeholder?: string | undefined;
 	size?: SelectSize | undefined;
@@ -24,14 +22,18 @@ export interface SelectBaseProps<Item extends SelectItem> extends Omit<
 	required?: boolean | undefined;
 }
 
-export interface SelectProps<Item extends SelectItem> extends SelectBaseProps<Item> {
+export interface SelectProps<Entry extends SelectEntry> extends SelectBaseProps<SelectItemOf<Entry>> {
+	/** Options, or groups of them. Your own fields on an option reach the `item` snippet. */
+	options: readonly Entry[];
 	/** `undefined` while nothing is chosen. */
-	value?: Item['value'] | undefined;
-	onchange?: ((value: Item['value']) => void) | undefined;
+	value?: SelectItemOf<Entry>['value'] | undefined;
+	onchange?: ((value: SelectItemOf<Entry>['value']) => void) | undefined;
 }
 
-export interface MultiSelectProps<Item extends SelectItem> extends SelectBaseProps<Item> {
+export interface MultiSelectProps<Entry extends SelectEntry> extends SelectBaseProps<SelectItemOf<Entry>> {
+	/** Options, or groups of them. Your own fields on an option reach the `item` snippet. */
+	options: readonly Entry[];
 	/** In the order they were chosen. */
-	value?: readonly Item['value'][] | undefined;
-	onchange?: ((value: Item['value'][]) => void) | undefined;
+	value?: readonly SelectItemOf<Entry>['value'][] | undefined;
+	onchange?: ((value: SelectItemOf<Entry>['value'][]) => void) | undefined;
 }

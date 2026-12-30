@@ -7,7 +7,9 @@ import {
 	listItemsOf,
 	type ListEdge,
 	type ListEntries,
-	type ListItem
+	type ListGroup,
+	type ListItem,
+	type ListItemOf
 } from '../list/rules.js';
 import {
 	selectKeys,
@@ -20,6 +22,19 @@ import {
 
 /** A form sends the value as text, so it is limited to what text can stand for. */
 export type SelectItem<Value extends string | number = string | number> = ListItem<Value>;
+
+export type SelectEntry = SelectItem | ListGroup<SelectItem>;
+
+/** The option type of a select whose options and groups are `Entry`. */
+export type SelectItemOf<Entry extends SelectEntry> = ListItemOf<Entry, SelectItem>;
+
+/** Turns options typed by their entries into options typed by their items. */
+export function selectEntries<Entry extends SelectEntry>(
+	options: readonly Entry[]
+): ListEntries<SelectItemOf<Entry>> {
+	// Every entry is an option or a group of them, which TypeScript cannot follow while `Entry` is open.
+	return options as readonly SelectEntry[] as ListEntries<SelectItemOf<Entry>>;
+}
 
 type CommonOptions<Item extends SelectItem> = {
 	/** Unique on the page, for example from `$props.id()`. The list and its options get ids from it. */

@@ -1,6 +1,6 @@
 // Type tests. `pnpm run check` fails if a wrong use below stops being an error.
 import type { ComponentProps } from 'svelte';
-import type { SelectItem } from '@jannabiforever/headless-ui/select';
+import type { ListGroup, SelectItem } from '@jannabiforever/headless-ui/select';
 import type { MultiSelect, Select } from './index.js';
 
 type Fruit = 'apple' | 'banana';
@@ -9,7 +9,7 @@ type One = ComponentProps<typeof Select<FruitItem>>;
 type Many = ComponentProps<typeof MultiSelect<FruitItem>>;
 declare const options: readonly FruitItem[];
 
-export const right: One = {
+export const right: ComponentProps<typeof Select<ListGroup<FruitItem>>> = {
 	options: [{ label: 'Fruit', items: options }],
 	value: 'apple',
 	onchange: (value) => value satisfies Fruit
