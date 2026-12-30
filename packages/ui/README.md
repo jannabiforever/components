@@ -39,8 +39,7 @@ tests/button.spec.ts               browser tests
 ### Style
 
 - Use scoped `<style>` with tokens. No Tailwind, and no raw colours.
-- `pnpm check` fails on a `--ui-*` name that is not in `tokens.css`.
-- Name a variable private to one component `--_name`.
+- Name a variable private to one component `--_name`. `pnpm check` fails on any other name that is not in `tokens.css`.
 - Show a variant as a data attribute, and select on it: `data-variant="outline"`, `.button[data-variant='outline']`.
 - Hover on a filled surface: `color-mix(in oklab, var(--ui-primary) 90%, transparent)`.
 - Focus: `outline: 2px solid var(--ui-ring); outline-offset: 2px` on `:focus-visible`.
