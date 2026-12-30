@@ -5,6 +5,13 @@ const trigger = (page: Page, name: string) =>
 const item = (page: Page, name: string) => page.getByRole('menu').getByRole('menuitem', { name });
 const menus = (page: Page) => page.getByRole('menu');
 const log = (page: Page) => page.getByTestId('log');
+/** The bar sets `tabindex` once it runs. A click before that does nothing, and can come first. */
+const openPage = async (page: Page) => {
+	await page.goto('/menubar');
+	for (const name of ['File', 'One', 'ملف']) {
+		await expect(trigger(page, name)).toHaveAttribute('tabindex', '0');
+	}
+};
 /** Exactly this menu is open. */
 const expectOpen = async (page: Page, name: string) => {
 	await expect(menus(page)).toHaveCount(1);
@@ -16,7 +23,7 @@ test.describe('menubar', () => {
 	test.beforeEach(async ({ page }) => {
 		errors = [];
 		page.on('pageerror', (error) => errors.push(error));
-		await page.goto('/menubar', { waitUntil: 'networkidle' });
+		await openPage(page);
 	});
 	test.afterEach(() => expect(errors).toEqual([]));
 
@@ -199,8 +206,13 @@ test.describe('menubar', () => {
 test('in a dialog, switching menus keeps the dialog, and Escape closes one at a time', async ({
 	page
 }) => {
-	await page.goto('/menubar/in-dialog', { waitUntil: 'networkidle' });
-	await page.getByRole('button', { name: 'Open' }).click();
+	await page.goto('/menubar/in-dialog');
+	const dialog = page.getByRole('dialog');
+	// A click before the page runs does nothing.
+	await expect(async () => {
+		if (!(await dialog.isVisible())) await page.getByRole('button', { name: 'Open' }).click();
+		await expect(dialog).toBeVisible({ timeout: 500 });
+	}).toPass();
 	await trigger(page, 'File').press('ArrowDown');
 	await expect(item(page, 'New')).toBeFocused();
 	await page.keyboard.press('ArrowRight');
@@ -210,7 +222,7 @@ test('in a dialog, switching menus keeps the dialog, and Escape closes one at a 
 	await expect(menus(page)).toHaveCount(0);
 	await expect(trigger(page, 'Edit')).toBeFocused();
 	await page.keyboard.press('Escape');
-	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(dialog).toHaveCount(0);
 });
 
 test.describe('touch', () => {
@@ -218,7 +230,7 @@ test.describe('touch', () => {
 	test.use({ hasTouch: true });
 
 	test('one tap goes from one menu to another', async ({ page }) => {
-		await page.goto('/menubar', { waitUntil: 'networkidle' });
+		await openPage(page);
 		await trigger(page, 'File').tap();
 		await expectOpen(page, 'File');
 		await trigger(page, 'Edit').tap();
