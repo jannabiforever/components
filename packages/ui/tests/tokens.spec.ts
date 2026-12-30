@@ -46,3 +46,17 @@ test('reduced motion turns durations off', async ({ page }) => {
 	);
 	expect(duration).toMatch(/^0m?s$/);
 });
+
+test('the demo theme picker changes the theme', async ({ page }) => {
+	await page.goto('/tokens');
+	const root = page.locator('html');
+	const picker = page.getByLabel('Theme');
+	// Repeats until the page has hydrated and the picker responds.
+	await expect(async () => {
+		await picker.selectOption('system');
+		await picker.selectOption('dark');
+		await expect(root).toHaveAttribute('data-theme', 'dark', { timeout: 200 });
+	}).toPass();
+	await picker.selectOption('system');
+	await expect(root).not.toHaveAttribute('data-theme');
+});
