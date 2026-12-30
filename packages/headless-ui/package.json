@@ -21,7 +21,8 @@
   "files": [
     "dist",
     "!dist/**/*.test.*",
-    "!dist/**/*.spec.*"
+    "!dist/**/*.spec.*",
+    "!dist/**/*.test-d.*"
   ],
   "type": "module",
   "imports": {
@@ -48,9 +49,12 @@
     "check:ts6": "svelte-check --tsconfig ./tsconfig.json",
     "check:ts7": "svelte-check --tsconfig ./tsconfig.json --tsgo",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-    "watch": "svelte-package --watch"
+    "watch": "svelte-package --watch",
+    "rules": "playwright test rules --project=chromium --update-snapshots",
+    "test": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@sveltejs/adapter-auto": "^8.0.1",
     "@sveltejs/kit": "^3.2.0",
     "@sveltejs/package": "^4.0.1",
@@ -64,6 +68,6 @@
     "vite": "^8.3.8"
   },
   "peerDependencies": {
-    "svelte": "^5.0.0"
+    "svelte": "^5.29.0"
   }
 }
