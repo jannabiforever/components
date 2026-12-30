@@ -60,7 +60,7 @@ A signal that is not listed for a state is ignored in it.
 
 After `dismiss`, a pointer or focus that is still there no longer counts. It has to leave and come back.
 
-A key pressed after a mouse click can make the browser show focus that was already there. That does not open it.
+A key pressed after a mouse click can make the browser show focus that was already there. That does not open it. Neither does focus that a dialog or popover gives back as it closes.
 
 ## Escape
 

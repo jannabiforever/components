@@ -112,10 +112,7 @@ test.describe('with other layers', () => {
 		await page.keyboard.press('Escape');
 		await expect(layer(page, 'Popover')).toBeHidden();
 		await expect(layer(page, 'Dialog')).toBeVisible();
-		// Focus that comes back visibly can open the tooltip of the popover's button.
 		await page.mouse.move(700, 600);
-		if (await left(page)) await page.keyboard.press('Escape');
-		await expect(layer(page, 'Dialog')).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(layer(page, 'Dialog')).toBeHidden();
 	});
@@ -156,6 +153,24 @@ test.describe('with other layers', () => {
 		await page.evaluate(() => document.querySelector<HTMLDialogElement>('dialog[open]')!.close());
 		await expect(layer(page, 'Dialog')).toBeHidden();
 		await expect.poll(() => left(page)).toBe(0);
+	});
+
+	test('focus that a closing layer gives back opens no tooltip', async ({ page }) => {
+		const opener = button(page, 'Dialog');
+		await page.keyboard.press('Shift');
+		await opener.focus();
+		await expect(text(page, 'Opens a dialog')).toBeVisible();
+		await page.keyboard.press('Enter');
+		await expect(layer(page, 'Dialog')).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(layer(page, 'Dialog')).toBeHidden();
+		await expect(opener).toBeFocused();
+		await settle(page);
+		expect(await left(page)).toBe(0);
+		// Coming back to it on purpose still does.
+		await button(page, 'Dialog soon').focus();
+		await opener.focus();
+		await expect(text(page, 'Opens a dialog')).toBeVisible();
 	});
 
 	test('a dialog that opens by itself gets Escape, not the tooltip under it', async ({ page }) => {
