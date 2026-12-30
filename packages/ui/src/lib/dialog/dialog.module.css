@@ -13,12 +13,39 @@
 	color: var(--ui-popover-foreground);
 	box-shadow: var(--ui-shadow-lg);
 	overflow-wrap: anywhere;
-	animation: enter var(--ui-duration) var(--ui-ease);
+	/* `display` and `overlay` keep it on screen, above the page, while it leaves. */
+	opacity: 0;
+	scale: 0.95;
+	transition-property: opacity, scale, display, overlay;
+	transition-duration: var(--ui-duration);
+	transition-timing-function: var(--ui-ease);
+	transition-behavior: allow-discrete;
+}
+
+.dialog:where([open]) {
+	opacity: 1;
+	scale: 1;
 }
 
 .dialog::backdrop {
 	background: var(--ui-overlay);
-	animation: fade var(--ui-duration) var(--ui-ease);
+	opacity: 0;
+	transition: inherit;
+}
+
+.dialog:where([open])::backdrop {
+	opacity: 1;
+}
+
+@starting-style {
+	.dialog:where([open]) {
+		opacity: 0;
+		scale: 0.95;
+	}
+
+	.dialog:where([open])::backdrop {
+		opacity: 0;
+	}
 }
 
 .title {
@@ -72,17 +99,4 @@
 .corner:focus-visible {
 	outline: 2px solid var(--ui-ring);
 	outline-offset: 2px;
-}
-
-@keyframes enter {
-	from {
-		opacity: 0;
-		scale: 0.95;
-	}
-}
-
-@keyframes fade {
-	from {
-		opacity: 0;
-	}
 }
