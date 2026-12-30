@@ -50,7 +50,7 @@ A signal that is not listed for a state is ignored in it.
 | --- | --- | --- |
 | Browser | `browser:click` | The browser clicks after a mouse or touch release, on Enter down or Space up on a native control, or for a screen reader. An app calling `click()` looks the same. |
 | `press` | `press:key` | Enter or Space on an element that is not a native control, where the browser does not click. |
-| `press` | `press:touch` | A touch was released on the element and the browser did not click, such as after a long hold. |
+| `press` | `press:touch` | A touch was released on the element and the browser did not click, such as after a long hold. Not if the app prevented `touchend`. |
 
 ### What cancels a press
 
@@ -62,7 +62,15 @@ A signal that is not listed for a state is ignored in it.
 | Browser | `browser:blur` | The window lost focus, or the element did while a key was held. |
 | Browser | `browser:no-keyup` | Command was released on macOS, which does not report other keys released while it was down. |
 | Browser | `browser:no-click` | No click reached the element after the release. It was never made, was stopped, or landed elsewhere. |
+| `press` | `press:other-click` | A click arrived while a pointer was held, such as from Enter. `press` ends the hold so that the click counts. |
 | App | `app:disabled-or-removed` | The app disabled or removed the element. |
+
+### What `press` stops the browser from doing
+
+- The click Firefox makes when the pointer is released after a context menu opened.
+- The repeated clicks from holding Enter.
+- Scrolling on Space, on an element that is not a native control.
+- Touch capture, which would hide the finger leaving the element.
 
 ## Layers
 
