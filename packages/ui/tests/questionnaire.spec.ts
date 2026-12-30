@@ -232,6 +232,33 @@ test('reset goes back to the start', async ({ page }) => {
 	await expect(form.getByRole('radio', { name: 'مناسبة' })).toBeChecked();
 });
 
+test('a cancelled reset changes nothing', async ({ page }) => {
+	const text = feedback(page).getByRole('textbox');
+	await page.evaluate(() => window.addEventListener('reset', (event) => event.preventDefault()));
+	await text.fill('x');
+	await page.getByRole('button', { name: 'Reset' }).click();
+	// The next letter is added to what the component holds, not only to the input.
+	await text.pressSequentially('y');
+	await expect(text).toHaveValue(/^(xy|yx)$/);
+});
+
+test('the second click of a double click does not submit', async ({ page }) => {
+	await project(page).getByLabel('Node.js').check();
+	await button(page, 'Next').click();
+	await button(page, 'Skip').click();
+	await project(page).getByLabel('Your notes').fill('None');
+	const click = (detail: number) =>
+		button(page, 'Submit').evaluate(
+			(element, detail) =>
+				element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail })),
+			detail
+		);
+	await click(2);
+	await expect(page.getByTestId('answers')).toBeEmpty();
+	await click(1);
+	await expect(page.getByTestId('answers')).toContainText('"notes":"None"');
+});
+
 test('disabling the question on screen moves on, and takes focus only if it was there', async ({
 	page
 }) => {

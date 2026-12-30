@@ -326,6 +326,16 @@ export function createQuestionnaire<Qs extends Questions, Off extends QuestionNa
 			on(element, 'submit', onsubmit, { signal, capture: true });
 			on(
 				element,
+				'click',
+				(event) => {
+					// Submit takes the place of Next, so the second click of a double click could land on it.
+					const submit = (event.target as Element).closest('[type="submit"]');
+					if (submit && event.detail > 1) event.preventDefault();
+				},
+				{ signal }
+			);
+			on(
+				element,
 				'formdata',
 				({ formData }) => {
 					// Only the question on screen is in the page, so all of them are written here.
@@ -343,9 +353,10 @@ export function createQuestionnaire<Qs extends Questions, Off extends QuestionNa
 				element.ownerDocument,
 				'reset',
 				(event) => {
-					// Later listeners can still cancel the reset.
-					queueMicrotask(() => {
-						if (event.target !== element || event.defaultPrevented) return;
+					// Later listeners can still cancel the reset. A microtask would run before them when the
+					// user, not a script, starts it.
+					setTimeout(() => {
+						if (signal.aborted || event.target !== element || event.defaultPrevented) return;
 						rejected = [];
 						options().onreplieschange(initial.replies);
 						options().onactivechange(initial.active);
