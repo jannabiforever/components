@@ -1,0 +1,121 @@
+/* A CSS module, because the headless parts render the elements, out of reach of scoped styles. */
+.root {
+	font-size: var(--ui-text-sm);
+}
+
+.root > ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ui-space);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.trigger,
+.root > ul > li > .link {
+	display: inline-flex;
+	box-sizing: border-box;
+	align-items: center;
+	gap: var(--ui-space);
+	min-height: var(--ui-control-md);
+	margin: 0;
+	padding: var(--ui-space) calc(var(--ui-space) * 3);
+	font: inherit;
+	font-weight: 500;
+	line-height: 1.25rem;
+}
+
+.trigger,
+.link {
+	border: 0;
+	border-radius: var(--ui-radius-md);
+	background: none;
+	color: inherit;
+	text-align: start;
+	text-decoration: none;
+	transition: background-color var(--ui-duration) var(--ui-ease);
+}
+
+.link {
+	display: block;
+	padding: calc(var(--ui-space) * 2);
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.trigger:is(:hover, [aria-expanded='true']),
+.link:is(:hover, [aria-current]) {
+	background: var(--ui-accent);
+	color: var(--ui-accent-foreground);
+}
+
+.trigger:focus-visible,
+.link:focus-visible {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 2px;
+}
+
+/* Inside, because the panel cuts off what goes over its edge. */
+.content .link:focus-visible {
+	outline-offset: -2px;
+}
+
+/* An icon beside the text sits on the baseline otherwise, which looks too high. */
+.link svg {
+	vertical-align: -0.125em;
+}
+
+.trigger svg {
+	width: 0.75rem;
+	height: 0.75rem;
+	transition: rotate var(--ui-duration-slow) var(--ui-ease);
+}
+
+.trigger[aria-expanded='true'] svg {
+	rotate: 180deg;
+}
+
+/* No `display` here: that would show the panel while it is closed. */
+.content {
+	box-sizing: border-box;
+	width: max-content;
+	max-width: var(--_available-width, 100vw);
+	max-height: var(--_available-height, 100vh);
+	overflow: auto;
+	padding: calc(var(--ui-space) * 2);
+	border: 1px solid var(--ui-border);
+	border-radius: var(--ui-radius-lg);
+	background: var(--ui-popover);
+	color: var(--ui-popover-foreground);
+	box-shadow: var(--ui-shadow-md);
+}
+
+.content :is(ul, ol) {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.content:popover-open {
+	animation: enter var(--ui-duration) var(--ui-ease);
+}
+
+/* Forced colours remove backgrounds. */
+@media (forced-colors: active) {
+	.trigger[aria-expanded='true'],
+	.link[aria-current] {
+		outline: 1px solid;
+		outline-offset: -1px;
+	}
+	.trigger:focus-visible,
+	.link:focus-visible {
+		outline: 2px solid Highlight;
+	}
+}
+
+@keyframes enter {
+	from {
+		opacity: 0;
+	}
+}
