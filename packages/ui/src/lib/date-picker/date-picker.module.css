@@ -1,0 +1,36 @@
+/* A CSS module, because scoped styles do not reach the elements inside Button and Popover.Content. */
+.trigger {
+	justify-content: flex-start;
+	min-width: min(100%, 15rem);
+	font-weight: 400;
+}
+.trigger[data-empty] {
+	color: var(--ui-muted-foreground);
+}
+.text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.panel {
+	box-sizing: border-box;
+	max-width: var(--_available-width);
+	max-height: var(--_available-height);
+	padding: 0;
+	overflow: auto;
+	border: 1px solid var(--ui-border);
+	border-radius: var(--ui-radius-md);
+	background: var(--ui-popover);
+	color: var(--ui-popover-foreground);
+	box-shadow: var(--ui-shadow-md);
+}
+.panel:focus-visible {
+	outline: none;
+}
+/* Twice, to win over the scoped style of the calendar. */
+.panel .calendar.calendar {
+	/* The panel has its own colour, which is not the page's in the dark theme. */
+	background: transparent;
+	/* On a phone the months of a range are below each other. */
+	justify-content: center;
+}
