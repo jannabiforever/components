@@ -20,7 +20,7 @@
 	{#if typeof content === 'string'}{content}{:else}{@render content(data)}{/if}
 {/snippet}
 
-<Headless.Content {of}>
+<Headless.Content {of} class="ui-alert-dialog">
 	{#snippet children(data)}
 		<div class="alert-dialog" data-size={size}>
 			<div class="header">
@@ -42,7 +42,8 @@
 </Headless.Content>
 
 <style>
-	:global(dialog:has(.alert-dialog)) {
+	/* The dialog element is rendered under the provider, out of reach of scoped styles. */
+	:global(.ui-alert-dialog) {
 		width: 100%;
 		max-width: none;
 		padding: calc(var(--ui-space) * 4);
@@ -50,7 +51,7 @@
 		background: none;
 		box-sizing: border-box;
 	}
-	:global(dialog:has(.alert-dialog)::backdrop) {
+	:global(.ui-alert-dialog::backdrop) {
 		background: var(--ui-overlay);
 		animation: fade var(--ui-duration) var(--ui-ease);
 	}

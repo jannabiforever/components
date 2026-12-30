@@ -26,9 +26,5 @@ export function useAlertDialog<Data = void>() {
 	return new AlertDialogHandle<Data>();
 }
 
-/** What the parts inside an `AlertDialog.Content` share. */
-export const [getAlertDialog, setAlertDialog] = createContext<{
-	readonly answer: (choice: AlertChoice) => void;
-	readonly titleId: string;
-	readonly descriptionId: string;
-}>();
+/** Gives the buttons inside a way to answer. */
+export const [getAnswer, setAnswer] = createContext<(choice: AlertChoice) => void>();
