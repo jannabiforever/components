@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ComponentProps } from 'svelte';
+	import { flushSync, type ComponentProps } from 'svelte';
 	import type { WhilePending } from '#lib';
 	import SaveButton from './SaveButton.svelte';
 
@@ -10,12 +10,17 @@
 		'bug',
 		'throw',
 		'uninterruptible',
-		'slow cleanup'
+		'slow cleanup',
+		'cancels itself',
+		'hides itself'
 	];
 	let mode = $state(modes[0]!);
 	let whilePending: WhilePending = $state('ignore');
 	let shown = $state(true);
 	let lines: string[] = $state([]);
+
+	/** Destroys the button right away, while its Effect is still in its synchronous part. */
+	const hide = () => flushSync(() => (shown = false));
 </script>
 
 <h1>effectPress</h1>
@@ -23,7 +28,7 @@
 
 {#if shown}
 	{#key whilePending}
-		<SaveButton {mode} {whilePending} log={(line) => lines.push(line)} />
+		<SaveButton {mode} {whilePending} log={(line) => lines.push(line)} {hide} />
 	{/key}
 {/if}
 

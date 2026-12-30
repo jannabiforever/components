@@ -73,6 +73,14 @@ test('destroying the component interrupts the Effect', async ({ page }) => {
 	await expectFinalLog(page, ['started', 'interrupted']);
 });
 
+for (const mode of ['cancels itself', 'hides itself']) {
+	test(`an Effect that ${mode} in its synchronous part is interrupted`, async ({ page }) => {
+		await choose(page, mode);
+		await save(page).click();
+		await expectFinalLog(page, ['started', 'interrupted']);
+	});
+}
+
 test('uninterruptible work outlives the component', async ({ page }) => {
 	await choose(page, 'uninterruptible');
 	await save(page).click();

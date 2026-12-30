@@ -36,6 +36,12 @@ export interface EffectPress<Target extends Element = Element> {
 	readonly cancel: () => void;
 }
 
+interface Run {
+	/** Unknown until the synchronous part of the Effect has run. */
+	fiber?: Fiber.Fiber<unknown>;
+	cancelled: boolean;
+}
+
 /**
  * Runs an Effect on each press, and interrupts it when the component is destroyed. Wrap work that
  * must outlive the component in `Effect.uninterruptible`.
@@ -63,13 +69,16 @@ export function effectPress<Target extends Element = Element>({
 }: EffectPressOptions<Target>): EffectPress<Target> {
 	/** Runs that have not finished. More than one while a restarted run cleans up. */
 	let unfinished = $state(0);
-	const fibers = new Set<Fiber.Fiber<unknown>>();
+	const runs = new Set<Run>();
 	let destroyed = false;
 	/** Whether the running press stopped the native action, such as submitting a form. */
 	let prevented = false;
 
 	function cancel() {
-		for (const fiber of fibers) fiber.interruptUnsafe();
+		for (const current of runs) {
+			current.cancelled = true;
+			current.fiber?.interruptUnsafe();
+		}
 	}
 
 	$effect(() => () => {
@@ -95,17 +104,21 @@ export function effectPress<Target extends Element = Element>({
 
 			// Counted before running, because the Effect may finish synchronously.
 			unfinished++;
+			const current: Run = { cancelled: false };
+			runs.add(current);
 			// `suspend` turns a throw in `run` itself into a defect.
 			const fiber = Effect.runFork(Effect.suspend(() => run(press)));
 			prevented = press.event.defaultPrevented;
-			fibers.add(fiber);
+			current.fiber = fiber;
 			fiber.addObserver((exit) => {
-				fibers.delete(fiber);
+				runs.delete(current);
 				unfinished--;
 				if (exit._tag === 'Failure' && !Cause.hasInterruptsOnly(exit.cause)) {
 					reportError(Cause.squash(exit.cause));
 				}
 			});
+			// The synchronous part of the Effect may have cancelled it, before the fiber was known.
+			if (current.cancelled) fiber.interruptUnsafe();
 		}
 	};
 }
