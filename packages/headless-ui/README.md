@@ -50,12 +50,12 @@ Modal dialogs that open with typed data and give back a typed result. Put one pr
 ```svelte
 <!-- +layout.svelte -->
 <script lang="ts">
-	import { Dialog, type EscapeRules } from '@jannabiforever/headless-ui';
+	import * as Dialog from '@jannabiforever/headless-ui/dialog';
 
 	let { children } = $props();
 
 	// Read as `escape[below][above]`: when Escape closes `above`, does `below` stay or close too?
-	const escape: EscapeRules = {
+	const escape: Dialog.EscapeRules = {
 		dialog: { dialog: 'stop', popover: 'stop' },
 		popover: { dialog: 'stop', popover: 'stop' }
 	};
@@ -68,7 +68,7 @@ Then register a dialog in the component that uses it:
 
 ```svelte
 <script lang="ts">
-	import { Dialog } from '@jannabiforever/headless-ui';
+	import * as Dialog from '@jannabiforever/headless-ui/dialog';
 
 	const remove = Dialog.use<{ name: string }, boolean>();
 
