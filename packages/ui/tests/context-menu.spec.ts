@@ -98,7 +98,8 @@ test.describe('context menu', () => {
 	test('a click outside only closes, and the next one works', async ({ page }) => {
 		await rightClick(page, area(page), 5, 5);
 		const box = (await area(page, 'disabled').boundingBox())!;
-		await page.mouse.click(box.x + 5, box.y + 5);
+		// At its right side, because the menu above can reach down over the left one.
+		await page.mouse.click(box.x + box.width - 10, box.y + 10);
 		await expect(menus(page)).toHaveCount(0);
 		await page.getByRole('button', { name: 'Clicked 0' }).click();
 		await expect(page.getByRole('button', { name: 'Clicked 1' })).toBeVisible();
