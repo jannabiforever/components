@@ -1,5 +1,6 @@
 // Type tests. `pnpm run check` fails if a wrong use below stops being an error.
-import type { ActionProps, PressOptions } from '@jannabiforever/headless-ui';
+import { press, type ActionProps, type PressOptions } from '@jannabiforever/headless-ui';
+import type { Attachment } from 'svelte/attachments';
 import { Context, Data, Effect } from 'effect';
 import { effectPress, type EffectPressHandler } from './index.js';
 
@@ -43,7 +44,11 @@ export function accepted() {
 	});
 	const props: ActionProps<HTMLButtonElement> = { onpress: any.onpress };
 	const options: PressOptions<HTMLButtonElement> = { onpress: button.onpress };
-	return { props, options };
+	const attachments: Attachment<HTMLButtonElement>[] = [
+		press(() => ({ onpress: any.onpress })),
+		press(() => ({ onpress: button.onpress }))
+	];
+	return { props, options, attachments };
 }
 
 export function rejected() {
@@ -72,7 +77,10 @@ export function rejected() {
 	// @ts-expect-error a handler for buttons does not fit a link
 	const link: ActionProps<HTMLAnchorElement> = { onpress: button.onpress };
 
+	// @ts-expect-error nor can it be attached to one
+	const attachment: Attachment<HTMLAnchorElement> = press(() => ({ onpress: button.onpress }));
+
 	// @ts-expect-error `pending` is read-only
 	button.pending = true;
-	return { conflict, link };
+	return { conflict, link, attachment };
 }

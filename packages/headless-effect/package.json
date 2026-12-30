@@ -57,7 +57,7 @@
 	},
 	"peerDependencies": {
 		"effect": "^4.0.0",
-		"svelte": "^5.29.0"
+		"svelte": "^5.32.2"
 	},
 	"dependencies": {
 		"@jannabiforever/headless-ui": "workspace:^"
