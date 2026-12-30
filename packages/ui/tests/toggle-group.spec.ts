@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+// Firefox measures boxes with tiny rounding errors, so sizes are compared with `toBeCloseTo`.
 const items = (page: Page, name: string) =>
 	page.getByRole('group', { name, exact: true }).getByRole('button');
 const style = (page: Page, name: string, index: number, property: string) =>
@@ -24,7 +25,7 @@ test('an icon item is square and has a name', async ({ page }) => {
 	const bold = items(page, 'Default').first();
 	await expect(bold).toHaveAccessibleName('bold');
 	const box = await bold.boundingBox();
-	expect(box!.width).toBe(box!.height);
+	expect(box!.width).toBeCloseTo(box!.height);
 });
 
 test('joined items touch, and separate ones do not', async ({ page }) => {
@@ -56,13 +57,13 @@ test('sizes match the other controls', async ({ page }) => {
 		['lg', 40]
 	] as const) {
 		const box = await items(page, `Size ${size}`).first().boundingBox();
-		expect(box!.height).toBe(height);
+		expect(box!.height).toBeCloseTo(height);
 	}
 });
 
 test('a class of your own overrides the look', async ({ page }) => {
 	const box = await items(page, 'Font weight').first().boundingBox();
-	expect(box!.height).toBe(64);
+	expect(box!.height).toBeCloseTo(64);
 });
 
 test('a joined group is only as tall as its items in a parent that stretches', async ({ page }) => {
