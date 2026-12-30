@@ -335,6 +335,18 @@ export class Menu {
 			(event) => event.pointerType === 'touch' && closeFrom(event),
 			{ capture: true, signal }
 		);
+		// Safari on a Mac does not focus a pressed button but something around it. That would close the
+		// menu before the click on the trigger, which would then open it again.
+		view.addEventListener(
+			'mousedown',
+			(event) => {
+				const { target } = event;
+				if (target instanceof Node && !content.contains(target) && !isOutside(target)) {
+					event.preventDefault();
+				}
+			},
+			{ capture: true, signal }
+		);
 		content.addEventListener(
 			'focusout',
 			(event) => {
