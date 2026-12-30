@@ -2,6 +2,7 @@
 	import type { AttachmentActionProps } from './types.js';
 
 	let {
+		label,
 		type = 'button',
 		class: className,
 		children,
@@ -9,7 +10,7 @@
 	}: AttachmentActionProps = $props();
 </script>
 
-<button {...rest} {type} class={['action', className]}>
+<button {...rest} aria-label={label} {type} class={['action', className]}>
 	{@render children()}
 </button>
 

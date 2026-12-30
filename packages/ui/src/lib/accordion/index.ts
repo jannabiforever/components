@@ -1,7 +1,7 @@
 export {
-	multipleAccordion,
-	singleAccordion,
-	singleRequiredAccordion,
+	useMultipleAccordion,
+	useSingleAccordion,
+	useSingleRequiredAccordion,
 	type AccordionCause,
 	type HeadingLevel
 } from '@jannabiforever/headless-ui/accordion';

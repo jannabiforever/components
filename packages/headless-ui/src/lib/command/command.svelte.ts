@@ -1,7 +1,7 @@
 import { tick, untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { List } from '../list/list.svelte.js';
-import { listItemsOf, type ListEdge, type ListEntries } from '../list/rules.js';
+import { listItemsOf, type ListEnds, type ListEntries } from '../list/rules.js';
 import {
 	commandEnter,
 	commandStatus,
@@ -21,7 +21,7 @@ export type CommandOptions<Item extends CommandItem> = {
 	readonly onquery: (query: string) => void;
 	readonly onchoose: (command: Item) => void;
 	/** What the arrow keys do at the ends. */
-	readonly edge: ListEdge;
+	readonly ends: ListEnds;
 	/** By default `matchCommand`. Use `() => 'start'` if a server does the search. */
 	readonly matcher?: CommandMatcher<Item> | undefined;
 	/** More commands are on their way. */
@@ -44,7 +44,7 @@ export class CommandHandle<Item extends CommandItem> {
 		this.#list = new List(() => ({
 			id: `${options().id}-list`,
 			items: this.#items,
-			edge: options().edge,
+			ends: options().ends,
 			focus: 'text',
 			multiple: false,
 			isChosen: () => false

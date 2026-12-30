@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as Drawer from '#lib/drawer/index.js';
+	import { DialogProvider, type EscapeRules } from '#lib/drawer/index.js';
 	import Demo from './Demo.svelte';
 
-	const escape: Drawer.EscapeRules = {
+	const escape: EscapeRules = {
 		dialog: { dialog: 'stop', popover: 'stop' },
 		popover: { dialog: 'stop', popover: 'stop' }
 	};
@@ -10,4 +10,4 @@
 
 <h1>Drawer</h1>
 <!-- An app puts this in its root layout. -->
-<Drawer.Provider {escape}><Demo /></Drawer.Provider>
+<DialogProvider {escape}><Demo /></DialogProvider>

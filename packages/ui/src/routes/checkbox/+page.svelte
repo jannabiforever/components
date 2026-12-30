@@ -11,19 +11,19 @@
 		FieldSet
 	} from '#lib/field/index.js';
 
-	const disks = $state<{ value: string; label: string; state: CheckboxState }[]>([
-		{ value: 'hard', label: 'Hard disks', state: 'checked' },
-		{ value: 'external', label: 'External disks', state: 'checked' },
-		{ value: 'servers', label: 'Connected servers', state: 'unchecked' }
+	const disks = $state<{ value: string; label: string; checked: CheckboxState }[]>([
+		{ value: 'hard', label: 'Hard disks', checked: true },
+		{ value: 'external', label: 'External disks', checked: true },
+		{ value: 'servers', label: 'Connected servers', checked: false }
 	]);
 	const all = $derived.by((): CheckboxState => {
-		const count = disks.filter(({ state }) => state === 'checked').length;
-		return count === 0 ? 'unchecked' : count === disks.length ? 'checked' : 'indeterminate';
+		const count = disks.filter(({ checked }) => checked === true).length;
+		return count === 0 ? false : count === disks.length ? true : 'indeterminate';
 	});
 
-	let terms = $state<CheckboxState>('unchecked');
+	let terms = $state<CheckboxState>(false);
 	let partial = $state<CheckboxState>('indeterminate');
-	let saved = $state<CheckboxState>('unchecked');
+	let saved = $state<CheckboxState>(false);
 	let changes = $state<string[]>([]);
 	let sent = $state('');
 </script>
@@ -35,21 +35,21 @@
 		<h2>With a label</h2>
 		<FieldGroup>
 			<Field orientation="horizontal">
-				<Checkbox bind:state={terms} />
+				<Checkbox bind:checked={terms} />
 				<FieldLabel>Accept terms</FieldLabel>
 			</Field>
 			<Field orientation="horizontal">
-				<Checkbox defaultState="checked" />
+				<Checkbox defaultChecked />
 				<FieldContent>
 					<FieldLabel>Send me updates</FieldLabel>
 					<FieldDescription>About once a month.</FieldDescription>
 				</FieldContent>
 			</Field>
 			<Field orientation="horizontal" disabled>
-				<Checkbox state="checked" />
+				<Checkbox checked />
 				<FieldLabel>Locked</FieldLabel>
 			</Field>
-			<label class="plain" dir="rtl" lang="ar"><Checkbox class="mine" state="checked" />موافق</label>
+			<label class="plain" dir="rtl" lang="ar"><Checkbox class="mine" checked />موافق</label>
 		</FieldGroup>
 	</section>
 
@@ -57,7 +57,7 @@
 		<h2>Cards</h2>
 		<FieldGroup>
 			<Field orientation="horizontal" variant="card" data-testid="card">
-				<Checkbox state="checked" />
+				<Checkbox checked />
 				<FieldContent>
 					<FieldLabel>Enable notifications</FieldLabel>
 					<FieldDescription>You can turn them off at any time.</FieldDescription>
@@ -87,10 +87,10 @@
 				<FieldGroup>
 					<Field orientation="horizontal">
 						<Checkbox
-							bind:state={
+							bind:checked={
 								() => all,
 								(next) => {
-									for (const disk of disks) disk.state = next;
+									for (const disk of disks) disk.checked = next;
 								}
 							}
 							name="all"
@@ -100,7 +100,7 @@
 					<div class="nested">
 						{#each disks as disk (disk.value)}
 							<Field orientation="horizontal">
-								<Checkbox name="disk" value={disk.value} bind:state={disk.state} />
+								<Checkbox name="disk" value={disk.value} bind:checked={disk.checked} />
 								<FieldLabel>{disk.label}</FieldLabel>
 							</Field>
 						{/each}
@@ -124,25 +124,25 @@
 				<Field orientation="horizontal">
 					<Checkbox
 						name="partial"
-						bind:state={partial}
-						onchange={(state) => (changes = [...changes, `${state}/${partial}`])}
+						bind:checked={partial}
+						oncheckedchange={(checked) => (changes = [...changes, `${checked}/${partial}`])}
 					/>
 					<FieldLabel>Some selected</FieldLabel>
 				</Field>
 				<Field orientation="horizontal">
-					<Checkbox name="saved" defaultState="checked" bind:state={saved} />
+					<Checkbox name="saved" defaultChecked bind:checked={saved} />
 					<FieldLabel>Differs from the default</FieldLabel>
 				</Field>
 				<Field orientation="horizontal">
-					<Checkbox bind:state={() => 'unchecked', () => {}} />
+					<Checkbox bind:checked={() => false, () => {}} />
 					<FieldLabel>Refuses every click</FieldLabel>
 				</Field>
 				<Field
 					orientation="horizontal"
 					required
-					invalid={terms === 'checked' ? false : ['Accept the terms to continue.']}
+					invalid={terms === true ? false : ['Accept the terms to continue.']}
 				>
-					<Checkbox name="terms" value="yes" bind:state={terms} />
+					<Checkbox name="terms" value="yes" bind:checked={terms} />
 					<FieldContent>
 						<FieldLabel>I accept the terms</FieldLabel>
 						<FieldError />

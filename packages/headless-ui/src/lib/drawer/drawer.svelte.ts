@@ -17,7 +17,7 @@ export type DrawerOptions<Snap extends SnapPoint> = {
 	readonly of: DialogHandle<any, any>;
 	readonly side: Side;
 	readonly swipe: CloseOrStay;
-	readonly outside: CloseOrStay;
+	readonly outsideClick: CloseOrStay;
 	readonly snapPoints: readonly [Snap, ...Snap[]];
 	/** Where it rests, one of `snapPoints`. */
 	snap: Snap;
@@ -100,8 +100,8 @@ export class Drawer<Snap extends SnapPoint> implements DrawerControls {
 			watchOutside(shell, {
 				stack: this.#stack,
 				of,
-				get outside() {
-					return options.outside;
+				get outsideClick() {
+					return options.outsideClick;
 				}
 			}),
 			// Tab can reach something that is still off the screen, and the browser cannot scroll there.

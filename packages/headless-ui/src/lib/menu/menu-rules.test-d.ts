@@ -9,7 +9,7 @@ export const missingChoice: MenuChoices = {
 	escape: 'one-level',
 	ends: 'wrap',
 	disabledItems: 'skip',
-	outside: 'close-only',
+	outsideClick: 'close-only',
 	select: { item: 'close', checkbox: 'stay', radio: 'stay' }
 };
 

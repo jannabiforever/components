@@ -23,7 +23,7 @@ export type SidebarSide = 'left' | 'right';
 /** `sidebar` touches the edge, `floating` is a card, and `inset` makes the page the card. */
 export type SidebarVariant = 'sidebar' | 'floating' | 'inset';
 
-export type SidebarRootProps = {
+export type SidebarProps = {
 	side?: SidebarSide | undefined;
 	variant?: SidebarVariant | undefined;
 	/** A CSS length. `16rem` by default. */

@@ -11,7 +11,7 @@ type Props<Points extends SnapPoints> = ComponentProps<
 >;
 declare const of: DialogHandle<string, boolean>;
 declare const children: Props<readonly ['full']>['children'];
-const explicit = { of, children, side: 'bottom', swipe: 'close', outside: 'stay' } as const;
+const explicit = { of, children, side: 'bottom', swipe: 'close', outsideClick: 'stay' } as const;
 
 export const right = [
 	explicit satisfies Props<readonly ['full']>,

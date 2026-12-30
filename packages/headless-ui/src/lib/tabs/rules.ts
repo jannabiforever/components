@@ -10,7 +10,7 @@ export type TabsRules = {
 	readonly activation: TabsActivation;
 	readonly ends: RovingRules['ends'];
 	/** Whether arrow keys pass over disabled tabs, or reach them so that people learn they exist. */
-	readonly disabledTabs: RovingRules['disabledItems'];
+	readonly disabledItems: RovingRules['disabledItems'];
 };
 
 export type TabsActivation = 'automatic' | 'manual';
@@ -25,6 +25,6 @@ export const selects = {
 } as const satisfies Record<TabsActivation, Record<TabsCause, boolean>>;
 
 /** How the tabs use the shared movement rules. */
-export function rovingRules({ orientation, ends, disabledTabs }: TabsRules): RovingRules {
-	return { axis: orientation, ends, disabledItems: disabledTabs, entry: 'current' };
+export function rovingRules({ orientation, ends, disabledItems }: TabsRules): RovingRules {
+	return { axis: orientation, ends, disabledItems, entry: 'current' };
 }

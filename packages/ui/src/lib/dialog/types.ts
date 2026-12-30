@@ -3,7 +3,7 @@ import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 
 export type DialogContentProps<Data, Result> = DialogAttributes & {
-	/** What `Dialog.use` returned. */
+	/** What `useDialog` returned. */
 	of: DialogHandle<Data, Result>;
 	/** Adds a close button in the corner. This is what a screen reader calls it. */
 	closeLabel?: string | undefined;

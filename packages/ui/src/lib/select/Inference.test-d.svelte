@@ -17,13 +17,13 @@
 	let vegetable = $state<'carrot'>();
 </script>
 
-<Select {options} bind:value={fruit} onchange={(value) => value satisfies Fruit}>
+<Select {options} bind:value={fruit} onvaluechange={(value) => value satisfies Fruit}>
 	{#snippet item(one)}{one.emoji satisfies string}{/snippet}
 </Select>
-<MultiSelect {options} bind:value={fruits} onchange={(value) => value satisfies Fruit[]} />
+<MultiSelect {options} bind:value={fruits} onvaluechange={(value) => value satisfies Fruit[]} />
 <Select
 	options={[{ value: 1, label: 'One' }, { value: 2, label: 'Two' }]}
-	onchange={(value) => value satisfies 1 | 2}
+	onvaluechange={(value) => value satisfies 1 | 2}
 />
 
 <Select
@@ -32,7 +32,7 @@
 />
 
 <!-- Each group has values of its own. -->
-<Select options={groups} bind:value={fruit} onchange={(value) => value satisfies Fruit} />
+<Select options={groups} bind:value={fruit} onvaluechange={(value) => value satisfies Fruit} />
 <MultiSelect
 	options={[
 		{ value: 'apple', label: 'Apple' },

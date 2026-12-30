@@ -2,7 +2,7 @@ import type { Attachment } from 'svelte/attachments';
 import {
 	listKeys,
 	moveInList,
-	type ListEdge,
+	type ListEnds,
 	type ListFocus,
 	type ListItem,
 	type ListMove
@@ -14,7 +14,7 @@ export type ListOptions<Item extends ListItem> = {
 	readonly id: string;
 	/** The options being shown. A search passes fewer. */
 	readonly items: readonly Item[];
-	readonly edge: ListEdge;
+	readonly ends: ListEnds;
 	readonly focus: ListFocus;
 	/** Many can be chosen. Only tells assistive technology. */
 	readonly multiple: boolean;
@@ -75,7 +75,7 @@ export class List<Item extends ListItem> {
 	}
 
 	move(move: ListMove): void {
-		this.#activateIndex(moveInList(this.items, this.activeIndex, move, this.#options().edge));
+		this.#activateIndex(moveInList(this.items, this.activeIndex, move, this.#options().ends));
 	}
 
 	/**

@@ -1,13 +1,13 @@
 import { createGroup, use as useHeadless } from '@jannabiforever/headless-ui/tooltip';
 
 export type { TooltipHandle } from '@jannabiforever/headless-ui/tooltip';
-export { default as Content } from './Content.svelte';
+export { default as TooltipContent } from './TooltipContent.svelte';
 
 /** All tooltips of the page take turns. */
 const group = createGroup({ skipDelayFor: 300 });
 
 /** Call it while a component initialises. It needs no provider. */
-export function use({
+export function useTooltip({
 	openDelay = 500,
 	closeDelay = 150
 }: {

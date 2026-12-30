@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { ProgressProps } from './types.js';
 
-	let { value, class: className, ...rest }: ProgressProps = $props();
+	let { value, label, class: className, ...rest }: ProgressProps = $props();
 
 	const percent = $derived(value === null ? undefined : Math.min(Math.max(value || 0, 0), 100));
 </script>
@@ -9,6 +9,7 @@
 <!-- Not <progress>: Firefox does not transition its fill. -->
 <div
 	{...rest}
+	aria-label={label}
 	role="progressbar"
 	aria-valuemin="0"
 	aria-valuemax="100"

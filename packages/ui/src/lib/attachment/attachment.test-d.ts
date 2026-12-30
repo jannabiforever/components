@@ -14,21 +14,21 @@ declare const children: Snippet;
 'failed' satisfies AttachmentState;
 
 // Controls without text need a name
-({ 'aria-label': 'Remove report.pdf', children }) satisfies ComponentProps<typeof AttachmentAction>;
+({ label: 'Remove report.pdf', children }) satisfies ComponentProps<typeof AttachmentAction>;
 // @ts-expect-error
 ({ children }) satisfies ComponentProps<typeof AttachmentAction>;
-({ 'aria-label': 'Open report.pdf' }) satisfies ComponentProps<typeof AttachmentTrigger>;
+({ label: 'Open report.pdf' }) satisfies ComponentProps<typeof AttachmentTrigger>;
 // @ts-expect-error
 ({}) satisfies ComponentProps<typeof AttachmentTrigger>;
 
 // A link needs somewhere to go
-({ href: '/report.pdf', 'aria-label': 'Open' }) satisfies ComponentProps<typeof AttachmentLinkTrigger>;
+({ href: '/report.pdf', label: 'Open' }) satisfies ComponentProps<typeof AttachmentLinkTrigger>;
 // @ts-expect-error
-({ 'aria-label': 'Open' }) satisfies ComponentProps<typeof AttachmentLinkTrigger>;
+({ label: 'Open' }) satisfies ComponentProps<typeof AttachmentLinkTrigger>;
 
 // A group says how the keyboard reaches what is out of view, and a row that takes focus has a name
 ({ keyboard: 'items', children }) satisfies ComponentProps<typeof AttachmentGroup>;
-({ keyboard: 'row', 'aria-label': 'Files', children }) satisfies ComponentProps<typeof AttachmentGroup>;
+({ keyboard: 'row', label: 'Files', children }) satisfies ComponentProps<typeof AttachmentGroup>;
 // @ts-expect-error
 ({ children }) satisfies ComponentProps<typeof AttachmentGroup>;
 // @ts-expect-error

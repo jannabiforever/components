@@ -36,6 +36,20 @@ tests/button.spec.ts               browser tests
 
 `visually-hidden` is the smallest complete example.
 
+### Names
+
+A name means the same thing in every component.
+
+- Export parts with the component's name in front: `DialogContent`, not `Content`. A file has the name of its component.
+- A function that makes or finds state for a component is `useDialog`, `useTabs`, `useCollapsible`. Its defaults, if exported, are `tabsDefaults`.
+- `onchange` is always the browser's event. A callback that gets the new value is named after its prop: `value` has `onvaluechange`, `checked` has `oncheckedchange`, `open` has `onopenchange`.
+- `checked` is a boolean, or `'indeterminate'` where a third state exists. A toggle button uses `on`, because "pressed" means held down.
+- The usual size and look are `default`. Other sizes are `xs`, `sm` and `lg`.
+- The name for screen readers is a `label` prop, and it is required when nothing visible gives one. Where visible text can name it, `aria-labelledby` is the alternative.
+- Behaviour choices keep one name: `ends` (`wrap` or `stop`), `outsideClick`, `disabledItems`.
+
+`headless-ui` follows the same names for props, callbacks and choices. Its overlays keep short part names, for `import * as Dialog`.
+
 ### Style
 
 - Use scoped `<style>` with tokens. No Tailwind, and no raw colours.
@@ -49,7 +63,7 @@ tests/button.spec.ts               browser tests
 ### Types
 
 - Extend the matching type from `svelte/elements`, spread the rest onto the element, and merge `class` with `class={['button', className]}`.
-- Write variants as a named union, such as `export type ButtonVariant = 'primary' | 'outline'`.
+- Write variants as a named union, such as `export type ButtonVariant = 'default' | 'outline'`.
 - Write optional props as `size?: ButtonSize | undefined`, because `exactOptionalPropertyTypes` is on.
 - When a prop changes the type of the others, make two components, as in `Select` and `MultiSelect`. A union of props loses the types of inline callbacks.
 - Inside the package, import with a relative path ending in `.js`. Demos use `#lib/button/index.js`.

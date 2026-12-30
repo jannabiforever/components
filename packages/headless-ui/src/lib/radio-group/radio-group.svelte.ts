@@ -52,7 +52,7 @@ export interface OwnRadioGroupProps<Value extends string> extends OwnControlProp
 	/** The id of the form, if the group is outside it. */
 	form?: string | undefined;
 	/** Runs when the user chooses, not when the app sets `value` or a form is reset. */
-	onchange?: ((value: Value) => void) | undefined;
+	onvaluechange?: ((value: Value) => void) | undefined;
 }
 
 /** What a radio group has to state, because browsers do not agree on it. */
@@ -83,7 +83,7 @@ class Group {
 
 	choose(value: string) {
 		this.of.value = value;
-		this.own().onchange?.(value);
+		this.own().onvaluechange?.(value);
 	}
 
 	add(member: Member) {

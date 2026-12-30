@@ -9,7 +9,7 @@ export function rightAndWrong() {
 	const list = new List(() => ({
 		id: 'fruit',
 		items,
-		edge: 'stop',
+		ends: 'stop',
 		focus: 'list',
 		multiple: false,
 		isChosen: (value) => value === 'apple'

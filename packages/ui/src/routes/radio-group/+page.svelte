@@ -77,7 +77,7 @@
 		>
 			<Field required invalid={size.value ? false : ['Choose a size.']}>
 				<FieldLabel>Size</FieldLabel>
-				<RadioGroup of={size} name="size" onchange={(value) => (changes = [...changes, value])}>
+				<RadioGroup of={size} name="size" onvaluechange={(value) => (changes = [...changes, value])}>
 					<label class="option"><Radio of={size} value="s" />Small</label>
 					<label class="option"><Radio of={size} value="m" disabled />Medium</label>
 					<label class="option"><Radio of={size} value="l" />Large</label>

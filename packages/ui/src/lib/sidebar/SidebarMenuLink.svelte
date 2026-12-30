@@ -1,5 +1,5 @@
 <script lang="ts">
-	import * as Tooltip from '../tooltip/index.js';
+	import { TooltipContent, useTooltip } from '../tooltip/index.js';
 	import { getRoot } from './root.js';
 	import styles from './sidebar.module.css';
 	import type { SidebarMenuLinkProps } from './types.js';
@@ -15,7 +15,7 @@
 	}: SidebarMenuLinkProps = $props();
 
 	const root = getRoot();
-	const tip = Tooltip.use({ openDelay: 0 });
+	const tip = useTooltip({ openDelay: 0 });
 	const tipText = $derived(root.icons ? tooltip : undefined);
 </script>
 
@@ -30,5 +30,5 @@
 	{@render children()}
 </a>
 {#if tipText !== undefined}
-	<Tooltip.Content of={tip} side={root.side === 'left' ? 'right' : 'left'}>{tipText}</Tooltip.Content>
+	<TooltipContent of={tip} side={root.side === 'left' ? 'right' : 'left'}>{tipText}</TooltipContent>
 {/if}

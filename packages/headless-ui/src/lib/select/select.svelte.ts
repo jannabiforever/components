@@ -5,7 +5,7 @@ import {
 	chooseMany,
 	chooseOne,
 	listItemsOf,
-	type ListEdge,
+	type ListEnds,
 	type ListEntries,
 	type ListGroup,
 	type ListItem,
@@ -40,19 +40,19 @@ type CommonOptions<Item extends SelectItem> = {
 	/** Unique on the page, for example from `$props.id()`. The list and its options get ids from it. */
 	readonly id: string;
 	readonly options: ListEntries<Item>;
-	readonly edge: ListEdge;
+	readonly ends: ListEnds;
 	readonly disabled?: boolean | undefined;
 };
 
 export type SelectOptions<Item extends SelectItem> = CommonOptions<Item> & {
 	readonly value: Item['value'] | undefined;
 	/** Only runs when the value is different. */
-	readonly onchange: (value: Item['value']) => void;
+	readonly onvaluechange: (value: Item['value']) => void;
 };
 
 export type MultiSelectOptions<Item extends SelectItem> = CommonOptions<Item> & {
 	readonly value: readonly Item['value'][];
-	readonly onchange: (value: Item['value'][]) => void;
+	readonly onvaluechange: (value: Item['value'][]) => void;
 };
 
 /**
@@ -71,13 +71,13 @@ export function createSelect<Item extends SelectItem>(
 	options: () => SelectOptions<Item>
 ): Select<Item> {
 	return new Select<Item>('one', () => {
-		const { value, onchange, ...common } = options();
+		const { value, onvaluechange, ...common } = options();
 		return {
 			...common,
 			value: value === undefined ? [] : [value],
 			choose(item) {
 				const next = chooseOne(value, item.value, 'keep');
-				if (next !== value) onchange(next);
+				if (next !== value) onvaluechange(next);
 			}
 		};
 	});
@@ -88,8 +88,8 @@ export function createMultiSelect<Item extends SelectItem>(
 	options: () => MultiSelectOptions<Item>
 ): Select<Item> {
 	return new Select<Item>('many', () => {
-		const { value, onchange, ...common } = options();
-		return { ...common, value, choose: (item) => onchange(chooseMany(value, item.value)) };
+		const { value, onvaluechange, ...common } = options();
+		return { ...common, value, choose: (item) => onvaluechange(chooseMany(value, item.value)) };
 	});
 }
 
@@ -115,7 +115,7 @@ class Select<Item extends SelectItem> {
 		this.#list = new List<Item>(() => ({
 			id: `${options().id}-list`,
 			items: this.#items,
-			edge: options().edge,
+			ends: options().ends,
 			focus: 'list',
 			multiple: kind === 'many',
 			isChosen: (value) => options().value.includes(value)

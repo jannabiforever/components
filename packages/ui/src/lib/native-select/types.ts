@@ -1,6 +1,6 @@
 import type { HTMLSelectAttributes } from 'svelte/elements';
 
-export type NativeSelectSize = 'sm' | 'md';
+export type NativeSelectSize = 'sm' | 'default';
 
 /** One option. A form sends the value as text, so it is limited to what text can stand for. */
 export type NativeSelectItem<Value extends string | number = string | number> = {
@@ -42,7 +42,7 @@ export interface NativeSelectProps<Entry extends NativeSelectEntry> extends Omit
 	/** `undefined` while nothing is chosen. A form reset goes back to the value it started with. */
 	value?: NativeSelectValue<Entry> | undefined;
 	/** Runs when the user chooses, not on a form reset. */
-	onchange?: ((value: NativeSelectValue<Entry>) => void) | undefined;
+	onvaluechange?: ((value: NativeSelectValue<Entry>) => void) | undefined;
 	/** Shown while nothing is chosen. It cannot be chosen itself, and a form does not send it. */
 	placeholder?: string | undefined;
 	/** The height. The number of visible rows that HTML calls `size` is not offered. */

@@ -34,7 +34,7 @@
 />
 <AlertDialog
 	of={small}
-	size="small"
+	size="sm"
 	media={trash}
 	title="Empty the trash?"
 	description="Everything in it is deleted for good."

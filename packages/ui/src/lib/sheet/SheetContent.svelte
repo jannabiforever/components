@@ -9,7 +9,7 @@
 	let {
 		of,
 		side = 'right',
-		outside = 'close',
+		outsideClick = 'close',
 		closeLabel,
 		children: body,
 		class: className,
@@ -17,7 +17,7 @@
 	}: SheetContentProps<Data, Result> = $props();
 </script>
 
-<Headless.Content {...rest} {of} {side} {outside} class={[styles.sheet, className]}>
+<Headless.Content {...rest} {of} {side} {outsideClick} class={[styles.sheet, className]}>
 	{#snippet children(data, close)}
 		{@render body(data, close)}
 		<!-- Last, so that it does not take the first focus from the content. -->

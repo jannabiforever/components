@@ -1,5 +1,5 @@
 export {
-	use,
+	use as useToaster,
 	type Duration,
 	type Durations,
 	type PromiseMessages,
@@ -12,5 +12,5 @@ export {
 	type ToastOptions,
 	type ToastText
 } from '@jannabiforever/headless-ui/toast';
-export { default as Provider } from './Provider.svelte';
+export { default as ToastProvider } from './ToastProvider.svelte';
 export type { ToastPosition, ToastProviderProps } from './types.js';

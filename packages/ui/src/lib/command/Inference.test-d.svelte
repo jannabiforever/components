@@ -1,6 +1,6 @@
 <!-- Type tests for what a caller gets without writing any types. Never rendered. -->
 <script lang="ts">
-	import * as Dialog from '../dialog/index.js';
+	import { useDialog } from '../dialog/index.js';
 	import { Command, CommandDialog, type CommandItem } from './index.js';
 
 	const commands = [
@@ -9,7 +9,7 @@
 	] as const;
 
 	type Page = CommandItem<'home' | 'about'> & { readonly href: string };
-	const palette = Dialog.use<void, Page>();
+	const palette = useDialog<void, Page>();
 	const pages: Page[] = [{ value: 'home', label: 'Home', href: '/' }];
 	const texts = { label: 'Commands', empty: 'None' };
 	export const chosen = async () => (await palette.open())?.href satisfies string | undefined;

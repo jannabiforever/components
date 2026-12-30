@@ -92,7 +92,7 @@ export type MenuChoices = {
 	/** Tab closes the menu and moves on, or does nothing. */
 	readonly tab: 'close' | 'ignore';
 	/** A click outside only closes the menu, or also reaches what was clicked. */
-	readonly outside: 'close-only' | 'close-and-click';
+	readonly outsideClick: 'close-only' | 'close-and-click';
 	/** Whether the menu stays open after each kind of item. One item can override it. */
 	readonly select: { readonly [Kind in SelectableKind]: AfterSelect };
 };

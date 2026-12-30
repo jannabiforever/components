@@ -9,7 +9,7 @@
 	import SelectView from './SelectView.svelte';
 	import type { SelectProps } from './types.js';
 
-	let { value = $bindable(), onchange, options, ...rest }: SelectProps<Entry> = $props();
+	let { value = $bindable(), onvaluechange, options, ...rest }: SelectProps<Entry> = $props();
 
 	const entries = $derived(selectEntries(options));
 	const id = $props.id();
@@ -20,11 +20,11 @@
 		id,
 		options: entries,
 		value,
-		onchange(next) {
+		onvaluechange(next) {
 			value = next;
-			onchange?.(next);
+			onvaluechange?.(next);
 		},
-		edge: 'stop',
+		ends: 'stop',
 		disabled: Boolean(control.props.disabled)
 	}));
 </script>

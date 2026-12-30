@@ -13,14 +13,14 @@
 		{ value: 'hallabong', label: '한라봉' },
 		{ value: 'honey', label: '허니듀' }
 	];
-	let edge: 'stop' | 'wrap' = $state('stop');
+	let ends: 'stop' | 'wrap' = $state('stop');
 	let chosen: readonly string[] = $state([]);
 	let search = $state('');
 
 	const list = new List(() => ({
 		id: 'list',
 		items: fruits,
-		edge,
+		ends,
 		focus: 'list',
 		multiple: true,
 		isChosen: (value) => chosen.includes(value)
@@ -31,7 +31,7 @@
 	const results = new List(() => ({
 		id: 'results',
 		items: found,
-		edge,
+		ends,
 		focus: 'text',
 		multiple: false,
 		isChosen: () => false
@@ -43,7 +43,7 @@
 </script>
 
 <h1>List</h1>
-<p><label><input type="checkbox" onchange={(e) => (edge = e.currentTarget.checked ? 'wrap' : 'stop')} /> Wrap</label></p>
+<p><label><input type="checkbox" onchange={(e) => (ends = e.currentTarget.checked ? 'wrap' : 'stop')} /> Wrap</label></p>
 
 <h2 id="fruits">Focus on the list</h2>
 <div

@@ -25,11 +25,12 @@ export interface TypographyProps extends HTMLAttributes<HTMLDivElement> {
 	flow?: TypographyLength | undefined;
 }
 
-export interface TypographyScrollProps extends HTMLAttributes<HTMLDivElement> {
+export interface TypographyScrollProps
+	extends Omit<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'aria-labelledby'> {
 	/** Usually one wide table. */
 	children: Snippet;
 	/** Names the area, because it takes keyboard focus so that arrow keys can scroll it. */
-	'aria-label': string;
+	label: string;
 }
 
 export interface TypographyExcludeProps extends HTMLAttributes<HTMLDivElement> {

@@ -2,20 +2,20 @@
 	import {
 		Accordion,
 		AccordionItem,
-		multipleAccordion,
-		singleAccordion,
-		singleRequiredAccordion
+		useMultipleAccordion,
+		useSingleAccordion,
+		useSingleRequiredAccordion
 	} from '#lib/accordion/index.js';
 
-	const faq = singleAccordion<'shipping' | 'returns' | 'support'>({
+	const faq = useSingleAccordion<'shipping' | 'returns' | 'support'>({
 		headingLevel: 3,
 		value: 'shipping'
 	});
-	const settings = multipleAccordion<'alerts' | 'privacy' | 'billing'>({
+	const settings = useMultipleAccordion<'alerts' | 'privacy' | 'billing'>({
 		headingLevel: 3,
 		value: ['alerts']
 	});
-	const plan = singleRequiredAccordion<'free' | 'pro'>({ headingLevel: 3, value: 'free' });
+	const plan = useSingleRequiredAccordion<'free' | 'pro'>({ headingLevel: 3, value: 'free' });
 </script>
 
 <h1>Accordion</h1>

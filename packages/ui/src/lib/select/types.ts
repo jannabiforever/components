@@ -2,7 +2,7 @@ import type { Snippet } from 'svelte';
 import type { HTMLButtonAttributes } from 'svelte/elements';
 import type { SelectEntry, SelectItem, SelectItemOf } from '@jannabiforever/headless-ui/select';
 
-export type SelectSize = 'sm' | 'md';
+export type SelectSize = 'sm' | 'default';
 
 /** What `Select` and `MultiSelect` share. Other attributes go to the button. */
 export interface SelectBaseProps<Item extends SelectItem> extends Omit<
@@ -27,7 +27,7 @@ export interface SelectProps<Entry extends SelectEntry> extends SelectBaseProps<
 	options: readonly Entry[];
 	/** `undefined` while nothing is chosen. */
 	value?: SelectItemOf<Entry>['value'] | undefined;
-	onchange?: ((value: SelectItemOf<Entry>['value']) => void) | undefined;
+	onvaluechange?: ((value: SelectItemOf<Entry>['value']) => void) | undefined;
 }
 
 export interface MultiSelectProps<Entry extends SelectEntry> extends SelectBaseProps<SelectItemOf<Entry>> {
@@ -35,5 +35,5 @@ export interface MultiSelectProps<Entry extends SelectEntry> extends SelectBaseP
 	options: readonly Entry[];
 	/** In the order they were chosen. */
 	value?: readonly SelectItemOf<Entry>['value'][] | undefined;
-	onchange?: ((value: SelectItemOf<Entry>['value'][]) => void) | undefined;
+	onvaluechange?: ((value: SelectItemOf<Entry>['value'][]) => void) | undefined;
 }

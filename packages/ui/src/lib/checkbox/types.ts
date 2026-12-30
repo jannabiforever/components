@@ -1,7 +1,7 @@
 import type { CheckboxState, OwnCheckboxProps } from '@jannabiforever/headless-ui/checkbox';
 import type { HTMLInputAttributes } from 'svelte/elements';
 
-// `state` replaces `checked` and `indeterminate`. `readonly` does nothing on a checkbox.
+// `checked` holds `indeterminate` too. `readonly` does nothing on a checkbox.
 export interface CheckboxProps
 	extends Omit<
 			HTMLInputAttributes,
@@ -9,9 +9,9 @@ export interface CheckboxProps
 			| 'type'
 			| 'role'
 			| 'aria-checked'
+			| 'onchange'
 			| 'checked'
 			| 'bind:checked'
-			| 'defaultChecked'
 			| 'defaultchecked'
 			| 'indeterminate'
 			| 'bind:indeterminate'
@@ -24,8 +24,8 @@ export interface CheckboxProps
 			| 'children'
 		>,
 		OwnCheckboxProps {
-	/** Use `bind:state`. Starts as `defaultState`, or else unchecked. */
-	state?: CheckboxState | undefined;
+	/** Use `bind:checked`. Starts as `defaultChecked`, or else false. */
+	checked?: CheckboxState | undefined;
 	/** Sent with the form under `name` while checked. Without it, the browser sends "on". */
 	value?: string | undefined;
 }

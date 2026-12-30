@@ -48,7 +48,7 @@
 >
 	<p>
 		<label for="fruit">Fruit</label>
-		<Select id="fruit" name="fruit" required placeholder="Choose a fruit" options={fruits} bind:value={fruit} onchange={() => changes++} {disabled} />
+		<Select id="fruit" name="fruit" required placeholder="Choose a fruit" options={fruits} bind:value={fruit} onvaluechange={() => changes++} {disabled} />
 	</p>
 	<p>
 		<Select name="zone" aria-label="Time zone" size="sm" options={zones} bind:value={zone}>

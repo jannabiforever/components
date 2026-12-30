@@ -69,7 +69,7 @@
 	</DropdownMenu>
 
 	<DropdownMenu
-		choices={{ ...menuChoices, escape: 'all-levels', ends: 'stop', outside: 'close-and-click' }}
+		choices={{ ...menuChoices, escape: 'all-levels', ends: 'stop', outsideClick: 'close-and-click' }}
 	>
 		<DropdownMenuCustomTrigger>
 			{#snippet children(props)}<button {...props} class="trigger">View</button>{/snippet}

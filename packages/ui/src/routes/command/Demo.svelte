@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Command, CommandDialog, type CommandItem } from '#lib/command/index.js';
-	import * as Dialog from '#lib/dialog/index.js';
+	import { useDialog } from '#lib/dialog/index.js';
 	import { Icon, type IconName } from '#lib/icon/index.js';
 
 	type AppCommand = CommandItem & { readonly icon?: IconName };
@@ -31,7 +31,7 @@
 	let file = $state<number>();
 	let submits = $state(0);
 
-	const palette = Dialog.use<void, AppCommand>();
+	const palette = useDialog<void, AppCommand>();
 	let chosen = $state('');
 	let searched = $state('-');
 	async function openPalette() {
@@ -108,7 +108,7 @@
 			label="Files"
 			placeholder="Search files..."
 			empty="No files."
-			edge="stop"
+			ends="stop"
 			commands={[{ label: 'Files', items: files }]}
 			onchoose={(command) => (file = command.value)}
 		/>

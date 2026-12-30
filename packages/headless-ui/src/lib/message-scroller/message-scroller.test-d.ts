@@ -1,14 +1,14 @@
 // Type tests. `pnpm run check` fails if a wrong use below stops being an error.
-import { messageScroller } from './message-scroller.svelte.js';
+import { useMessageScroller } from './message-scroller.svelte.js';
 import { contentRules, followRules, type ContentRules, type FollowRules } from './rules.js';
 
 export function wrong() {
 	// @ts-expect-error the app has to say whether it follows
-	messageScroller({ label: 'Messages' });
+	useMessageScroller({ label: 'Messages' });
 	// @ts-expect-error a scrolling area needs a name
-	messageScroller({ autoScroll: true });
+	useMessageScroller({ autoScroll: true });
 
-	const chat = messageScroller<`m-${number}`>({ label: 'Messages', autoScroll: true });
+	const chat = useMessageScroller<`m-${number}`>({ label: 'Messages', autoScroll: true });
 	chat.item('m-1', { anchor: true });
 	// @ts-expect-error not an id of this list
 	chat.item('1');

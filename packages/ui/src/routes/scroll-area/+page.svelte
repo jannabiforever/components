@@ -37,7 +37,7 @@
 
 	<section>
 		<h2>Horizontal</h2>
-		<ScrollArea class="wide" aria-label="Pictures" orientation="horizontal">
+		<ScrollArea class="wide" label="Pictures" orientation="horizontal">
 			{@render pictures()}
 		</ScrollArea>
 	</section>
@@ -46,7 +46,7 @@
 		<h2>Both</h2>
 		<ScrollArea
 			class="box"
-			aria-label="Multiplication table"
+			label="Multiplication table"
 			orientation="both"
 			onscroll={(event) => (scrollTop = event.currentTarget.scrollTop)}
 		>
@@ -69,14 +69,14 @@
 	{#each modes as mode (mode)}
 		<section>
 			<h3>{mode}</h3>
-			<ScrollArea class="small" aria-label="Bars: {mode}" bars={mode}>
+			<ScrollArea class="small" label="Bars: {mode}" bars={mode}>
 				{@render list(tags.slice(0, 20))}
 			</ScrollArea>
 		</section>
 	{/each}
 	<section>
 		<h3>always, content fits</h3>
-		<ScrollArea class="small" aria-label="Always, fits" bars="always" orientation="both">
+		<ScrollArea class="small" label="Always, fits" bars="always" orientation="both">
 			{@render list(tags.slice(0, 2))}
 		</ScrollArea>
 	</section>
@@ -87,24 +87,24 @@
 	<button type="button" onclick={() => (count = count === 20 ? 2 : 20)}>Change content</button>
 	<button type="button" onclick={() => (tall = !tall)}>Change height</button>
 </p>
-<ScrollArea class={['small', { tall }]} aria-label="Changing">
+<ScrollArea class={['small', { tall }]} label="Changing">
 	{@render list(tags.slice(0, count))}
 </ScrollArea>
 
 <h2>Only a max-height</h2>
-<ScrollArea class="max" aria-label="Max height">{@render list(tags)}</ScrollArea>
+<ScrollArea class="max" label="Max height">{@render list(tags)}</ScrollArea>
 
 <h2>One inside another</h2>
-<ScrollArea class="box" aria-label="Outer">
+<ScrollArea class="box" label="Outer">
 	<div class="nested">
 		<p>The outer area.</p>
-		<ScrollArea class="small" aria-label="Inner">{@render list(tags.slice(0, 20))}</ScrollArea>
+		<ScrollArea class="small" label="Inner">{@render list(tags.slice(0, 20))}</ScrollArea>
 		{@render list(tags.slice(0, 20))}
 	</div>
 </ScrollArea>
 
 <h2>Right to left</h2>
-<ScrollArea class="box rtl" aria-label="Right to left" orientation="both" dir="rtl">
+<ScrollArea class="box rtl" label="Right to left" orientation="both" dir="rtl">
 	{@render pictures()}
 	{@render pictures()}
 </ScrollArea>

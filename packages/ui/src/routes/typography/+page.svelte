@@ -48,7 +48,7 @@
 <Typography {preset} class="page" data-testid="article">
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html rendered}
-	<TypographyScroll aria-label="Tax by month" data-testid="scroll">
+	<TypographyScroll label="Tax by month" data-testid="scroll">
 		<table>
 			<thead>
 				<tr>{#each { length: 12 }, month}<th>Month {month + 1}</th>{/each}</tr>

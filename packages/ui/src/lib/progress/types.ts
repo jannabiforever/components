@@ -5,16 +5,16 @@ type SetByProps = 'children' | 'role' | 'aria-valuenow' | 'aria-valuemin' | 'ari
 
 /** A bar says nothing about what is in progress, so it needs a name, from exactly one place. */
 export type ProgressName =
-	| { 'aria-label': string; 'aria-labelledby'?: undefined }
+	| { label: string; 'aria-labelledby'?: undefined }
 	| {
 			/** The id of the visible text that names the bar. */
 			'aria-labelledby': string;
-			'aria-label'?: undefined;
+			label?: undefined;
 	  };
 
 interface ProgressOwnProps extends Omit<
 	HTMLAttributes<HTMLDivElement>,
-	SetByProps | keyof ProgressName
+	SetByProps | keyof ProgressName | 'aria-label'
 > {
 	/**
 	 * Percent done, from 0 to 100. A value outside that range counts as the nearest end, and `NaN` as 0.

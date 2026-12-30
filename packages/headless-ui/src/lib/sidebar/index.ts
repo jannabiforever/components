@@ -3,7 +3,7 @@ export type { SidebarCause, SidebarState, SidebarView, WideView } from './rules.
 export type { SidebarShortcut } from './shortcut.js';
 export {
 	useSidebar as use,
-	type Sidebar,
+	type SidebarHandle,
 	type SidebarCollapse,
 	type SidebarOptions,
 	type UserOrBrowserCause

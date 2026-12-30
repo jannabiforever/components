@@ -5,7 +5,7 @@ import type { ScrollArea } from './index.js';
 type Props = ComponentProps<typeof ScrollArea>;
 declare const children: Snippet;
 
-export const label: Props = { children, 'aria-label': 'Tags' };
+export const label: Props = { children, label: 'Tags' };
 export const all: Props = {
 	children,
 	'aria-labelledby': 'tags-title',
@@ -20,12 +20,12 @@ export const all: Props = {
 // @ts-expect-error a tab stop needs a name
 export const nameless: Props = { children };
 // @ts-expect-error the name comes from one place
-export const twoNames: Props = { children, 'aria-label': 'Tags', 'aria-labelledby': 'tags-title' };
+export const twoNames: Props = { children, label: 'Tags', 'aria-labelledby': 'tags-title' };
 // @ts-expect-error an area needs content
-export const empty: Props = { 'aria-label': 'Tags' };
+export const empty: Props = { label: 'Tags' };
 // @ts-expect-error not a direction
-export const diagonal: Props = { children, 'aria-label': 'Tags', orientation: 'diagonal' };
+export const diagonal: Props = { children, label: 'Tags', orientation: 'diagonal' };
 // @ts-expect-error not a choice of bars
-export const never: Props = { children, 'aria-label': 'Tags', bars: 'never' };
+export const never: Props = { children, label: 'Tags', bars: 'never' };
 // @ts-expect-error the component decides when it is a tab stop
-export const tabStop: Props = { children, 'aria-label': 'Tags', tabindex: 0 };
+export const tabStop: Props = { children, label: 'Tags', tabindex: 0 };

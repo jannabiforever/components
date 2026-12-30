@@ -17,6 +17,6 @@ type ScrollProps = Omit<ComponentProps<typeof TypographyScroll>, 'children'>;
 // @ts-expect-error line height is a multiple, not a length
 ({ leading: '24px' }) satisfies Props;
 
-({ 'aria-label': 'Prices' }) satisfies ScrollProps;
+({ label: 'Prices' }) satisfies ScrollProps;
 // @ts-expect-error a focusable area needs a name
 ({}) satisfies ScrollProps;

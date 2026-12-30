@@ -15,7 +15,7 @@ test('starts empty with the placeholder, which cannot be chosen', async ({ page 
 	await expect(page.getByLabel('Empty')).toHaveValue('');
 });
 
-test('binds typed values and tells onchange about them', async ({ page }) => {
+test('binds typed values and tells onvaluechange about them', async ({ page }) => {
 	const seats = page.getByLabel('Seats');
 	await expect(seats).toHaveValue('5');
 	await seats.selectOption('10 seats');
@@ -80,7 +80,7 @@ test('a form is held back while a required one is empty, then sends the values',
 	await expect(page.getByTestId('sent')).toHaveText('status=done&seats=5');
 });
 
-test('a form reset goes back to the first value without calling onchange', async ({ page }) => {
+test('a form reset goes back to the first value without calling onvaluechange', async ({ page }) => {
 	const status = page.getByLabel('Status');
 	const seats = page.getByLabel('Seats');
 	const department = page.getByLabel('Department');

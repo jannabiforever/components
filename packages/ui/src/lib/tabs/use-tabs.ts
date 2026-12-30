@@ -5,7 +5,7 @@ export const tabsDefaults = {
 	orientation: 'horizontal',
 	activation: 'automatic',
 	ends: 'wrap',
-	disabledTabs: 'skip'
+	disabledItems: 'skip'
 } as const satisfies Headless.TabsRules;
 
 /**

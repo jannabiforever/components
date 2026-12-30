@@ -10,7 +10,7 @@
 		of,
 		side,
 		swipe,
-		outside,
+		outsideClick,
 		snapPoints,
 		snap = $bindable(),
 		style,
@@ -31,8 +31,8 @@
 		get swipe() {
 			return swipe;
 		},
-		get outside() {
-			return outside;
+		get outsideClick() {
+			return outsideClick;
 		},
 		get snapPoints() {
 			return points;

@@ -1,8 +1,15 @@
 <script lang="ts">
-	import * as Dialog from '#lib/dialog/index.js';
+	import {
+		DialogClose,
+		DialogContent,
+		DialogDescription,
+		DialogFooter,
+		DialogTitle,
+		useDialog
+	} from '#lib/dialog/index.js';
 
-	const rename = Dialog.use<{ name: string }, string>();
-	const discard = Dialog.use<void, boolean>();
+	const rename = useDialog<{ name: string }, string>();
+	const discard = useDialog<void, boolean>();
 	let name = $state('notes.txt');
 	let draft = $state('');
 
@@ -18,10 +25,10 @@
 <p>File: <output>{name}</output></p>
 <button onclick={start}>Rename</button>
 
-<Dialog.Content of={rename} closeLabel="Close">
+<DialogContent of={rename} closeLabel="Close">
 	{#snippet children(file, close)}
-		<Dialog.Title>Rename {file.name}</Dialog.Title>
-		<Dialog.Description>Everyone who can open the file sees the new name.</Dialog.Description>
+		<DialogTitle>Rename {file.name}</DialogTitle>
+		<DialogDescription>Everyone who can open the file sees the new name.</DialogDescription>
 		<form
 			onsubmit={(event) => {
 				event.preventDefault();
@@ -29,23 +36,23 @@
 			}}
 		>
 			<p><label>Name <input bind:value={draft} required /></label></p>
-			<Dialog.Footer>
+			<DialogFooter>
 				<button type="button" onclick={askDiscard}>Discard</button>
 				<button>Save</button>
-			</Dialog.Footer>
+			</DialogFooter>
 		</form>
 	{/snippet}
-</Dialog.Content>
+</DialogContent>
 
-<Dialog.Content of={discard} class="narrow">
+<DialogContent of={discard} class="narrow">
 	{#snippet children(_, close)}
-		<Dialog.Title>Discard changes?</Dialog.Title>
-		<Dialog.Footer>
-			<Dialog.Close>Keep editing</Dialog.Close>
+		<DialogTitle>Discard changes?</DialogTitle>
+		<DialogFooter>
+			<DialogClose>Keep editing</DialogClose>
 			<button onclick={() => close(true)}>Discard changes</button>
-		</Dialog.Footer>
+		</DialogFooter>
 	{/snippet}
-</Dialog.Content>
+</DialogContent>
 
 <style>
 	:global(.narrow) {

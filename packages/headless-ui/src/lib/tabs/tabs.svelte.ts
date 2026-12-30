@@ -52,7 +52,7 @@ export class TabsHandle<Value extends string> {
  *
  * ```ts
  * const tabs = Tabs.use<'account' | 'password'>('account', () => ({
- *   orientation: 'horizontal', activation: 'automatic', ends: 'wrap', disabledTabs: 'skip'
+ *   orientation: 'horizontal', activation: 'automatic', ends: 'wrap', disabledItems: 'skip'
  * }));
  * ```
  */

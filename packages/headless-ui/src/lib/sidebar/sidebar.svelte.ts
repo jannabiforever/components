@@ -30,13 +30,13 @@ export type SidebarOptions = {
 	 * Runs when the user or the browser changed it, not when the app did. To remember the view, save
 	 * `state.view` while `state.screen` is `wide`, and give it back as `view`.
 	 */
-	onchange?: ((state: SidebarState, cause: UserOrBrowserCause) => void) | undefined;
+	onstatechange?: ((state: SidebarState, cause: UserOrBrowserCause) => void) | undefined;
 };
 
 export type UserOrBrowserCause = Exclude<SidebarCause, `app:${string}`>;
 
 /** Made by `Sidebar.Provider`. Get it with `Sidebar.use()`. */
-export class Sidebar {
+export class SidebarHandle {
 	/** For the sheet on a narrow screen. Its place in the layer stack decides whether it is open. */
 	readonly sheet: DialogHandle<void, void>;
 	#wide: WideView;
@@ -136,7 +136,7 @@ export class Sidebar {
 
 	#report(state: SidebarState, cause: SidebarCause) {
 		if (cause !== 'app:toggle' && cause !== 'app:show' && cause !== 'app:hide') {
-			this.#options().onchange?.(state, cause);
+			this.#options().onstatechange?.(state, cause);
 		}
 	}
 
@@ -213,4 +213,4 @@ export class Sidebar {
 }
 
 /** The sidebar of the `Sidebar.Provider` above. Call it while a component initialises. */
-export const [useSidebar, setSidebar] = createContext<Sidebar>();
+export const [useSidebar, setSidebar] = createContext<SidebarHandle>();

@@ -1,15 +1,25 @@
 <script lang="ts">
-	import * as Sheet from '#lib/sheet/index.js';
+	import {
+		SheetBody,
+		SheetClose,
+		SheetContent,
+		SheetDescription,
+		SheetFooter,
+		SheetHeader,
+		SheetTitle,
+		type Side,
+		useSheet
+	} from '#lib/sheet/index.js';
 
 	const sides = ['top', 'right', 'bottom', 'left'] as const;
-	let side = $state<Sheet.Side>('right');
+	let side = $state<Side>('right');
 	let name = $state('Jungin');
 	let draft = $state('');
 
-	const profile = Sheet.use<{ name: string }, string>();
-	const terms = Sheet.use();
+	const profile = useSheet<{ name: string }, string>();
+	const terms = useSheet();
 
-	async function edit(from: Sheet.Side) {
+	async function edit(from: Side) {
 		side = from;
 		draft = name;
 		name = (await profile.open({ name })) ?? name;
@@ -22,34 +32,34 @@
 </p>
 <p><button onclick={() => terms.open()}>Long content</button></p>
 
-<Sheet.Content of={profile} {side} closeLabel="Close">
+<SheetContent of={profile} {side} closeLabel="Close">
 	{#snippet children(person, close)}
-		<Sheet.Header>
-			<Sheet.Title>Edit profile of {person.name}</Sheet.Title>
-			<Sheet.Description>Make changes here. Click save when you're done.</Sheet.Description>
-		</Sheet.Header>
-		<Sheet.Body>
+		<SheetHeader>
+			<SheetTitle>Edit profile of {person.name}</SheetTitle>
+			<SheetDescription>Make changes here. Click save when you're done.</SheetDescription>
+		</SheetHeader>
+		<SheetBody>
 			<label>Name <input bind:value={draft} /></label>
-		</Sheet.Body>
-		<Sheet.Footer>
+		</SheetBody>
+		<SheetFooter>
 			<button onclick={() => close(draft)}>Save changes</button>
-			<Sheet.Close>Cancel</Sheet.Close>
-		</Sheet.Footer>
+			<SheetClose>Cancel</SheetClose>
+		</SheetFooter>
 	{/snippet}
-</Sheet.Content>
+</SheetContent>
 
-<Sheet.Content of={terms} outside="stay" class="wide">
+<SheetContent of={terms} outsideClick="stay" class="wide">
 	{#snippet children()}
-		<Sheet.Header>
-			<Sheet.Title>Terms</Sheet.Title>
-			<Sheet.Description>A click outside does not close this one.</Sheet.Description>
-		</Sheet.Header>
-		<Sheet.Body tabindex={0}>
+		<SheetHeader>
+			<SheetTitle>Terms</SheetTitle>
+			<SheetDescription>A click outside does not close this one.</SheetDescription>
+		</SheetHeader>
+		<SheetBody tabindex={0}>
 			{#each { length: 40 } as _, i (i)}<p>Paragraph {i + 1}</p>{/each}
-		</Sheet.Body>
-		<Sheet.Footer><Sheet.Close>Done</Sheet.Close></Sheet.Footer>
+		</SheetBody>
+		<SheetFooter><SheetClose>Done</SheetClose></SheetFooter>
 	{/snippet}
-</Sheet.Content>
+</SheetContent>
 
 <style>
 	:global(.wide) {

@@ -1,6 +1,6 @@
 <!-- The same menu in a dialog. Opening it gives back the chosen command. -->
 <script lang="ts" generics="Item extends CommandItem">
-	import { Close, Content } from '../dialog/index.js';
+	import { DialogClose, DialogContent } from '../dialog/index.js';
 	import { Icon } from '../icon/index.js';
 	import CommandView from './CommandView.svelte';
 	import styles from './command.module.css';
@@ -28,12 +28,12 @@
 	});
 </script>
 
-<Content {of} aria-label={label} class={[styles.dialog, className]}>
+<DialogContent {of} aria-label={label} class={[styles.dialog, className]}>
 	{#snippet children(_, close)}
 		<CommandView {...rest} {label} onsearch={search} onchoose={close}>
 			{#snippet end()}
-				<Close class={styles.close} aria-label={closeLabel}><Icon name="x" /></Close>
+				<DialogClose class={styles.close} aria-label={closeLabel}><Icon name="x" /></DialogClose>
 			{/snippet}
 		</CommandView>
 	{/snippet}
-</Content>
+</DialogContent>

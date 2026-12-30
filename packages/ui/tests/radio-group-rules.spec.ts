@@ -80,7 +80,7 @@ ${[row(['Key', 'Result']), row(['---', '---']), ...rtl.map(row)].join('\n')}
 
 ## What changes the choice
 
-| What happens | \`value\` | \`onchange\` |
+| What happens | \`value\` | \`onvaluechange\` |
 | --- | --- | --- |
 | The user clicks a radio or its label, or uses a key above | that option | runs |
 | The user chose before the code loaded | that option | runs once it loads |

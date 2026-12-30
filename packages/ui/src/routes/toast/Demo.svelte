@@ -1,9 +1,9 @@
 <script lang="ts">
-	import * as Dialog from '#lib/dialog/index.js';
-	import * as Toast from '#lib/toast/index.js';
+	import { DialogContent, DialogDescription, DialogTitle, useDialog } from '#lib/dialog/index.js';
+	import { useToaster } from '#lib/toast/index.js';
 
-	const toast = Toast.use();
-	const dialog = Dialog.use();
+	const toast = useToaster();
+	const dialog = useDialog();
 	const kinds = ['default', 'success', 'info', 'warning', 'error'] as const;
 	let files = $state(3);
 
@@ -50,10 +50,10 @@
 {@render controls()}
 <button onclick={() => dialog.open()}>Open dialog</button>
 
-<Dialog.Content of={dialog} closeLabel="Close dialog">
+<DialogContent of={dialog} closeLabel="Close dialog">
 	{#snippet children()}
-		<Dialog.Title>Toasts stay usable</Dialog.Title>
-		<Dialog.Description>They are above this dialog, and closing one leaves it open.</Dialog.Description>
+		<DialogTitle>Toasts stay usable</DialogTitle>
+		<DialogDescription>They are above this dialog, and closing one leaves it open.</DialogDescription>
 		{@render controls()}
 	{/snippet}
-</Dialog.Content>
+</DialogContent>

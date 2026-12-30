@@ -17,7 +17,7 @@ On a wide screen it is `expanded` or `collapsed`. On a narrow screen it is a she
 | `app:show` | ignored | expanded | ignored | open |
 | `app:hide` | collapsed | ignored | closed | ignored |
 
-`onchange` runs for `user:` and `browser:` signals that are not ignored, and not for `app:` ones.
+`onstatechange` runs for `user:` and `browser:` signals that are not ignored, and not for `app:` ones.
 
 | Signal | When |
 | --- | --- |

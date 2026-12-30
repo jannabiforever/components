@@ -11,7 +11,7 @@ export {
 } from './rules.js';
 export {
 	isListGroup,
-	type ListEdge,
+	type ListEnds,
 	type ListEntries,
 	type ListGroup,
 	type ListItemOf

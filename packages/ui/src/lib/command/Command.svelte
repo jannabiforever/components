@@ -14,7 +14,7 @@
 		query = $bindable(''),
 		item,
 		matcher,
-		edge,
+		ends,
 		class: className,
 		...rest
 	}: CommandProps<Entry> = $props();
@@ -31,7 +31,7 @@
 		bind:query
 		{item}
 		{matcher}
-		{edge}
+		{ends}
 		input={rest}
 	/>
 </div>

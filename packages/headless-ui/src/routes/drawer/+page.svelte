@@ -22,7 +22,7 @@
 <p id="log">{log.join(',')}</p>
 <p id="snap">{snap}</p>
 
-<Drawer.Content of={plain} {side} {swipe} {outside}>
+<Drawer.Content of={plain} {side} {swipe} outsideClick={outside}>
 	{#snippet children(name, close)}
 		<Drawer.Handle label="Close" />
 		<h2>{name}</h2>
@@ -33,7 +33,7 @@
 	{/snippet}
 </Drawer.Content>
 
-<Drawer.Content of={nested} side="bottom" swipe="close" outside="close">
+<Drawer.Content of={nested} side="bottom" swipe="close" outsideClick="close">
 	{#snippet children()}<h2>nested</h2>{/snippet}
 </Drawer.Content>
 
@@ -41,7 +41,7 @@
 	of={snapping}
 	side="bottom"
 	{swipe}
-	{outside}
+	outsideClick={outside}
 	snapPoints={['200px', '60%', 'full']}
 	bind:snap
 >

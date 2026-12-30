@@ -35,7 +35,7 @@ In right-to-left text, with B chosen:
 
 ## What changes the choice
 
-| What happens | `value` | `onchange` |
+| What happens | `value` | `onvaluechange` |
 | --- | --- | --- |
 | The user clicks a radio or its label, or uses a key above | that option | runs |
 | The user chose before the code loaded | that option | runs once it loads |

@@ -1,3 +1,4 @@
+import type { CheckboxState } from '../checkbox/index.js';
 import { createContext, onDestroy, tick } from 'svelte';
 import { createAttachmentKey } from 'svelte/attachments';
 import { on } from 'svelte/events';
@@ -78,7 +79,7 @@ export class Menu {
 			kind: 'popover',
 			// The menu closes itself, so this is about the layers below it.
 			get outsideClick() {
-				return choices().outside === 'close-only' ? 'stay' : 'close';
+				return choices().outsideClick === 'close-only' ? 'stay' : 'close';
 			},
 			contains: (target) => this.contains(target),
 			hide: () => this.close('layers:closed'),
@@ -341,7 +342,7 @@ export class Menu {
 		const closeFrom = (event: PointerEvent) => {
 			if (!isOutside(event.target)) return;
 			// Right-clicking elsewhere always goes through, or it would take two clicks.
-			if (this.#options().choices.outside === 'close-only' && event.button === 0) {
+			if (this.#options().choices.outsideClick === 'close-only' && event.button === 0) {
 				swallowClick(view, event);
 				this.#layers?.ignorePress();
 			}
@@ -731,22 +732,23 @@ export const enterSubmenu = (): MenuLevel => setLevel(getSubmenu());
 export const createMenuItem = (options: () => MenuItemOptions): MenuItem =>
 	new MenuItem(getLevel(), options);
 
-export type CheckboxState = boolean | 'mixed';
+/** ARIA has its own word for it. */
+const mixed = (checked: CheckboxState) => (checked === 'indeterminate' ? 'mixed' : checked);
 
 export function createCheckboxItem(
 	options: () => MenuItemOptions & {
 		readonly checked: CheckboxState;
-		readonly onchange: (checked: boolean) => void;
+		readonly oncheckedchange: (checked: boolean) => void;
 	}
 ) {
 	const item = new MenuItem(
 		getLevel(),
 		() => {
-			const { checked, onchange, onselect, ...rest } = options();
+			const { checked, oncheckedchange, onselect, ...rest } = options();
 			return {
 				...rest,
 				onselect: () => {
-					onchange(checked !== true);
+					oncheckedchange(checked !== true);
 					onselect?.();
 				}
 			};
@@ -758,7 +760,7 @@ export function createCheckboxItem(
 			return {
 				...item.props,
 				role: 'menuitemcheckbox' as const,
-				'aria-checked': options().checked
+				'aria-checked': mixed(options().checked)
 			};
 		}
 	};
@@ -786,7 +788,7 @@ export function createRadioItem(
 	);
 	return {
 		get props() {
-			return { ...item.props, role: 'menuitemradio' as const, 'aria-checked': options().checked };
+			return { ...item.props, role: 'menuitemradio' as const, 'aria-checked': mixed(options().checked) };
 		}
 	};
 }

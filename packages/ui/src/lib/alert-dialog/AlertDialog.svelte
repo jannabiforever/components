@@ -10,11 +10,11 @@
 		description,
 		cancel,
 		action,
-		actionVariant = 'primary',
+		actionVariant = 'default',
 		actionDisabled = false,
 		media,
 		children: extra,
-		size = 'medium'
+		size = 'default'
 	}: AlertDialogProps<Data> = $props();
 </script>
 

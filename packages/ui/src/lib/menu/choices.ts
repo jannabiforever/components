@@ -6,6 +6,6 @@ export const menuChoices = {
 	ends: 'wrap',
 	disabledItems: 'skip',
 	tab: 'close',
-	outside: 'close-only',
+	outsideClick: 'close-only',
 	select: { item: 'close', checkbox: 'stay', radio: 'stay' }
 } as const satisfies MenuChoices;

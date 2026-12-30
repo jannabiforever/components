@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Combobox, MultiCombobox, PopupCombobox } from '#lib/combobox/index.js';
-	import * as Dialog from '#lib/dialog/index.js';
+	import { DialogContent, DialogTitle, useDialog } from '#lib/dialog/index.js';
 	import { Field, FieldDescription, FieldError, FieldLabel } from '#lib/field/index.js';
 
 	const fruits = [
@@ -41,7 +41,7 @@
 	let sent = $state('');
 	let found = $state.raw<{ value: number; label: string }[]>([]);
 	let repo = $state<number>();
-	const dialog = Dialog.use();
+	const dialog = useDialog();
 
 	/** Stands in for a server: it only ever gives back what matches. */
 	function search(query: string) {
@@ -60,7 +60,7 @@
 >
 	<Field required>
 		<FieldLabel>Fruit</FieldLabel>
-		<Combobox name="fruit" options={fruits} bind:value={fruit} onchange={() => changes++} placeholder="Search fruit" empty="No fruit found" clearLabel="Clear fruit" />
+		<Combobox name="fruit" options={fruits} bind:value={fruit} onvaluechange={() => changes++} placeholder="Search fruit" empty="No fruit found" clearLabel="Clear fruit" />
 		<FieldDescription>Type to search.</FieldDescription>
 	</Field>
 	<Field>
@@ -89,12 +89,12 @@
 	<button onclick={() => dialog.open()}>Open dialog</button>
 </div>
 
-<Dialog.Content of={dialog} closeLabel="Close">
+<DialogContent of={dialog} closeLabel="Close">
 	{#snippet children()}
-		<Dialog.Title>Order</Dialog.Title>
+		<DialogTitle>Order</DialogTitle>
 		<Combobox aria-label="In a dialog" options={fruits} empty="No fruit found" />
 	{/snippet}
-</Dialog.Content>
+</DialogContent>
 
 <style>
 	form,

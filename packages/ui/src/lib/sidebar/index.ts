@@ -1,6 +1,6 @@
 export {
-	use,
-	type Sidebar,
+	use as useSidebar,
+	type SidebarHandle,
 	type SidebarCause,
 	type SidebarCollapse,
 	type SidebarShortcut,
@@ -8,22 +8,22 @@ export {
 	type UserOrBrowserCause,
 	type WideView
 } from '@jannabiforever/headless-ui/sidebar';
-export { default as Content } from './Content.svelte';
-export { default as Footer } from './Footer.svelte';
-export { default as Group } from './Group.svelte';
-export { default as Header } from './Header.svelte';
-export { default as Inset } from './Inset.svelte';
-export { default as Menu } from './Menu.svelte';
-export { default as MenuAction } from './MenuAction.svelte';
-export { default as MenuBadge } from './MenuBadge.svelte';
-export { default as MenuButton } from './MenuButton.svelte';
-export { default as MenuItem } from './MenuItem.svelte';
-export { default as MenuLink } from './MenuLink.svelte';
-export { default as MenuSub } from './MenuSub.svelte';
-export { default as MenuSubLink } from './MenuSubLink.svelte';
-export { default as Provider } from './Provider.svelte';
-export { default as Root } from './Root.svelte';
-export { default as Trigger } from './Trigger.svelte';
+export { default as SidebarContent } from './SidebarContent.svelte';
+export { default as SidebarFooter } from './SidebarFooter.svelte';
+export { default as SidebarGroup } from './SidebarGroup.svelte';
+export { default as SidebarHeader } from './SidebarHeader.svelte';
+export { default as SidebarInset } from './SidebarInset.svelte';
+export { default as SidebarMenu } from './SidebarMenu.svelte';
+export { default as SidebarMenuAction } from './SidebarMenuAction.svelte';
+export { default as SidebarMenuBadge } from './SidebarMenuBadge.svelte';
+export { default as SidebarMenuButton } from './SidebarMenuButton.svelte';
+export { default as SidebarMenuItem } from './SidebarMenuItem.svelte';
+export { default as SidebarMenuLink } from './SidebarMenuLink.svelte';
+export { default as SidebarMenuSub } from './SidebarMenuSub.svelte';
+export { default as SidebarMenuSubLink } from './SidebarMenuSubLink.svelte';
+export { default as SidebarProvider } from './SidebarProvider.svelte';
+export { default as Sidebar } from './Sidebar.svelte';
+export { default as SidebarTrigger } from './SidebarTrigger.svelte';
 export type {
 	SidebarGroupProps,
 	SidebarMenuActionProps,
@@ -35,7 +35,7 @@ export type {
 	SidebarMenuSubLinkProps,
 	SidebarMenuVariant,
 	SidebarProviderProps,
-	SidebarRootProps,
+	SidebarProps,
 	SidebarSectionProps,
 	SidebarSide,
 	SidebarTriggerProps,

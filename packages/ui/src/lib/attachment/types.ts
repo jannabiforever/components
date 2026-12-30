@@ -45,14 +45,14 @@ export type AttachmentDescriptionProps = Part<HTMLAttributes<HTMLSpanElement>>;
 export type AttachmentActionsProps = Part<HTMLAttributes<HTMLDivElement>>;
 
 /** An icon button, so its name is required: "Remove report.pdf", not only "Remove". */
-export type AttachmentActionProps = Omit<Part<HTMLButtonAttributes>, 'aria-label'> & {
-	'aria-label': string;
+export type AttachmentActionProps = Omit<Part<HTMLButtonAttributes>, 'aria-label' | 'aria-labelledby'> & {
+	label: string;
 };
 
 /** The trigger covers the whole card and has no content, so its name is required. */
-type Overlay<Attributes> = Omit<Attributes, 'class' | 'children' | 'aria-label'> & {
+type Overlay<Attributes> = Omit<Attributes, 'class' | 'children' | 'aria-label' | 'aria-labelledby'> & {
 	class?: ClassValue | undefined;
-	'aria-label': string;
+	label: string;
 };
 
 export type AttachmentTriggerProps = Overlay<HTMLButtonAttributes>;
@@ -72,9 +72,9 @@ export type AttachmentLinkTriggerProps = Omit<Overlay<HTMLAnchorAttributes>, 'hr
  */
 export type AttachmentGroupProps = Omit<
 	Part<HTMLAttributes<HTMLDivElement>>,
-	'aria-label' | 'role' | 'tabindex'
+	'aria-label' | 'aria-labelledby' | 'role' | 'tabindex'
 > &
 	(
-		| { keyboard: 'items'; 'aria-label'?: string | undefined }
-		| { keyboard: 'row'; 'aria-label': string }
+		| { keyboard: 'items'; label?: string | undefined }
+		| { keyboard: 'row'; label: string }
 	);

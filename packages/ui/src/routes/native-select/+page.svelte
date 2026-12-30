@@ -58,7 +58,7 @@
 			options={seats}
 			bind:value={count}
 			name="seats"
-			onchange={(value) => (changes = [...changes, value])}
+			onvaluechange={(value) => (changes = [...changes, value])}
 		/>
 	</Field>
 

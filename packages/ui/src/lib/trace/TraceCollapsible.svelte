@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { collapsible, CollapsibleContent } from '../collapsible/index.js';
+	import { useCollapsible, CollapsibleContent } from '../collapsible/index.js';
 	import { Icon } from '../icon/index.js';
 	import type { TraceCollapsibleProps } from './types.js';
 
@@ -13,11 +13,11 @@
 	}: TraceCollapsibleProps = $props();
 
 	const id = $props.id();
-	const row = collapsible(id, {
+	const row = useCollapsible(id, {
 		get open() {
 			return open;
 		},
-		onchange(next, cause) {
+		onopenchange(next, cause) {
 			open = next;
 			onopenchange?.(next, cause);
 		}

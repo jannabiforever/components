@@ -12,7 +12,7 @@ export function uses() {
 	RadioGroup(internals, {
 		of: plan,
 		children,
-		onchange: (value) => void (value satisfies 'free' | 'pro')
+		onvaluechange: (value) => void (value satisfies 'free' | 'pro')
 	});
 	RadioGroup(internals, { of: size, children });
 	Radio(internals, { of: plan, value: 'pro' });

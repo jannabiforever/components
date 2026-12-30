@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { AttachmentTriggerProps } from './types.js';
 
-	let { type = 'button', class: className, ...rest }: AttachmentTriggerProps = $props();
+	let { label, type = 'button', class: className, ...rest }: AttachmentTriggerProps = $props();
 </script>
 
-<button {...rest} {type} class={['trigger', className]}></button>
+<button {...rest} aria-label={label} {type} class={['trigger', className]}></button>
 
 <style>
 	/* Covers the card, below AttachmentActions. */

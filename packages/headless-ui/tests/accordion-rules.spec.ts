@@ -61,7 +61,7 @@ const page = [
 	'| Who | Cause | When |',
 	'| --- | --- | --- |',
 	...Object.entries(causes).map(([cause, { who, when }]) => `| ${who} | \`${cause}\` | ${when} |`),
-	'| App | | It assigned `value`. Any item can open or close, also a disabled one, and `onchange` does not run. |',
+	'| App | | It assigned `value`. Any item can open or close, also a disabled one, and `onvaluechange` does not run. |',
 	'',
 	'A disabled item ignores every signal, and the browser does not search it while it is closed.',
 	'',

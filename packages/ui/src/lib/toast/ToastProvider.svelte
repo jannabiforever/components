@@ -1,4 +1,4 @@
-<!-- Put it inside `Dialog.Provider`, around the app. -->
+<!-- Put it inside `DialogProvider`, around the app. -->
 <script lang="ts">
 	import * as Headless from '@jannabiforever/headless-ui/toast';
 	import { Icon } from '../icon/index.js';

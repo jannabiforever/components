@@ -15,14 +15,14 @@
 <NativeSelect
 	options={[{ value: 'apple', label: 'Apple' }, { value: 'banana', label: 'Banana' }]}
 	bind:value={fruit}
-	onchange={(value) => value satisfies Fruit}
+	onvaluechange={(value) => value satisfies Fruit}
 />
 <NativeSelect
 	options={[{ value: 1, label: 'One' }, { value: 2, label: 'Two' }]}
-	onchange={(value) => value satisfies 1 | 2}
+	onvaluechange={(value) => value satisfies 1 | 2}
 />
 <!-- Each group has values of its own. -->
-<NativeSelect options={groups} bind:value={fruit} onchange={(value) => value satisfies Fruit} />
+<NativeSelect options={groups} bind:value={fruit} onvaluechange={(value) => value satisfies Fruit} />
 <NativeSelect
 	options={[
 		{ value: 'apple', label: 'Apple' },

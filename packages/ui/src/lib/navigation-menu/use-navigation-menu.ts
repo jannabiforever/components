@@ -1,7 +1,7 @@
 import * as Headless from '@jannabiforever/headless-ui/navigation-menu';
 
-/** What `use` picks for the rules you leave out. */
-export const defaults = {
+/** What `useNavigationMenu` picks for the rules you leave out. */
+export const navigationMenuDefaults = {
 	opens: { on: 'hover', openDelay: 200, closeDelay: 300, skipDelayFor: 300 },
 	ends: 'stop',
 	outsideClick: 'close',
@@ -13,9 +13,9 @@ export const defaults = {
  * not compile.
  *
  * ```ts
- * const menu = NavigationMenu.use<'products' | 'company'>();
+ * const menu = useNavigationMenu<'products' | 'company'>();
  * ```
  */
-export function use<Value extends string>(rules: Partial<Headless.NavigationMenuRules> = {}) {
-	return Headless.use<Value>({ ...defaults, ...rules });
+export function useNavigationMenu<Value extends string>(rules: Partial<Headless.NavigationMenuRules> = {}) {
+	return Headless.use<Value>({ ...navigationMenuDefaults, ...rules });
 }

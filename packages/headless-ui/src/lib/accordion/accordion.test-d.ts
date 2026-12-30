@@ -1,18 +1,18 @@
 // Type tests. `pnpm run check` fails if a wrong use below stops being an error.
 import {
 	accordionItem,
-	multipleAccordion,
-	singleAccordion,
-	singleRequiredAccordion
+	useMultipleAccordion,
+	useSingleAccordion,
+	useSingleRequiredAccordion
 } from './accordion.svelte.js';
 import { accordionRules, type AccordionRules } from './rules.js';
 
 type Faq = 'shipping' | 'returns';
 
 export function wrong() {
-	const one = singleAccordion<Faq>({ headingLevel: 3 });
-	const always = singleRequiredAccordion<Faq>({ headingLevel: 3, value: 'shipping' });
-	const many = multipleAccordion<Faq>({ headingLevel: 3, value: [] });
+	const one = useSingleAccordion<Faq>({ headingLevel: 3 });
+	const always = useSingleRequiredAccordion<Faq>({ headingLevel: 3, value: 'shipping' });
+	const many = useMultipleAccordion<Faq>({ headingLevel: 3, value: [] });
 
 	one.value = undefined;
 	// @ts-expect-error something must stay open
@@ -25,11 +25,11 @@ export function wrong() {
 	many.value.push('shipping');
 
 	// @ts-expect-error it must say which item starts open
-	singleRequiredAccordion<Faq>({ headingLevel: 3 });
+	useSingleRequiredAccordion<Faq>({ headingLevel: 3 });
 	// @ts-expect-error the heading level is the app's choice
-	singleAccordion<Faq>({});
+	useSingleAccordion<Faq>({});
 	// @ts-expect-error there is no h7
-	singleAccordion<Faq>({ headingLevel: 7 });
+	useSingleAccordion<Faq>({ headingLevel: 7 });
 
 	accordionItem('a', () => ({ of: one, value: 'returns' }));
 	accordionItem('a', () => ({ of: always, value: 'returns' }));
@@ -41,10 +41,10 @@ export function wrong() {
 	// @ts-expect-error not an item
 	accordionItem('a', () => ({ of: many, value: 'payment' }));
 
-	singleRequiredAccordion<Faq>({
+	useSingleRequiredAccordion<Faq>({
 		headingLevel: 3,
 		value: 'shipping',
-		onchange: (value, cause) => {
+		onvaluechange: (value, cause) => {
 			value satisfies Faq;
 			cause satisfies 'user:press' | 'browser:reveal';
 		}

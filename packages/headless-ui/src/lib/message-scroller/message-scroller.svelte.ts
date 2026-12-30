@@ -68,7 +68,7 @@ type Edge = 'start' | 'end';
 const idAttribute = 'data-message-id';
 const anchorAttribute = 'data-scroll-anchor';
 
-/** The scrolling area of a conversation. Make one with `messageScroller`. */
+/** The scrolling area of a conversation. Make one with `useMessageScroller`. */
 export class MessageScroller<Id extends string = string> {
 	readonly #options: MessageScrollerOptions;
 
@@ -602,7 +602,7 @@ function firstIndex(items: readonly HTMLElement[], passes: (item: HTMLElement) =
  *
  * ```svelte
  * <script lang="ts">
- * 	const chat = messageScroller<Message['id']>({ label: 'Messages', autoScroll: true });
+ * 	const chat = useMessageScroller<Message['id']>({ label: 'Messages', autoScroll: true });
  * </script>
  *
  * <div {...chat.viewport} style="height: 20rem; overflow-y: auto">
@@ -615,6 +615,6 @@ function firstIndex(items: readonly HTMLElement[], passes: (item: HTMLElement) =
  * <button {...chat.endButton}>Latest</button>
  * ```
  */
-export function messageScroller<Id extends string = string>(options: MessageScrollerOptions) {
+export function useMessageScroller<Id extends string = string>(options: MessageScrollerOptions) {
 	return new MessageScroller<Id>(options);
 }

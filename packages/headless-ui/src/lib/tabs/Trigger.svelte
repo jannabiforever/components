@@ -15,7 +15,7 @@
 	const id = $derived(givenId ?? uid);
 	const selected = $derived(of.value === value);
 	// A natively disabled button cannot take focus, so one that can be reached is only marked.
-	const reach = $derived(of.rules.disabledTabs === 'reach');
+	const reach = $derived(of.rules.disabledItems === 'reach');
 	const item = $derived(of.group.item);
 
 	$effect(() => of.mount('trigger', value, id));

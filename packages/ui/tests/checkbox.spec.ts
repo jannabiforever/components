@@ -18,23 +18,23 @@ test('the mouse, Space and the label toggle it', async ({ page }) => {
 	await expect(box(page, 'I accept the terms')).toBeChecked();
 });
 
-test('a click on an indeterminate one checks it, and onchange sees the new state', async ({ page }) => {
+test('a click on an indeterminate one checks it, and oncheckedchange sees the new state', async ({ page }) => {
 	await mixed(page, 'Some selected');
 	await box(page, 'Some selected').click();
-	await expect(page.getByTestId('states')).toHaveText('checked unchecked');
-	await expect(page.getByTestId('changes')).toHaveText('checked/checked');
+	await expect(page.getByTestId('states')).toHaveText('true false');
+	await expect(page.getByTestId('changes')).toHaveText('true/true');
 	await page.getByRole('button', { name: 'Make indeterminate' }).click();
 	await mixed(page, 'Some selected');
-	await expect(page.getByTestId('changes')).toHaveText('checked/checked');
+	await expect(page.getByTestId('changes')).toHaveText('true/true');
 });
 
 test('a reset goes back to the default, also to indeterminate', async ({ page }) => {
 	await box(page, 'Some selected').click();
 	await page.getByRole('button', { name: 'Reset' }).click();
-	await expect(page.getByTestId('states')).toHaveText('indeterminate checked');
+	await expect(page.getByTestId('states')).toHaveText('indeterminate true');
 	await mixed(page, 'Some selected');
 	await expect(box(page, 'Differs from the default')).toBeChecked();
-	await expect(page.getByTestId('changes')).toHaveText('checked/checked');
+	await expect(page.getByTestId('changes')).toHaveText('true/true');
 });
 
 test('a cancelled reset changes nothing', async ({ page }) => {
@@ -43,7 +43,7 @@ test('a cancelled reset changes nothing', async ({ page }) => {
 	);
 	await box(page, 'Some selected').click();
 	await page.getByRole('button', { name: 'Reset' }).click();
-	await expect(page.getByTestId('states')).toHaveText('checked unchecked');
+	await expect(page.getByTestId('states')).toHaveText('true false');
 	await expect(box(page, 'Some selected')).toBeChecked();
 });
 
@@ -110,7 +110,7 @@ test('a click before the code loads is kept', async ({ page }) => {
 	await box(page, 'Some selected').click();
 	await box(page, 'Send me updates').click();
 	release();
-	await expect(page.getByTestId('changes')).toHaveText('checked/checked');
+	await expect(page.getByTestId('changes')).toHaveText('true/true');
 	await expect(box(page, 'Some selected')).toBeChecked();
 	await expect(box(page, 'Send me updates')).not.toBeChecked();
 	await expect(box(page, 'Differs from the default')).not.toBeChecked();

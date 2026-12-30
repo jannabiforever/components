@@ -23,7 +23,7 @@ const base: MenubarChoices = {
 		ends: 'wrap',
 		disabledItems: 'skip',
 		tab: 'close',
-		outside: 'close-only',
+		outsideClick: 'close-only',
 		select: { item: 'close', checkbox: 'stay', radio: 'stay' }
 	}
 };

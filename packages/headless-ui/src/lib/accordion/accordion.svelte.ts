@@ -17,7 +17,7 @@ export type AccordionOptions<Value extends AccordionValue, Kind extends Accordio
 	/** There is no default, because only the app knows which level fits its page. */
 	headingLevel: HeadingLevel;
 	/** Runs when the user or the browser changed what is open, not when the app sets `value`. */
-	onchange?: ((value: AccordionState<Value, Kind>, cause: AccordionCause) => void) | undefined;
+	onvaluechange?: ((value: AccordionState<Value, Kind>, cause: AccordionCause) => void) | undefined;
 };
 
 /** An accordion of any kind, for code that shows its items. */
@@ -38,17 +38,17 @@ export class Accordion<
 	readonly headingLevel: HeadingLevel;
 	/** What is open. Assign to it to change that from the app. */
 	value: AccordionState<Value, Kind>;
-	readonly #onchange: AccordionOptions<Value, Kind>['onchange'];
+	readonly #onvaluechange: AccordionOptions<Value, Kind>['onvaluechange'];
 
 	constructor(
 		kind: Kind,
 		value: AccordionState<Value, Kind>,
-		{ headingLevel, onchange }: AccordionOptions<Value, Kind>
+		{ headingLevel, onvaluechange }: AccordionOptions<Value, Kind>
 	) {
 		this.kind = kind;
 		this.headingLevel = headingLevel;
 		this.value = $state.raw(value);
-		this.#onchange = onchange;
+		this.#onvaluechange = onvaluechange;
 	}
 
 	isOpen(item: Value) {
@@ -63,7 +63,7 @@ export class Accordion<
 		const change = accordionChange(this.kind, this.value, item, cause);
 		if (!change) return;
 		this.value = change.open;
-		this.#onchange?.(change.open, cause);
+		this.#onvaluechange?.(change.open, cause);
 	}
 }
 
@@ -71,10 +71,10 @@ export class Accordion<
  * An accordion where at most one item is open. Pressing the open one closes it.
  *
  * ```ts
- * const faq = singleAccordion<'shipping' | 'returns'>({ headingLevel: 3 });
+ * const faq = useSingleAccordion<'shipping' | 'returns'>({ headingLevel: 3 });
  * ```
  */
-export function singleAccordion<Value extends AccordionValue>(
+export function useSingleAccordion<Value extends AccordionValue>(
 	options: AccordionOptions<Value, 'single'> & {
 		/** The item that is open at the start. */
 		value?: Value | undefined;
@@ -84,7 +84,7 @@ export function singleAccordion<Value extends AccordionValue>(
 }
 
 /** An accordion where exactly one item is always open, so it needs one to start with. */
-export function singleRequiredAccordion<Value extends AccordionValue>(
+export function useSingleRequiredAccordion<Value extends AccordionValue>(
 	options: AccordionOptions<Value, 'singleRequired'> & {
 		/** The item that is open at the start. */
 		value: Value;
@@ -94,7 +94,7 @@ export function singleRequiredAccordion<Value extends AccordionValue>(
 }
 
 /** An accordion where any number of items can be open. */
-export function multipleAccordion<Value extends AccordionValue>(
+export function useMultipleAccordion<Value extends AccordionValue>(
 	options: AccordionOptions<Value, 'multiple'> & {
 		/** The items that are open at the start. */
 		value?: readonly Value[] | undefined;

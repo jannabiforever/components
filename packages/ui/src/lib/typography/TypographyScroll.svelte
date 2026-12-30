@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { TypographyScrollProps } from './types.js';
 
-	let { children, class: className, ...rest }: TypographyScrollProps = $props();
+	let { label, children, class: className, ...rest }: TypographyScrollProps = $props();
 </script>
 
 <!-- Safari does not make a scrolling area focusable by itself. -->
@@ -10,6 +10,7 @@
 	role="region"
 	tabindex="0"
 	{...rest}
+	aria-label={label}
 	class={['typography-scroll', className]}
 	data-typography="scroll"
 >

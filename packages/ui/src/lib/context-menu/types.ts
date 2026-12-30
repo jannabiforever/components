@@ -29,8 +29,8 @@ export interface ContextMenuCustomTriggerProps {
 /** It opens at the pointer, so there is no side to choose. */
 export interface ContextMenuContentProps extends Omit<
 	MenuContentProps,
-	'side' | 'align' | 'gap' | 'aria-label'
+	'side' | 'align' | 'gap' | 'aria-label' | 'aria-labelledby'
 > {
 	/** Names the menu for screen readers, because no button does. */
-	'aria-label': string;
+	label: string;
 }

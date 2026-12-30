@@ -15,11 +15,11 @@
 
 	let {
 		value = $bindable([]),
-		onchange,
+		onvaluechange,
 		options,
 		empty,
 		placeholder,
-		size = 'md',
+		size = 'default',
 		item,
 		highlight = 'first',
 		matches,
@@ -40,15 +40,15 @@
 
 	function change(next: ComboboxItemOf<Entry>['value'][]) {
 		value = next;
-		onchange?.(next);
+		onvaluechange?.(next);
 	}
 	const combobox = createMultiCombobox<ComboboxItemOf<Entry>>(() => ({
 		id,
 		options: entries,
 		value,
-		onchange: change,
+		onvaluechange: change,
 		afterChoose: 'stay',
-		edge: 'wrap',
+		ends: 'wrap',
 		highlight,
 		disabled,
 		matches,

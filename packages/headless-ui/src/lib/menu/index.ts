@@ -9,7 +9,6 @@ export {
 	enterSubmenu,
 	getMenu,
 	getMenuGroup,
-	type CheckboxState,
 	type Menu,
 	type MenuGroup,
 	type MenuItem,
@@ -19,6 +18,7 @@ export {
 	type MenuTrigger,
 	type OpenOptions
 } from './menu.svelte.js';
+export type { CheckboxState } from '../checkbox/index.js';
 export type { Align, Placement, Point, Side } from './geometry.js';
 export type {
 	AfterSelect,

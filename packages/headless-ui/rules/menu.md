@@ -71,5 +71,5 @@ Menus on the web differ here, so `MenuChoices` has no defaults.
 | `ends` | `wrap`, `stop`: arrow keys past the first or last item |
 | `disabledItems` | `skip`, `reach`: arrow keys at a disabled item |
 | `tab` | `close`, `ignore` |
-| `outside` | `close-only`, `close-and-click`: whether the click also reaches what is under it |
+| `outsideClick` | `close-only`, `close-and-click`: whether the click also reaches what is under it |
 | `select` | `close`, `stay`: after an item, a checkbox item and a radio item |

@@ -20,7 +20,7 @@ export function watchOutside(
 	options: {
 		readonly stack: LayerStack;
 		readonly of: DialogHandle<any, any>;
-		readonly outside: CloseOrStay;
+		readonly outsideClick: CloseOrStay;
 	}
 ) {
 	let downOutside = false;
@@ -31,7 +31,7 @@ export function watchOutside(
 			downOutside = isOutside(event) && options.stack.layers.at(-1) === options.of.current;
 		}),
 		on(shell, 'click', (event) => {
-			if (downOutside && isOutside(event) && options.outside === 'close') options.of.dismiss();
+			if (downOutside && isOutside(event) && options.outsideClick === 'close') options.of.dismiss();
 			downOutside = false;
 		})
 	];

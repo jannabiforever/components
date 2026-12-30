@@ -49,7 +49,7 @@ Any number of items can be open.
 | --- | --- | --- |
 | User | `user:press` | The trigger was clicked, tapped, or pressed with Enter, Space or a screen reader. |
 | Browser | `browser:reveal` | Find in page, or a link to an element inside, reached a closed item. Browsers without `hidden="until-found"` never do this. |
-| App | | It assigned `value`. Any item can open or close, also a disabled one, and `onchange` does not run. |
+| App | | It assigned `value`. Any item can open or close, also a disabled one, and `onvaluechange` does not run. |
 
 A disabled item ignores every signal, and the browser does not search it while it is closed.
 

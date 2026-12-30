@@ -1,6 +1,6 @@
 <!--
 @component
-Holds the state of one sidebar, and lays it out beside the page. It needs a `Dialog.Provider` above
+Holds the state of one sidebar, and lays it out beside the page. It needs a `DialogProvider` above
 it, for the sheet on narrow screens.
 -->
 <script lang="ts">
@@ -15,7 +15,7 @@ it, for the sheet on narrow screens.
 		shortcut,
 		follow = 'close',
 		view,
-		onchange,
+		onstatechange,
 		children,
 		class: className,
 		...rest
@@ -30,7 +30,7 @@ it, for the sheet on narrow screens.
 	{shortcut}
 	{follow}
 	{view}
-	{onchange}
+	{onstatechange}
 	narrow="width < 48rem"
 >
 	<div {...rest} class={[styles.layout, className]}>{@render children()}</div>

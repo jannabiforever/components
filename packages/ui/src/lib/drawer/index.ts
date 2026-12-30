@@ -1,15 +1,15 @@
 export {
-	Close,
-	Description,
-	Provider,
-	Title,
-	use,
+	DialogClose as DrawerClose,
+	DialogDescription as DrawerDescription,
+	DialogProvider,
+	DialogTitle as DrawerTitle,
+	useDialog as useDrawer,
 	type DialogHandle,
 	type EscapeRules
 } from '../dialog/index.js';
 export type { CloseOrStay, Side, SnapPoint, SnapPoints } from '@jannabiforever/headless-ui/drawer';
-export { default as Body } from './Body.svelte';
-export { default as Content } from './Content.svelte';
-export { default as Footer } from './Footer.svelte';
-export { default as Header } from './Header.svelte';
+export { default as DrawerBody } from './DrawerBody.svelte';
+export { default as DrawerContent } from './DrawerContent.svelte';
+export { default as DrawerFooter } from './DrawerFooter.svelte';
+export { default as DrawerHeader } from './DrawerHeader.svelte';
 export type { DrawerContentProps, DrawerSectionProps } from './types.js';

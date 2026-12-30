@@ -11,7 +11,7 @@ export const right: Props = {
 	value: 'apple',
 	size: 'sm',
 	autocomplete: 'off',
-	onchange: (value) => value satisfies Fruit
+	onvaluechange: (value) => value satisfies Fruit
 };
 export const grouped: ComponentProps<
 	typeof NativeSelect<NativeSelectGroup<NativeSelectItem<Fruit>>>

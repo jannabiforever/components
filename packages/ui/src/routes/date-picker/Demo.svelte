@@ -13,7 +13,7 @@
 		type DateProblem,
 		type PickedRange
 	} from '#lib/date-picker/index.js';
-	import * as Dialog from '#lib/dialog/index.js';
+	import { DialogContent, DialogTitle, useDialog } from '#lib/dialog/index.js';
 	import { Field, FieldDescription, FieldError, FieldLabel } from '#lib/field/index.js';
 
 	// Fixed, so that the tests see the same page every day.
@@ -52,7 +52,7 @@
 		return days === undefined ? undefined : addDays(today, days);
 	}
 
-	const dialog = Dialog.use();
+	const dialog = useDialog();
 </script>
 
 <div class="demos">
@@ -177,12 +177,12 @@
 	</section>
 </div>
 
-<Dialog.Content of={dialog} closeLabel="Close">
+<DialogContent of={dialog} closeLabel="Close">
 	{#snippet children()}
-		<Dialog.Title>Move the meeting</Dialog.Title>
+		<DialogTitle>Move the meeting</DialogTitle>
 		<DatePicker {...english} placeholder="New date" />
 	{/snippet}
-</Dialog.Content>
+</DialogContent>
 
 <style>
 	.demos {

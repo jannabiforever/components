@@ -7,7 +7,7 @@ import {
 	chooseOne,
 	listItemsOf,
 	type ChooseAgain,
-	type ListEdge,
+	type ListEnds,
 	type ListEntries,
 	type ListItem,
 	type ListMove
@@ -38,7 +38,7 @@ type SharedOptions<Item extends ComboboxItem> = {
 	readonly id: string;
 	readonly options: ListEntries<Item>;
 	/** What the arrow keys do at the ends. */
-	readonly edge: ListEdge;
+	readonly ends: ListEnds;
 	readonly highlight: ComboboxHighlight;
 	readonly disabled?: boolean | undefined;
 	/** By default the label has to contain the text. Use `() => true` if a server does the search. */
@@ -49,7 +49,7 @@ type SharedOptions<Item extends ComboboxItem> = {
 
 export type ComboboxOptions<Item extends ComboboxItem> = SharedOptions<Item> & {
 	readonly value: Item['value'] | undefined;
-	readonly onchange: (value: Item['value'] | undefined) => void;
+	readonly onvaluechange: (value: Item['value'] | undefined) => void;
 	/** What choosing the chosen option does. */
 	readonly again: ChooseAgain;
 } & (
@@ -60,7 +60,7 @@ export type ComboboxOptions<Item extends ComboboxItem> = SharedOptions<Item> & {
 
 export type MultiComboboxOptions<Item extends ComboboxItem> = SharedOptions<Item> & {
 	readonly value: readonly Item['value'][];
-	readonly onchange: (value: Item['value'][]) => void;
+	readonly onvaluechange: (value: Item['value'][]) => void;
 	readonly afterChoose: ComboboxChoices['afterChoose'];
 };
 
@@ -108,11 +108,11 @@ export class ComboboxHandle<Item extends ComboboxItem> {
 	constructor(kind: () => Kind<Item>) {
 		this.#kind = kind;
 		this.list = new List(() => {
-			const { id, edge, multiple, chosen } = kind();
+			const { id, ends, multiple, chosen } = kind();
 			return {
 				id: `${id}-list`,
 				items: this.#items,
-				edge,
+				ends,
 				focus: 'text',
 				multiple,
 				isChosen: (value) => chosen.includes(value)
@@ -325,7 +325,7 @@ export class ComboboxHandle<Item extends ComboboxItem> {
 /** One option can be chosen. Call it while a component initialises, below a `Dialog.Provider`. */
 export function createCombobox<Item extends ComboboxItem>(options: () => ComboboxOptions<Item>) {
 	return new ComboboxHandle<Item>(() => {
-		const { field, emptied = 'keep', value, onchange, again, ...shared } = options();
+		const { field, emptied = 'keep', value, onvaluechange, again, ...shared } = options();
 		return {
 			...shared,
 			multiple: false,
@@ -333,8 +333,8 @@ export function createCombobox<Item extends ComboboxItem>(options: () => Combobo
 			choices: { afterChoose: 'close', emptied, backspace: 'keep' },
 			chosen: value === undefined ? [] : [value],
 			change: (change, item) => {
-				if (change === 'choose' && item) onchange(chooseOne(value, item.value, again));
-				else if (value !== undefined) onchange(undefined);
+				if (change === 'choose' && item) onvaluechange(chooseOne(value, item.value, again));
+				else if (value !== undefined) onvaluechange(undefined);
 			}
 		};
 	});
@@ -343,7 +343,7 @@ export function createCombobox<Item extends ComboboxItem>(options: () => Combobo
 /** Many options can be chosen. Call it while a component initialises, below a `Dialog.Provider`. */
 export function createMultiCombobox<Item extends ComboboxItem>(options: () => MultiComboboxOptions<Item>) {
 	return new ComboboxHandle<Item>(() => {
-		const { value, onchange, afterChoose, ...shared } = options();
+		const { value, onvaluechange, afterChoose, ...shared } = options();
 		return {
 			...shared,
 			multiple: true,
@@ -351,8 +351,8 @@ export function createMultiCombobox<Item extends ComboboxItem>(options: () => Mu
 			choices: { afterChoose, emptied: 'keep', backspace: 'removelast' },
 			chosen: value,
 			change: (change, item) => {
-				if (change === 'choose' && item) onchange(chooseMany(value, item.value));
-				else if (value.length > 0) onchange(change === 'removelast' ? value.slice(0, -1) : []);
+				if (change === 'choose' && item) onvaluechange(chooseMany(value, item.value));
+				else if (value.length > 0) onvaluechange(change === 'removelast' ? value.slice(0, -1) : []);
 			}
 		};
 	});

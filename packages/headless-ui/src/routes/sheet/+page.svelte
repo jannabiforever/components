@@ -12,7 +12,7 @@
 <button onclick={async () => log.push(String(await file.open('a.txt')))}>open</button>
 <p id="log">{log.join(',')}</p>
 
-<Sheet.Content of={file} side="right" {outside} class="sheet">
+<Sheet.Content of={file} side="right" outsideClick={outside} class="sheet">
 	{#snippet children(name, close)}
 		<Dialog.Title>{name}</Dialog.Title>
 		<p>Some text to select.</p>
@@ -22,7 +22,7 @@
 	{/snippet}
 </Sheet.Content>
 
-<Sheet.Content of={nested} side="right" outside="close" class="sheet">
+<Sheet.Content of={nested} side="right" outsideClick="close" class="sheet">
 	{#snippet children()}<Dialog.Title>nested</Dialog.Title>{/snippet}
 </Sheet.Content>
 

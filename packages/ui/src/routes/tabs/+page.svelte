@@ -10,7 +10,7 @@
 	const sideLine = useTabs<'account' | 'password' | 'alerts'>('password', () => ({
 		orientation: 'vertical'
 	}));
-	const limited = useTabs<'home' | 'locked'>('home', () => ({ disabledTabs: 'reach' }));
+	const limited = useTabs<'home' | 'locked'>('home', () => ({ disabledItems: 'reach' }));
 	const icons = useTabs<'search' | 'calendar'>('search');
 	const arabic = useTabs<'account' | 'password'>('account');
 </script>

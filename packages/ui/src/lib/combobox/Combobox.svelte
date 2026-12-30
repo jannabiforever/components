@@ -15,10 +15,10 @@
 
 	let {
 		value = $bindable(),
-		onchange,
+		onvaluechange,
 		options,
 		empty,
-		size = 'md',
+		size = 'default',
 		item,
 		highlight = 'first',
 		matches,
@@ -40,14 +40,14 @@
 		id,
 		options: entries,
 		value,
-		onchange(next) {
+		onvaluechange(next) {
 			value = next;
-			onchange?.(next);
+			onvaluechange?.(next);
 		},
 		field: 'value',
 		emptied: 'clear',
 		again: 'keep',
-		edge: 'wrap',
+		ends: 'wrap',
 		highlight,
 		disabled,
 		matches,

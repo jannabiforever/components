@@ -59,7 +59,7 @@ test('sends the choice, and nothing for a group without a name', async ({ page }
 	await expect(page.getByTestId('sent')).toHaveText('[["size","l"]]');
 });
 
-test('reset goes back to the initial option, without onchange', async ({ page }) => {
+test('reset goes back to the initial option, without onvaluechange', async ({ page }) => {
 	const large = page.getByRole('radio', { name: 'Large' });
 	const no = page.getByRole('radio', { name: 'لا' });
 	await large.check();

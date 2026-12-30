@@ -20,7 +20,7 @@
 		query = $bindable(''),
 		item,
 		matcher,
-		edge = 'wrap',
+		ends = 'wrap',
 		input = {},
 		onsearch,
 		end
@@ -45,7 +45,7 @@
 			onsearch?.(text);
 		},
 		onchoose,
-		edge,
+		ends,
 		matcher,
 		loading: loading !== undefined
 	}));

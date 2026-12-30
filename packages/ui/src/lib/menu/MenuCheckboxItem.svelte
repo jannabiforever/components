@@ -17,7 +17,7 @@
 	}: MenuCheckboxItemProps = $props();
 	const item = createCheckboxItem(() => ({
 		checked,
-		onchange: (next) => {
+		oncheckedchange: (next) => {
 			checked = next;
 			oncheckedchange?.(next);
 		},
@@ -30,7 +30,7 @@
 
 <MenuRow attributes={{ ...rest, ...item.props }} inset class={className}>
 	{#snippet mark()}
-		{#if checked}<Icon name={checked === 'mixed' ? 'minus' : 'check'} />{/if}
+		{#if checked}<Icon name={checked === 'indeterminate' ? 'minus' : 'check'} />{/if}
 	{/snippet}
 	{@render children()}
 </MenuRow>

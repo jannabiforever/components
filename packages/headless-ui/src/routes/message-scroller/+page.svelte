@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { messageScroller, type MessageScrollerOptions } from '#lib/message-scroller/index.js';
+	import { useMessageScroller, type MessageScrollerOptions } from '#lib/message-scroller/index.js';
 
 	type Id = `m${number}`;
 	type Message = { id: Id; anchor: boolean; height: number };
@@ -15,7 +15,7 @@
 	let messages = $state(
 		query.has('empty') ? [] : Array.from({ length: 20 }, (_, i) => make(i, i === 19 ? 500 : 100))
 	);
-	const chat = messageScroller<Id>({
+	const chat = useMessageScroller<Id>({
 		label: 'Messages',
 		get autoScroll() {
 			return autoScroll;

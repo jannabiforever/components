@@ -4,10 +4,10 @@ import type { Snippet } from 'svelte';
 /** Plain text, or a snippet when it needs markup or the data given to `open`. */
 export type AlertDialogText<Data> = string | Snippet<[data: Data]>;
 
-/** `small` is narrower and centred, with buttons of equal width. */
-export type AlertDialogSize = 'medium' | 'small';
+/** `sm` is narrower and centred, with buttons of equal width. */
+export type AlertDialogSize = 'default' | 'sm';
 
-export type AlertDialogActionVariant = 'primary' | 'destructive';
+export type AlertDialogActionVariant = 'default' | 'destructive';
 
 export interface AlertDialogProps<Data> {
 	/** What `useAlertDialog` returned. */

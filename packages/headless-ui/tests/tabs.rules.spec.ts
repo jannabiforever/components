@@ -13,7 +13,7 @@ test('rules/tabs.md matches the code', () => {
 		orientation: 'horizontal',
 		activation: 'automatic',
 		ends: 'wrap',
-		disabledTabs: 'skip'
+		disabledItems: 'skip'
 	});
 	const does = (yes: boolean) => (yes ? 'selects' : '');
 	const page = [
@@ -30,7 +30,7 @@ test('rules/tabs.md matches the code', () => {
 				`| ${causes[cause]} | ${does(selects.automatic[cause])} | ${does(selects.manual[cause])} |`
 		),
 		'',
-		`Keys move as in [roving.md](roving.md), where \`orientation\` is the \`axis\`, \`disabledTabs\` is \`disabledItems\`, and \`entry\` is always \`${entry}\`: Tab enters at the selected tab.`,
+		`Keys move as in [roving.md](roving.md), where \`orientation\` is the \`axis\`, and \`entry\` is always \`${entry}\`: Tab enters at the selected tab.`,
 		'',
 		'If the selected tab is removed, no other is selected in its place. The app decides that by setting `value`.',
 		''

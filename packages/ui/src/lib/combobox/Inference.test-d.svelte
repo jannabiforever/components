@@ -23,7 +23,7 @@
 	empty="None"
 	bind:value={fruit}
 	matches={(item, query) => item.emoji === query}
-	onchange={(value) => value satisfies Fruit | undefined}
+	onvaluechange={(value) => value satisfies Fruit | undefined}
 >
 	{#snippet item(one)}{one.emoji satisfies string}{/snippet}
 </Combobox>
@@ -32,13 +32,13 @@
 	empty="None"
 	{removeLabel}
 	bind:value={fruits}
-	onchange={(value) => value satisfies Fruit[]}
+	onvaluechange={(value) => value satisfies Fruit[]}
 />
 <PopupCombobox {options} empty="None" searchLabel="Search" bind:value={fruit} />
 <Combobox
 	options={[{ value: 1, label: 'One' }, { value: 2, label: 'Two' }]}
 	empty="None"
-	onchange={(value) => value satisfies 1 | 2 | undefined}
+	onvaluechange={(value) => value satisfies 1 | 2 | undefined}
 />
 
 <!-- Each group has values of its own. -->

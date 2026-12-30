@@ -8,7 +8,7 @@ import type {
 	ComboboxItemOf
 } from '@jannabiforever/headless-ui/combobox';
 
-export type ComboboxSize = 'sm' | 'md';
+export type ComboboxSize = 'sm' | 'default';
 
 type OwnedAttributes =
 	| 'children'
@@ -57,7 +57,7 @@ type ButtonProps = Omit<HTMLButtonAttributes, OwnedAttributes>;
 interface OneValue<Entry extends ComboboxEntry> {
 	/** `undefined` while nothing is chosen. */
 	value?: ComboboxItemOf<Entry>['value'] | undefined;
-	onchange?: ((value: ComboboxItemOf<Entry>['value'] | undefined) => void) | undefined;
+	onvaluechange?: ((value: ComboboxItemOf<Entry>['value'] | undefined) => void) | undefined;
 }
 
 /** Other attributes go to the text field. */
@@ -72,7 +72,7 @@ export interface MultiComboboxProps<Entry extends ComboboxEntry>
 	extends InputProps, ComboboxBaseProps<Entry> {
 	/** In the order they were chosen. */
 	value?: readonly ComboboxItemOf<Entry>['value'][] | undefined;
-	onchange?: ((value: ComboboxItemOf<Entry>['value'][]) => void) | undefined;
+	onvaluechange?: ((value: ComboboxItemOf<Entry>['value'][]) => void) | undefined;
 	/** Names the button that removes one chosen option, such as `Remove Apple`. */
 	removeLabel: (label: string) => string;
 }

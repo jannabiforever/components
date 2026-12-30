@@ -2,13 +2,13 @@
 import type { HTMLInputAttributes } from 'svelte/elements';
 import { createCheckbox, type CheckboxState } from './index.js';
 
-let current = 'unchecked' as CheckboxState;
+let current = false as CheckboxState;
 const state = { get: () => current, set: (next: CheckboxState) => void (current = next) };
 
 createCheckbox(state, () => ({})).props satisfies HTMLInputAttributes;
 createCheckbox(state, () => ({
-	defaultState: 'indeterminate',
-	onchange: (chosen) => void (chosen satisfies 'checked' | 'unchecked')
+	defaultChecked: 'indeterminate',
+	oncheckedchange: (checked) => void (checked satisfies boolean)
 }));
-// @ts-expect-error a boolean cannot say indeterminate
-createCheckbox(state, () => ({ defaultState: true }));
+// @ts-expect-error ARIA calls it mixed, the DOM and this component do not
+createCheckbox(state, () => ({ defaultChecked: 'mixed' }));

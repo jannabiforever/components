@@ -1,13 +1,13 @@
 // Type tests. `pnpm run check` fails if a wrong use below stops being an error.
-import { collapsible } from './collapsible.svelte.js';
+import { useCollapsible } from './collapsible.svelte.js';
 import { collapsibleRules, type CollapsibleRules } from './rules.js';
 
 export function wrong() {
 	// @ts-expect-error the server and the browser must agree on an id
-	collapsible();
+	useCollapsible();
 
-	const files = collapsible('files', {
-		onchange(open, cause) {
+	const files = useCollapsible('files', {
+		onopenchange(open, cause) {
 			open satisfies boolean;
 			cause satisfies 'user:press' | 'browser:reveal';
 			// @ts-expect-error the browser can open it too

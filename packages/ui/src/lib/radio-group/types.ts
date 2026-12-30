@@ -9,7 +9,7 @@ import type { HTMLAttributes, HTMLInputAttributes } from 'svelte/elements';
 type Of<Value extends string> = RadioGroupHandle<Value> | RadioGroupHandle<Value, undefined>;
 
 export interface RadioGroupProps<Value extends string>
-	extends Omit<HTMLAttributes<HTMLDivElement>, keyof OwnRadioGroupProps<Value> | 'role'>,
+	extends Omit<HTMLAttributes<HTMLDivElement>, keyof OwnRadioGroupProps<Value> | 'role' | 'onchange'>,
 		OwnRadioGroupProps<Value> {
 	/** What `useRadioGroup` returned. */
 	of: Of<Value>;

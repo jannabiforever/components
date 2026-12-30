@@ -12,9 +12,9 @@
 	let {
 		options,
 		value = $bindable(),
-		onchange,
+		onvaluechange,
 		placeholder,
-		size = 'md',
+		size = 'default',
 		dir,
 		class: className,
 		...rest
@@ -40,7 +40,7 @@
 		data-size={size}
 		data-placeholder={value === undefined ? '' : undefined}
 		bind:value={() => value ?? nothing, choose}
-		onchange={() => value !== undefined && onchange?.(value)}
+		onchange={() => value !== undefined && onvaluechange?.(value)}
 	>
 		<!-- Always here: without it the browser would choose the first option by itself. -->
 		<option value={nothing} disabled hidden selected={initial === undefined}>{placeholder}</option>

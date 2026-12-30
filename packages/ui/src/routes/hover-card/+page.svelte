@@ -1,10 +1,10 @@
 <script lang="ts">
-	import * as HoverCard from '#lib/hover-card/index.js';
-	import * as Tooltip from '#lib/tooltip/index.js';
+	import { HoverCardContent, useHoverCard } from '#lib/hover-card/index.js';
+	import { TooltipContent, useTooltip } from '#lib/tooltip/index.js';
 
-	const svelte = HoverCard.use();
-	const quick = HoverCard.use({ openDelay: 0 });
-	const follow = Tooltip.use();
+	const svelte = useHoverCard();
+	const quick = useHoverCard({ openDelay: 0 });
+	const follow = useTooltip();
 </script>
 
 <h1>Hover card</h1>
@@ -14,7 +14,7 @@
 </p>
 
 <!-- After the paragraph, because a `<p>` cannot hold a `<div>`. -->
-<HoverCard.Content of={svelte} aria-label="About @svelte" align="start">
+<HoverCardContent of={svelte} aria-label="About @svelte" align="start">
 	<div class="profile">
 		<span class="picture" aria-hidden="true">S</span>
 		<div>
@@ -24,11 +24,11 @@
 			<button {@attach follow.trigger}>Follow</button>
 		</div>
 	</div>
-	<Tooltip.Content of={follow} side="right">See its posts first</Tooltip.Content>
-</HoverCard.Content>
-<HoverCard.Content of={quick} aria-label="About @playwright" side="right">
+	<TooltipContent of={follow} side="right">See its posts first</TooltipContent>
+</HoverCardContent>
+<HoverCardContent of={quick} aria-label="About @playwright" side="right">
 	One test, three browsers.
-</HoverCard.Content>
+</HoverCardContent>
 
 <style>
 	a {

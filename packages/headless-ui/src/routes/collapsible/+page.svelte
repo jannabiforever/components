@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { collapsible } from '#lib/collapsible/index.js';
+	import { useCollapsible } from '#lib/collapsible/index.js';
 
 	const id = $props.id();
 	let log: string[] = $state([]);
@@ -7,13 +7,13 @@
 	const report = (name: string) => (open: boolean, cause: string) =>
 		log.push(`${name} ${open ? 'open' : 'closed'} ${cause}`);
 
-	const plain = collapsible(`${id}-plain`, { onchange: report('plain') });
-	const started = collapsible(`${id}-started`, { open: true });
-	const lockable = collapsible(`${id}-lockable`, {
+	const plain = useCollapsible(`${id}-plain`, { onopenchange: report('plain') });
+	const started = useCollapsible(`${id}-started`, { open: true });
+	const lockable = useCollapsible(`${id}-lockable`, {
 		get disabled() {
 			return locked;
 		},
-		onchange: report('lockable')
+		onopenchange: report('lockable')
 	});
 </script>
 

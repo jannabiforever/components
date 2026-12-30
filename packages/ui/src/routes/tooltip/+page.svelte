@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { Icon } from '#lib/icon/index.js';
-	import * as Tooltip from '#lib/tooltip/index.js';
+	import { TooltipContent, useTooltip } from '#lib/tooltip/index.js';
 
-	const add = Tooltip.use();
-	const search = Tooltip.use();
-	const remove = Tooltip.use();
-	const right = Tooltip.use({ openDelay: 0 });
-	const long = Tooltip.use();
+	const add = useTooltip();
+	const search = useTooltip();
+	const remove = useTooltip();
+	const right = useTooltip({ openDelay: 0 });
+	const long = useTooltip();
 </script>
 
 <h1>Tooltip</h1>
@@ -18,13 +18,13 @@
 	<button {@attach right.trigger}>Right</button>
 	<button {@attach long.trigger}>Long</button>
 </p>
-<Tooltip.Content of={add}>Add to library</Tooltip.Content>
-<Tooltip.Content of={search}>Search <kbd>⌘K</kbd></Tooltip.Content>
-<Tooltip.Content of={remove} side="bottom">Nothing is selected</Tooltip.Content>
-<Tooltip.Content of={right} side="right">Shows without a delay</Tooltip.Content>
-<Tooltip.Content of={long}>
+<TooltipContent of={add}>Add to library</TooltipContent>
+<TooltipContent of={search}>Search <kbd>⌘K</kbd></TooltipContent>
+<TooltipContent of={remove} side="bottom">Nothing is selected</TooltipContent>
+<TooltipContent of={right} side="right">Shows without a delay</TooltipContent>
+<TooltipContent of={long}>
 	A tooltip that has more to say wraps its text over several lines, and stays inside the window.
-</Tooltip.Content>
+</TooltipContent>
 
 <style>
 	.row {

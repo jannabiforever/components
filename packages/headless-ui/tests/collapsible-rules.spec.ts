@@ -42,7 +42,7 @@ const page = [
 	'| Who | Cause | When |',
 	'| --- | --- | --- |',
 	...names.map((cause) => `| ${causes[cause].who} | \`${cause}\` | ${causes[cause].when} |`),
-	'| App | | It assigned `open`. This also works while disabled, and `onchange` does not run. |',
+	'| App | | It assigned `open`. This also works while disabled, and `onopenchange` does not run. |',
 	'',
 	'While it is disabled and closed, the browser does not search the content.',
 	'',

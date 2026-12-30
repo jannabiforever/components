@@ -1,8 +1,13 @@
 <script lang="ts">
-	import * as Popover from '#lib/popover/index.js';
+	import {
+		PopoverContent,
+		PopoverDescription,
+		PopoverTitle,
+		usePopover
+	} from '#lib/popover/index.js';
 
-	const size = Popover.use({ outsideClick: 'close', focusOnOpen: 'stay' });
-	const long = Popover.use({ outsideClick: 'stay', focusOnOpen: 'move' });
+	const size = usePopover({ outsideClick: 'close', focusOnOpen: 'stay' });
+	const long = usePopover({ outsideClick: 'stay', focusOnOpen: 'move' });
 </script>
 
 <p>
@@ -10,19 +15,19 @@
 	<button {@attach long.trigger}>Terms</button>
 </p>
 
-<Popover.Content of={size} align="start">
+<PopoverContent of={size} align="start">
 	{#snippet children(close)}
-		<Popover.Title>Size</Popover.Title>
-		<Popover.Description>How large the picture is.</Popover.Description>
+		<PopoverTitle>Size</PopoverTitle>
+		<PopoverDescription>How large the picture is.</PopoverDescription>
 		<p><label>Width <input value="100%" size="8" /></label></p>
 		<button onclick={close}>Done</button>
 	{/snippet}
-</Popover.Content>
+</PopoverContent>
 
-<Popover.Content of={long} side="right">
+<PopoverContent of={long} side="right">
 	{#snippet children(close)}
-		<Popover.Title>Terms</Popover.Title>
+		<PopoverTitle>Terms</PopoverTitle>
 		{#each { length: 40 }, i (i)}<p>Paragraph {i + 1}</p>{/each}
 		<button onclick={close}>Agree</button>
 	{/snippet}
-</Popover.Content>
+</PopoverContent>

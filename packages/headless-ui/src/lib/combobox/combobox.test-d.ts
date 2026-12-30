@@ -6,8 +6,8 @@ type FruitItem = ComboboxItem<Fruit> & { readonly emoji: string };
 declare const options: readonly FruitItem[];
 declare const change: (value: Fruit | undefined) => void;
 
-const shared = { id: 'fruit', options, edge: 'stop', highlight: 'first' } as const;
-const one = { ...shared, value: 'apple', onchange: change, again: 'keep' } as const;
+const shared = { id: 'fruit', options, ends: 'stop', highlight: 'first' } as const;
+const one = { ...shared, value: 'apple', onvaluechange: change, again: 'keep' } as const;
 
 export function choices() {
 	createCombobox<FruitItem>(() => ({ ...one, field: 'value', emptied: 'clear' }));
@@ -22,12 +22,12 @@ export function choices() {
 	const many = createMultiCombobox<FruitItem>(() => ({
 		...shared,
 		value: ['apple'],
-		onchange: (value) => value satisfies Fruit[],
+		onvaluechange: (value) => value satisfies Fruit[],
 		afterChoose: 'stay'
 	}));
 	many.list.active?.emoji satisfies string | undefined;
 	// @ts-expect-error a list, not one value
-	createMultiCombobox<FruitItem>(() => ({ ...shared, value: 'apple', onchange() {}, afterChoose: 'stay' }));
+	createMultiCombobox<FruitItem>(() => ({ ...shared, value: 'apple', onvaluechange() {}, afterChoose: 'stay' }));
 }
 
 export function states(state: ComboboxState) {

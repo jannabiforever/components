@@ -1,18 +1,23 @@
 <script lang="ts">
-	import * as Dialog from '#lib/dialog/index.js';
-	import * as Sidebar from '#lib/sidebar/index.js';
+	import { DialogProvider, type EscapeRules } from '#lib/dialog/index.js';
+	import {
+		type SidebarCollapse,
+		SidebarProvider,
+		type SidebarSide,
+		type SidebarVariant
+	} from '#lib/sidebar/index.js';
 	import Demo from './Demo.svelte';
 
-	const escape: Dialog.EscapeRules = {
+	const escape: EscapeRules = {
 		dialog: { dialog: 'stop', popover: 'stop' },
 		popover: { dialog: 'stop', popover: 'stop' }
 	};
 	const collapses = ['offcanvas', 'icon'] as const;
 	const sides = ['left', 'right'] as const;
 	const variants = ['sidebar', 'floating', 'inset'] as const;
-	let collapse = $state<Sidebar.SidebarCollapse>('offcanvas');
-	let side = $state<Sidebar.SidebarSide>('left');
-	let variant = $state<Sidebar.SidebarVariant>('sidebar');
+	let collapse = $state<SidebarCollapse>('offcanvas');
+	let side = $state<SidebarSide>('left');
+	let variant = $state<SidebarVariant>('sidebar');
 	let log = $state<string[]>([]);
 </script>
 
@@ -25,13 +30,13 @@
 <p>Changes: <output>{log.join(', ')}</output></p>
 
 <!-- An app puts this in its root layout. -->
-<Dialog.Provider {escape}>
-	<Sidebar.Provider
+<DialogProvider {escape}>
+	<SidebarProvider
 		label="Main"
 		shortcut="Mod+b"
 		{collapse}
-		onchange={(state, cause) => log.push(`${cause} ${state.view}`)}
+		onstatechange={(state, cause) => log.push(`${cause} ${state.view}`)}
 	>
 		<Demo {side} {variant} />
-	</Sidebar.Provider>
-</Dialog.Provider>
+	</SidebarProvider>
+</DialogProvider>

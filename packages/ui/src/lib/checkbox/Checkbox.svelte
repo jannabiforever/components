@@ -3,15 +3,15 @@
 	import type { CheckboxProps } from './types.js';
 
 	let {
-		defaultState,
-		state: current = $bindable(defaultState ?? 'unchecked'),
-		onchange,
+		defaultChecked,
+		checked = $bindable(defaultChecked ?? false),
+		oncheckedchange,
 		class: className,
 		...rest
 	}: CheckboxProps = $props();
 	const checkbox = createCheckbox(
-		{ get: () => current, set: (next) => (current = next) },
-		() => ({ ...rest, defaultState, onchange })
+		{ get: () => checked, set: (next) => (checked = next) },
+		() => ({ ...rest, defaultChecked, oncheckedchange })
 	);
 </script>
 

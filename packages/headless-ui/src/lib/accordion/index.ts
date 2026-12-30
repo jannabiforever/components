@@ -1,8 +1,8 @@
 export {
 	accordionItem,
-	multipleAccordion,
-	singleAccordion,
-	singleRequiredAccordion,
+	useMultipleAccordion,
+	useSingleAccordion,
+	useSingleRequiredAccordion,
 	type Accordion,
 	type AccordionItemOptions,
 	type AccordionOptions,

@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { IconButton } from '#lib/button/index.js';
-	import { collapsible, CollapsibleContent, CollapsibleTrigger } from '#lib/collapsible/index.js';
+	import { useCollapsible, CollapsibleContent, CollapsibleTrigger } from '#lib/collapsible/index.js';
 	import { Icon } from '#lib/icon/index.js';
 
 	const id = $props.id();
-	const order = collapsible(`${id}-order`);
-	const filters = collapsible(`${id}-filters`, { open: true });
-	const locked = collapsible(`${id}-locked`, { disabled: true });
+	const order = useCollapsible(`${id}-order`);
+	const filters = useCollapsible(`${id}-filters`, { open: true });
+	const locked = useCollapsible(`${id}-locked`, { disabled: true });
 </script>
 
 <h1>Collapsible</h1>

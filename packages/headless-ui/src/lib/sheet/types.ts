@@ -9,6 +9,6 @@ export type SheetContentProps<Data, Result> = DialogAttributes & {
 	/** The edge of the screen it is attached to. The same edge in right-to-left text. */
 	side: Side;
 	/** What a click outside it does. There is no default, so the choice is visible. */
-	outside: CloseOrStay;
+	outsideClick: CloseOrStay;
 	children: Snippet<[data: Data, close: (result: Result) => void]>;
 };

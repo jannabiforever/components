@@ -1,31 +1,31 @@
 <script lang="ts">
 	import {
-		multipleAccordion,
-		singleAccordion,
-		singleRequiredAccordion
+		useMultipleAccordion,
+		useSingleAccordion,
+		useSingleRequiredAccordion
 	} from '#lib/accordion/index.js';
 	import Item from './Item.svelte';
 
 	let log: string[] = $state([]);
-	const onchange = (value: unknown, cause: string) =>
+	const onvaluechange = (value: unknown, cause: string) =>
 		log.push(`${JSON.stringify(value) ?? 'nothing'} ${cause}`);
 
-	const one = singleAccordion<'one-a' | 'one-b' | 'one-off'>({ headingLevel: 3, onchange });
-	const always = singleRequiredAccordion<'always-a' | 'always-b'>({
+	const one = useSingleAccordion<'one-a' | 'one-b' | 'one-off'>({ headingLevel: 3, onvaluechange });
+	const always = useSingleRequiredAccordion<'always-a' | 'always-b'>({
 		headingLevel: 3,
 		value: 'always-a',
-		onchange
+		onvaluechange
 	});
-	const many = multipleAccordion<'many-a' | 'many-b' | 'many-off'>({
+	const many = useMultipleAccordion<'many-a' | 'many-b' | 'many-off'>({
 		headingLevel: 4,
 		value: ['many-off'],
-		onchange
+		onvaluechange
 	});
 </script>
 
 <h1>Accordion</h1>
 
-<h2>singleAccordion</h2>
+<h2>useSingleAccordion</h2>
 <Item of={one} value="one-a"><input aria-label="Field" /></Item>
 <Item of={one} value="one-b" />
 <Item of={one} value="one-off" disabled />
@@ -35,11 +35,11 @@
 	<a href="#text-one-off">To one-off</a>
 </p>
 
-<h2>singleRequiredAccordion</h2>
+<h2>useSingleRequiredAccordion</h2>
 <Item of={always} value="always-a" />
 <Item of={always} value="always-b" />
 
-<h2>multipleAccordion</h2>
+<h2>useMultipleAccordion</h2>
 <Item of={many} value="many-a" />
 <Item of={many} value="many-b" />
 <Item of={many} value="many-off" disabled />

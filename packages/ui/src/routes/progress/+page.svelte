@@ -20,7 +20,7 @@
 
 <h2>Unknown amount</h2>
 <div class="stack">
-	<Progress value={null} aria-label="Connecting" />
+	<Progress value={null} label="Connecting" />
 </div>
 
 <h2>In words</h2>
@@ -34,15 +34,15 @@
 
 <h2>Outside the range</h2>
 <div class="stack">
-	<Progress value={-20} aria-label="Below" />
-	<Progress value={140} aria-label="Above" />
-	<Progress value={NaN} aria-label="Not a number" />
+	<Progress value={-20} label="Below" />
+	<Progress value={140} label="Above" />
+	<Progress value={NaN} label="Not a number" />
 </div>
 
 <h2>Right to left</h2>
 <div class="stack" dir="rtl">
-	<Progress value={40} aria-label="تحميل" />
-	<Progress value={null} aria-label="اتصال" />
+	<Progress value={40} label="تحميل" />
+	<Progress value={null} label="اتصال" />
 </div>
 
 <style>

@@ -7,7 +7,7 @@
 	let orientation = $state<TabsRules['orientation']>('horizontal');
 	let activation = $state<TabsRules['activation']>('automatic');
 	let ends = $state<TabsRules['ends']>('wrap');
-	let disabledTabs = $state<TabsRules['disabledTabs']>('skip');
+	let disabledItems = $state<TabsRules['disabledItems']>('skip');
 	let keep = $state(false);
 	let billing = $state(true);
 
@@ -15,7 +15,7 @@
 		orientation,
 		activation,
 		ends,
-		disabledTabs
+		disabledItems
 	}));
 </script>
 
@@ -45,7 +45,7 @@
 		<option>automatic</option><option>manual</option>
 	</select>
 	<select aria-label="Ends" bind:value={ends}><option>wrap</option><option>stop</option></select>
-	<select aria-label="Disabled tabs" bind:value={disabledTabs}>
+	<select aria-label="Disabled tabs" bind:value={disabledItems}>
 		<option>skip</option><option>reach</option>
 	</select>
 	<label><input type="checkbox" bind:checked={keep} /> Keep inactive panels</label>

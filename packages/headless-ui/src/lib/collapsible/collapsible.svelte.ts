@@ -13,10 +13,10 @@ export type CollapsibleOptions = {
 	 */
 	readonly disabled?: boolean | undefined;
 	/** Runs when the user or the browser opened or closed it, not when the app sets `open`. */
-	onchange?: ((open: boolean, cause: CollapsibleCause) => void) | undefined;
+	onopenchange?: ((open: boolean, cause: CollapsibleCause) => void) | undefined;
 };
 
-/** Content that a button shows and hides. Make one with `collapsible`. */
+/** Content that a button shows and hides. Make one with `useCollapsible`. */
 export class Collapsible {
 	/** Assign to it to open or close from the app. */
 	open: boolean;
@@ -42,7 +42,7 @@ export class Collapsible {
 		const next = nextCollapsible(this.open ? 'open' : 'closed', cause, this.disabled);
 		if (!next) return;
 		this.open = next === 'open';
-		this.#options.onchange?.(this.open, cause);
+		this.#options.onopenchange?.(this.open, cause);
 	}
 
 	/** Spread it on the `<button>`, or on a component that passes its props to one. */
@@ -74,7 +74,7 @@ export class Collapsible {
  * ```svelte
  * <script lang="ts">
  * 	const id = $props.id();
- * 	const files = collapsible(id);
+ * 	const files = useCollapsible(id);
  * </script>
  *
  * <button {...files.trigger}>Files</button>
@@ -84,6 +84,6 @@ export class Collapsible {
  * `id` must be unique in the page and the same on the server, such as `$props.id()`. For a second
  * one in the same component, add to it: `${id}-more`.
  */
-export function collapsible(id: string, options: CollapsibleOptions = {}) {
+export function useCollapsible(id: string, options: CollapsibleOptions = {}) {
 	return new Collapsible(id, options);
 }

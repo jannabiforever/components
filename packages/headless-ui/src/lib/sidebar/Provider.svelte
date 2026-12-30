@@ -5,11 +5,11 @@ Holds the state of one sidebar for everything inside it. It renders no element. 
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { setSidebar, Sidebar, type SidebarOptions } from './sidebar.svelte.js';
+	import { setSidebar, SidebarHandle, type SidebarOptions } from './sidebar.svelte.js';
 
 	let { children, ...options }: SidebarOptions & { children: Snippet } = $props();
 	const id = $props.id();
-	const sidebar = setSidebar(new Sidebar(id, () => options));
+	const sidebar = setSidebar(new SidebarHandle(id, () => options));
 </script>
 
 <svelte:window onkeydown={(event) => sidebar.onkeydown(event)} />

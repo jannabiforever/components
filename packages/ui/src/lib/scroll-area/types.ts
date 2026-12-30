@@ -6,11 +6,11 @@ export type { ScrollAreaBars, ScrollAreaOrientation };
 
 /** The area is a tab stop, so a screen reader must have something to say there. */
 export type ScrollAreaName =
-	| { 'aria-label': string; 'aria-labelledby'?: undefined }
+	| { label: string; 'aria-labelledby'?: undefined }
 	| {
 			/** The id of the visible text that names the area. */
 			'aria-labelledby': string;
-			'aria-label'?: undefined;
+			label?: undefined;
 	  };
 
 /**
@@ -19,7 +19,7 @@ export type ScrollAreaName =
  */
 interface ScrollAreaOwnProps extends Omit<
 	HTMLAttributes<HTMLDivElement>,
-	'role' | 'tabindex' | keyof ScrollAreaName
+	'role' | 'tabindex' | keyof ScrollAreaName | 'aria-label'
 > {
 	children: Snippet;
 	/**

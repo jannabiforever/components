@@ -4,10 +4,10 @@ The sidebar: beside the page on a wide screen, and a sheet over it on a narrow o
 -->
 <script lang="ts">
 	import { use } from '@jannabiforever/headless-ui/sidebar';
-	import * as Sheet from '../sheet/index.js';
+	import { SheetContent } from '../sheet/index.js';
 	import { setRoot } from './root.js';
 	import styles from './sidebar.module.css';
-	import type { SidebarRootProps } from './types.js';
+	import type { SidebarProps } from './types.js';
 
 	let {
 		side = 'left',
@@ -18,7 +18,7 @@ The sidebar: beside the page on a wide screen, and a sheet over it on a narrow o
 		closeLabel,
 		class: className,
 		children: body
-	}: SidebarRootProps = $props();
+	}: SidebarProps = $props();
 	const sidebar = use();
 
 	setRoot({
@@ -49,7 +49,7 @@ The sidebar: beside the page on a wide screen, and a sheet over it on a narrow o
 	</div>
 {/if}
 
-<Sheet.Content
+<SheetContent
 	{...sidebar.overlay}
 	{side}
 	{closeLabel}
@@ -59,4 +59,4 @@ The sidebar: beside the page on a wide screen, and a sheet over it on a narrow o
 	{#snippet children()}
 		<div class={[styles.content, className]}>{@render body()}</div>
 	{/snippet}
-</Sheet.Content>
+</SheetContent>

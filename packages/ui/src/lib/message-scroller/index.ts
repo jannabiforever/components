@@ -1,5 +1,5 @@
 export {
-	messageScroller,
+	useMessageScroller,
 	type MessageItemOptions,
 	type MessageScrollBehavior,
 	type MessageScroller,

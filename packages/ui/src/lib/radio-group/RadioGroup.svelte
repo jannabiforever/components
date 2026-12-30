@@ -8,7 +8,7 @@
 		form,
 		required,
 		disabled,
-		onchange,
+		onvaluechange,
 		ends = 'wrap',
 		children,
 		class: className,
@@ -23,7 +23,7 @@
 		form,
 		required,
 		disabled,
-		onchange,
+		onvaluechange,
 		ends
 	}));
 </script>

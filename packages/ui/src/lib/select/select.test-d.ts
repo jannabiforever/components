@@ -12,12 +12,12 @@ declare const options: readonly FruitItem[];
 export const right: ComponentProps<typeof Select<ListGroup<FruitItem>>> = {
 	options: [{ label: 'Fruit', items: options }],
 	value: 'apple',
-	onchange: (value) => value satisfies Fruit
+	onvaluechange: (value) => value satisfies Fruit
 };
 export const rightMany: Many = {
 	options,
 	value: ['apple'],
-	onchange: (value) => value satisfies Fruit[]
+	onvaluechange: (value) => value satisfies Fruit[]
 };
 
 // @ts-expect-error not one of the options

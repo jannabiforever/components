@@ -11,7 +11,7 @@
 		of,
 		side = 'bottom',
 		swipe = 'close',
-		outside = 'close',
+		outsideClick = 'close',
 		snap = $bindable(),
 		handleLabel,
 		children: body,
@@ -25,7 +25,7 @@
 	{of}
 	{side}
 	{swipe}
-	{outside}
+	{outsideClick}
 	bind:snap
 	class={[styles.drawer, className]}
 >

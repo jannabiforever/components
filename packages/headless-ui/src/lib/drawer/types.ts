@@ -15,7 +15,7 @@ export type DrawerContentProps<Data, Result, Points extends SnapPoints> = Dialog
 	/** What swiping it off the screen does. */
 	swipe: CloseOrStay;
 	/** What a click outside it does. */
-	outside: CloseOrStay;
+	outsideClick: CloseOrStay;
 	/** Where it can rest, from smallest to largest. Without this it always shows in full. */
 	snapPoints?: Points | undefined;
 	/** Where it rests now. Closing clears it, and `undefined` means the first snap point. */

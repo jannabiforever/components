@@ -2,7 +2,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
-	import * as Popover from '../popover/index.js';
+	import { PopoverContent, type PopoverHandle } from '../popover/index.js';
 	import styles from './date-picker.module.css';
 
 	let {
@@ -11,13 +11,13 @@
 		labelledby,
 		children
 	}: {
-		of: Popover.PopoverHandle;
+		of: PopoverHandle;
 		focusDay: Attachment<HTMLElement>;
 		labelledby: string;
 		children: Snippet;
 	} = $props();
 </script>
 
-<Popover.Content {of} align="start" aria-labelledby={labelledby} class={styles.panel}>
+<PopoverContent {of} align="start" aria-labelledby={labelledby} class={styles.panel}>
 	<div {@attach focusDay}>{@render children()}</div>
-</Popover.Content>
+</PopoverContent>

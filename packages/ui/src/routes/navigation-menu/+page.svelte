@@ -2,11 +2,18 @@
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Icon } from '#lib/icon/index.js';
-	import * as NavigationMenu from '#lib/navigation-menu/index.js';
+	import {
+		NavigationMenu,
+		NavigationMenuContent,
+		NavigationMenuItem,
+		NavigationMenuLink,
+		NavigationMenuTrigger,
+		useNavigationMenu
+	} from '#lib/navigation-menu/index.js';
 
-	const main = NavigationMenu.use<'start' | 'components' | 'tasks'>();
-	const click = NavigationMenu.use<'products' | 'company'>({ opens: { on: 'click' } });
-	const arabic = NavigationMenu.use<'products' | 'company'>();
+	const main = useNavigationMenu<'start' | 'components' | 'tasks'>();
+	const click = useNavigationMenu<'products' | 'company'>({ opens: { on: 'click' } });
+	const arabic = useNavigationMenu<'products' | 'company'>();
 
 	// For the back button. A link in a panel closes it by itself.
 	onNavigate(main.close);
@@ -26,86 +33,86 @@
 
 {#snippet described(name: string, title: string, text: string)}
 	<li>
-		<NavigationMenu.Link href="?at={name}" aria-current={current(name)}>
+		<NavigationMenuLink href="?at={name}" aria-current={current(name)}>
 			<strong>{title}</strong>
 			<small>{text}</small>
-		</NavigationMenu.Link>
+		</NavigationMenuLink>
 	</li>
 {/snippet}
 
 <h1>Navigation Menu</h1>
 
 <section>
-	<NavigationMenu.Root of={main} label="Main">
-		<NavigationMenu.Item of={main} value="start">
-			<NavigationMenu.Trigger>Getting started</NavigationMenu.Trigger>
-			<NavigationMenu.Content>
+	<NavigationMenu of={main} label="Main">
+		<NavigationMenuItem of={main} value="start">
+			<NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+			<NavigationMenuContent>
 				<ul class="narrow">
 					{@render described('introduction', 'Introduction', 'What it is, and who it is for.')}
 					{@render described('installation', 'Installation', 'Add it to your app.')}
 					{@render described('theming', 'Theming', 'Change the colours, corners and spacing.')}
 				</ul>
-			</NavigationMenu.Content>
-		</NavigationMenu.Item>
-		<NavigationMenu.Item of={main} value="components">
-			<NavigationMenu.Trigger>Components</NavigationMenu.Trigger>
-			<NavigationMenu.Content>
+			</NavigationMenuContent>
+		</NavigationMenuItem>
+		<NavigationMenuItem of={main} value="components">
+			<NavigationMenuTrigger>Components</NavigationMenuTrigger>
+			<NavigationMenuContent>
 				<ul class="wide">
 					{#each components as [name, title, text] (name)}{@render described(name, title, text)}{/each}
 				</ul>
-			</NavigationMenu.Content>
-		</NavigationMenu.Item>
-		<NavigationMenu.Item of={main} value="tasks">
-			<NavigationMenu.Trigger>With icons</NavigationMenu.Trigger>
-			<NavigationMenu.Content>
+			</NavigationMenuContent>
+		</NavigationMenuItem>
+		<NavigationMenuItem of={main} value="tasks">
+			<NavigationMenuTrigger>With icons</NavigationMenuTrigger>
+			<NavigationMenuContent>
 				<ul>
-					<li><NavigationMenu.Link href="?at=search"><Icon name="search" /> Search</NavigationMenu.Link></li>
-					<li><NavigationMenu.Link href="?at=calendar"><Icon name="calendar" /> Calendar</NavigationMenu.Link></li>
-					<li><NavigationMenu.Link href="?at=done"><Icon name="check" /> Done</NavigationMenu.Link></li>
+					<li><NavigationMenuLink href="?at=search"><Icon name="search" /> Search</NavigationMenuLink></li>
+					<li><NavigationMenuLink href="?at=calendar"><Icon name="calendar" /> Calendar</NavigationMenuLink></li>
+					<li><NavigationMenuLink href="?at=done"><Icon name="check" /> Done</NavigationMenuLink></li>
 				</ul>
-			</NavigationMenu.Content>
-		</NavigationMenu.Item>
-		<li><NavigationMenu.Link href="?at=docs" aria-current={current('docs')}>Docs</NavigationMenu.Link></li>
-	</NavigationMenu.Root>
+			</NavigationMenuContent>
+		</NavigationMenuItem>
+		<li><NavigationMenuLink href="?at=docs" aria-current={current('docs')}>Docs</NavigationMenuLink></li>
+	</NavigationMenu>
 </section>
 
 <h2>Only on click</h2>
 <section>
-	<NavigationMenu.Root of={click} label="Only on click">
-		<NavigationMenu.Item of={click} value="products">
-			<NavigationMenu.Trigger>Products</NavigationMenu.Trigger>
-			<NavigationMenu.Content>
-				<NavigationMenu.Link href="?at=chairs">Chairs</NavigationMenu.Link>
-				<NavigationMenu.Link href="?at=tables">Tables</NavigationMenu.Link>
-			</NavigationMenu.Content>
-		</NavigationMenu.Item>
-		<NavigationMenu.Item of={click} value="company">
-			<NavigationMenu.Trigger>Company</NavigationMenu.Trigger>
-			<NavigationMenu.Content>
-				<NavigationMenu.Link href="?at=about">About us</NavigationMenu.Link>
-				<NavigationMenu.Link href="?at=jobs">Jobs</NavigationMenu.Link>
-			</NavigationMenu.Content>
-		</NavigationMenu.Item>
-	</NavigationMenu.Root>
+	<NavigationMenu of={click} label="Only on click">
+		<NavigationMenuItem of={click} value="products">
+			<NavigationMenuTrigger>Products</NavigationMenuTrigger>
+			<NavigationMenuContent>
+				<NavigationMenuLink href="?at=chairs">Chairs</NavigationMenuLink>
+				<NavigationMenuLink href="?at=tables">Tables</NavigationMenuLink>
+			</NavigationMenuContent>
+		</NavigationMenuItem>
+		<NavigationMenuItem of={click} value="company">
+			<NavigationMenuTrigger>Company</NavigationMenuTrigger>
+			<NavigationMenuContent>
+				<NavigationMenuLink href="?at=about">About us</NavigationMenuLink>
+				<NavigationMenuLink href="?at=jobs">Jobs</NavigationMenuLink>
+			</NavigationMenuContent>
+		</NavigationMenuItem>
+	</NavigationMenu>
 </section>
 
 <h2>Right to left</h2>
 <section dir="rtl" lang="ar">
-	<NavigationMenu.Root of={arabic} label="الموقع">
-		<NavigationMenu.Item of={arabic} value="products">
-			<NavigationMenu.Trigger>المنتجات</NavigationMenu.Trigger>
-			<NavigationMenu.Content>
-				<NavigationMenu.Link href="?at=chairs">كراسي غرفة الطعام</NavigationMenu.Link>
-				<NavigationMenu.Link href="?at=tables">طاولات</NavigationMenu.Link>
-			</NavigationMenu.Content>
-		</NavigationMenu.Item>
-		<NavigationMenu.Item of={arabic} value="company">
-			<NavigationMenu.Trigger>الشركة</NavigationMenu.Trigger>
-			<NavigationMenu.Content>
-				<NavigationMenu.Link href="?at=about">من نحن</NavigationMenu.Link>
-			</NavigationMenu.Content>
-		</NavigationMenu.Item>
-	</NavigationMenu.Root>
+	<NavigationMenu of={arabic} label="الموقع">
+		<NavigationMenuItem of={arabic} value="products">
+			<NavigationMenuTrigger>المنتجات</NavigationMenuTrigger>
+			<NavigationMenuContent>
+				<NavigationMenuLink href="?at=chairs">كراسي غرفة الطعام</NavigationMenuLink>
+				<NavigationMenuLink href="?at=tables">طاولات</NavigationMenuLink>
+			</NavigationMenuContent>
+		</NavigationMenuItem>
+		<NavigationMenuItem of={arabic} value="company">
+			<NavigationMenuTrigger>الشركة</NavigationMenuTrigger>
+			<NavigationMenuContent>
+				<NavigationMenuLink href="?at=about">من نحن</NavigationMenuLink>
+			</NavigationMenuContent>
+		</NavigationMenuItem>
+	</NavigationMenu>
 </section>
 
 <style>

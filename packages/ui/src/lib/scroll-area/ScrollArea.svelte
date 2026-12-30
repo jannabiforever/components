@@ -3,6 +3,7 @@
 	import type { ScrollAreaProps } from './types.js';
 
 	let {
+		label,
 		children,
 		orientation = 'vertical',
 		bars = 'auto',
@@ -25,7 +26,7 @@
 	data-orientation={orientation}
 	data-bars={bars}
 >
-	<div {...rest} {...area.viewportProps} class="viewport">
+	<div {...rest} aria-label={label} {...area.viewportProps} class="viewport">
 		<div {...area.contentProps} class="content">{@render children()}</div>
 	</div>
 	{#each area.bars as bar (bar.axis)}

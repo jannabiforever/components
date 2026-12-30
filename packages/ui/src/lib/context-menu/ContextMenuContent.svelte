@@ -3,8 +3,8 @@
 	import { MenuSurface } from '../menu/index.js';
 	import type { ContextMenuContentProps } from './types.js';
 
-	let { children, ...rest }: ContextMenuContentProps = $props();
+	let { label, children, ...rest }: ContextMenuContentProps = $props();
 	const { root } = getMenu();
 </script>
 
-<MenuSurface {...rest} level={root}>{@render children()}</MenuSurface>
+<MenuSurface {...rest} aria-label={label} level={root}>{@render children()}</MenuSurface>

@@ -49,7 +49,7 @@ export function listItemsOf<Item extends ListItem>(entries: ListEntries<Item>): 
 export type ListMove = 'next' | 'previous' | 'first' | 'last' | 'pagenext' | 'pageprevious';
 
 /** What `next` on the last option and `previous` on the first do. */
-export type ListEdge = 'stop' | 'wrap';
+export type ListEnds = 'stop' | 'wrap';
 
 /**
  * Where the keyboard focus is while the list is used:
@@ -86,7 +86,7 @@ export function moveInList(
 	items: readonly ListItem[],
 	active: number,
 	move: ListMove,
-	edge: ListEdge
+	ends: ListEnds
 ): number {
 	const enabled = items.flatMap((item, index) => (item.disabled ? [] : [index]));
 	const first = enabled[0] ?? -1;
@@ -100,10 +100,10 @@ export function moveInList(
 		case 'last':
 			return last;
 		case 'next':
-			return after ?? (edge === 'wrap' ? first : last);
+			return after ?? (ends === 'wrap' ? first : last);
 		case 'previous':
 			if (active === -1) return last;
-			return before ?? (edge === 'wrap' ? last : first);
+			return before ?? (ends === 'wrap' ? last : first);
 		// A page never wraps: jumping past the end by accident would lose your place.
 		case 'pagenext':
 			return enabled.find((index) => index >= Math.max(active, 0) + LIST_PAGE) ?? last;

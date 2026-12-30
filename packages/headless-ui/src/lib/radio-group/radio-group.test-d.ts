@@ -20,11 +20,11 @@ export function uses() {
 
 	createRadioGroup(plan, 'id', () => ({
 		ends: 'wrap',
-		onchange: (value) => void (value satisfies 'free' | 'pro')
+		onvaluechange: (value) => void (value satisfies 'free' | 'pro')
 	})).props satisfies HTMLAttributes<HTMLElement>;
 	createRadioGroup(size, 'id', () => ({
 		ends: 'stop',
-		onchange: (value) => void (value satisfies 's' | 'm')
+		onvaluechange: (value) => void (value satisfies 's' | 'm')
 	}));
 	// @ts-expect-error what happens at the ends must be stated
 	createRadioGroup(plan, 'id', () => ({}));

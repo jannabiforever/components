@@ -26,17 +26,17 @@
 	margin-block-start: calc(var(--ui-space) * 4);
 }
 
-.alert[data-size='small'] {
+.alert[data-size='sm'] {
 	max-width: 20rem;
 }
 
-.alert[data-size='small'] .header {
+.alert[data-size='sm'] .header {
 	flex-direction: column;
 	align-items: center;
 	text-align: center;
 }
 
-.alert[data-size='small'] .footer {
+.alert[data-size='sm'] .footer {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 }
@@ -72,12 +72,12 @@
 	color: var(--ui-accent-foreground);
 }
 
-.button[data-variant='primary'] {
+.button[data-variant='default'] {
 	background: var(--ui-primary);
 	color: var(--ui-primary-foreground);
 }
 
-.button[data-variant='primary']:hover:enabled {
+.button[data-variant='default']:hover:enabled {
 	background: color-mix(in oklab, var(--ui-primary) 90%, transparent);
 }
 

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { AttachmentLinkTriggerProps } from './types.js';
 
-	let { href, class: className, ...rest }: AttachmentLinkTriggerProps = $props();
+	let { label, href, class: className, ...rest }: AttachmentLinkTriggerProps = $props();
 </script>
 
-<a {...rest} {href} class={['trigger', className]}></a>
+<a {...rest} aria-label={label} {href} class={['trigger', className]}></a>
 
 <style>
 	/* Covers the card, below AttachmentActions. */

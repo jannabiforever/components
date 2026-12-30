@@ -1,10 +1,10 @@
 import { use as useHeadless } from '@jannabiforever/headless-ui/hover-card';
 
 export type { HoverCardHandle } from '@jannabiforever/headless-ui/hover-card';
-export { default as Content } from './Content.svelte';
+export { default as HoverCardContent } from './HoverCardContent.svelte';
 
 /** Call it while a component initialises. It needs no provider. */
-export function use({
+export function useHoverCard({
 	openDelay = 700,
 	closeDelay = 300
 }: {

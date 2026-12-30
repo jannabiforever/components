@@ -1,5 +1,5 @@
 export {
-	collapsible,
+	useCollapsible,
 	type Collapsible,
 	type CollapsibleCause,
 	type CollapsibleOptions

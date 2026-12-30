@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Checkbox, type CheckboxState } from '#lib/checkbox/index.js';
 
-	const states: CheckboxState[] = ['unchecked', 'checked', 'indeterminate'];
+	const states: CheckboxState[] = [false, true, 'indeterminate'];
 	const current = $state<CheckboxState[]>([...states]);
 </script>
 
@@ -10,7 +10,7 @@
 	{#each states as state, index (state)}
 		<p>
 			<label>
-				<Checkbox name={state} aria-label={state} required bind:state={current[index]} />
+				<Checkbox name={String(state)} aria-label={String(state)} required bind:checked={current[index]} />
 				{current[index]}
 			</label>
 		</p>

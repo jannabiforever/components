@@ -32,7 +32,7 @@
 			<span>Right click, or press and hold</span>
 			<button onclick={() => clicks++}>Clicked {clicks}</button>
 		</ContextMenuTrigger>
-		<ContextMenuContent aria-label="Page">
+		<ContextMenuContent label="Page">
 			<ContextMenuItem onselect={() => log.push('back')}>
 				Back <ContextMenuShortcut>⌘[</ContextMenuShortcut>
 			</ContextMenuItem>
@@ -70,26 +70,26 @@
 					<ContextMenuCustomTrigger>
 						{#snippet children(props)}<button {...props}>{file}</button>{/snippet}
 					</ContextMenuCustomTrigger>
-					<ContextMenuContent aria-label={file}>
+					<ContextMenuContent label={file}>
 						<ContextMenuItem>Rename</ContextMenuItem>
 					</ContextMenuContent>
 				</ContextMenu>
 			{/each}
 		</ContextMenuTrigger>
-		<ContextMenuContent aria-label="Folder">
+		<ContextMenuContent label="Folder">
 			<ContextMenuItem>New file</ContextMenuItem>
 		</ContextMenuContent>
 	</ContextMenu>
 
 	<ContextMenu disabled>
 		<ContextMenuTrigger class="area" data-testid="disabled">Disabled</ContextMenuTrigger>
-		<ContextMenuContent aria-label="Disabled"><ContextMenuItem>Never</ContextMenuItem></ContextMenuContent>
+		<ContextMenuContent label="Disabled"><ContextMenuItem>Never</ContextMenuItem></ContextMenuContent>
 	</ContextMenu>
 
 	<div dir="rtl">
 		<ContextMenu>
 			<ContextMenuTrigger class="area" data-testid="rtl"><button>قائمة</button></ContextMenuTrigger>
-			<ContextMenuContent aria-label="قائمة">
+			<ContextMenuContent label="قائمة">
 				<ContextMenuItem>واحد</ContextMenuItem>
 				<ContextMenuSub>
 					<ContextMenuSubTrigger>اثنان</ContextMenuSubTrigger>

@@ -8,7 +8,7 @@ import {
 	listKeys,
 	moveInList,
 	type ChooseAgain,
-	type ListEdge,
+	type ListEnds,
 	type ListMove
 } from '../src/lib/list/rules.js';
 import { findByTypeahead, TYPEAHEAD_PAUSE } from '../src/lib/list/typeahead.js';
@@ -26,7 +26,7 @@ const moves = Object.keys({
 	pagenext: true,
 	pageprevious: true
 } satisfies Record<ListMove, true>) as ListMove[];
-const edges = Object.keys({ stop: true, wrap: true } satisfies Record<ListEdge, true>) as ListEdge[];
+const edges = Object.keys({ stop: true, wrap: true } satisfies Record<ListEnds, true>) as ListEnds[];
 const again = Object.keys({ keep: true, clear: true } satisfies Record<
 	ChooseAgain,
 	true

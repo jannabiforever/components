@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | User | `user:press` | The trigger was clicked, tapped, or pressed with Enter, Space or a screen reader. |
 | Browser | `browser:reveal` | Find in page, or a link to an element inside, reached the closed content. Browsers without `hidden="until-found"` never do this. |
-| App | | It assigned `open`. This also works while disabled, and `onchange` does not run. |
+| App | | It assigned `open`. This also works while disabled, and `onopenchange` does not run. |
 
 While it is disabled and closed, the browser does not search the content.
 

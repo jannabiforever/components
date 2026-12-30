@@ -3,6 +3,7 @@
 
 	let {
 		keyboard,
+		label,
 		class: className,
 		children,
 		onfocusin,
@@ -27,6 +28,7 @@
 <div
 	{...rest}
 	role="group"
+	aria-label={label}
 	tabindex={keyboard === 'row' ? 0 : -1}
 	class={['group', className]}
 	onfocusin={reveal}

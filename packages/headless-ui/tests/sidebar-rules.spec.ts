@@ -60,7 +60,7 @@ const page = [
 		(cause) => `| \`${cause}\` | ${views.map((view) => cell(view, cause)).join(' | ')} |`
 	),
 	'',
-	'`onchange` runs for `user:` and `browser:` signals that are not ignored, and not for `app:` ones.',
+	'`onstatechange` runs for `user:` and `browser:` signals that are not ignored, and not for `app:` ones.',
 	'',
 	'| Signal | When |',
 	'| --- | --- |',

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button } from '#lib/button/index.js';
 	import {
-		messageScroller,
+		useMessageScroller,
 		MessageScrollerButton,
 		MessageScrollerContent,
 		MessageScrollerFrame,
@@ -32,7 +32,7 @@
 	let next = 12;
 	let streaming = $state(false);
 
-	const chat = messageScroller<Id>({
+	const chat = useMessageScroller<Id>({
 		label: 'Messages',
 		autoScroll: true,
 		defaultScrollPosition: 'last-anchor'

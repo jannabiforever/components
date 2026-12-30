@@ -20,7 +20,7 @@ const base: MenuChoices = {
 	ends: 'wrap',
 	disabledItems: 'skip',
 	tab: 'close',
-	outside: 'close-only',
+	outsideClick: 'close-only',
 	select: { item: 'close', checkbox: 'stay', radio: 'stay' }
 };
 
@@ -124,7 +124,7 @@ ${table(
 		['`ends`', '`wrap`, `stop`: arrow keys past the first or last item'],
 		['`disabledItems`', '`skip`, `reach`: arrow keys at a disabled item'],
 		['`tab`', '`close`, `ignore`'],
-		['`outside`', '`close-only`, `close-and-click`: whether the click also reaches what is under it'],
+		['`outsideClick`', '`close-only`, `close-and-click`: whether the click also reaches what is under it'],
 		['`select`', '`close`, `stay`: after an item, a checkbox item and a radio item']
 	]
 )}

@@ -13,7 +13,7 @@
 		onreset,
 		options,
 		placeholder,
-		size = 'md',
+		size = 'default',
 		item,
 		name,
 		form,

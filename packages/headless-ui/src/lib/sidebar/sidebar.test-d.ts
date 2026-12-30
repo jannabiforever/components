@@ -1,5 +1,5 @@
 // Type tests. `pnpm run check` fails if a wrong use below stops being an error.
-import type { Sidebar, SidebarOptions, SidebarState } from './index.js';
+import type { SidebarHandle, SidebarOptions, SidebarState } from './index.js';
 import { sidebarRules, type SidebarRules } from './rules.js';
 
 const options = {
@@ -12,7 +12,7 @@ const options = {
 
 ({
 	...options,
-	onchange(state, cause) {
+	onstatechange(state, cause) {
 		if (state.screen === 'wide') state.view satisfies 'expanded' | 'collapsed';
 		else state.view satisfies 'open' | 'closed';
 		// @ts-expect-error the app knows what it did itself
@@ -34,7 +34,7 @@ silent satisfies SidebarOptions;
 // @ts-expect-error a narrow screen remembers the wide view
 ({ screen: 'narrow', view: 'open' }) satisfies SidebarState;
 
-export function wrong(sidebar: Sidebar) {
+export function wrong(sidebar: SidebarHandle) {
 	// @ts-expect-error use `toggle`, `show` or `hide`
 	sidebar.state = { screen: 'wide', view: 'expanded' };
 }

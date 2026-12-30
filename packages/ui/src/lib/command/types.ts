@@ -4,7 +4,7 @@ import type { DialogHandle } from '@jannabiforever/headless-ui/dialog';
 import type {
 	CommandItem as HeadlessCommandItem,
 	CommandMatcher,
-	ListEdge,
+	ListEnds,
 	ListEntries,
 	ListGroup,
 	ListItemOf
@@ -34,7 +34,7 @@ export interface CommandBaseProps<Item extends CommandItem> {
 	/** By default the best match in the label or keywords. Use `() => 'start'` if a server searches. */
 	matcher?: CommandMatcher<Item> | undefined;
 	/** What the arrow keys do at the ends. `wrap` by default. */
-	edge?: ListEdge | undefined;
+	ends?: ListEnds | undefined;
 }
 
 type InputProps = Omit<
@@ -65,7 +65,7 @@ export interface CommandProps<Entry extends CommandEntry>
 }
 
 export interface CommandDialogProps<Item extends CommandItem> extends CommandBaseProps<Item> {
-	/** From `Dialog.use<void, YourCommand>()`. Its `open()` gives back the chosen command. */
+	/** From `useDialog<void, YourCommand>()`. Its `open()` gives back the chosen command. */
 	of: DialogHandle<void, Item>;
 	/** Commands, or groups of them. */
 	commands: ListEntries<NoInfer<Item>>;

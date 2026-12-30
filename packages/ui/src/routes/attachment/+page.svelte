@@ -51,7 +51,7 @@
 					<AttachmentDescription>{text}</AttachmentDescription>
 				</AttachmentContent>
 				<AttachmentActions>
-					<AttachmentAction aria-label="Remove {state} quarterly-report.pdf">
+					<AttachmentAction label="Remove {state} quarterly-report.pdf">
 						<Icon name="x" />
 					</AttachmentAction>
 				</AttachmentActions>
@@ -81,9 +81,9 @@
 				<AttachmentTitle>notes.txt</AttachmentTitle>
 				<AttachmentDescription>Click anywhere to open</AttachmentDescription>
 			</AttachmentContent>
-			<AttachmentTrigger aria-label="Open notes.txt" onclick={() => opened++} />
+			<AttachmentTrigger label="Open notes.txt" onclick={() => opened++} />
 			<AttachmentActions>
-				<AttachmentAction aria-label="Remove notes.txt" onclick={() => removed++}>
+				<AttachmentAction label="Remove notes.txt" onclick={() => removed++}>
 					<Icon name="x" />
 				</AttachmentAction>
 			</AttachmentActions>
@@ -94,7 +94,7 @@
 				<AttachmentTitle>linked.txt</AttachmentTitle>
 				<AttachmentDescription>A link</AttachmentDescription>
 			</AttachmentContent>
-			<AttachmentLinkTrigger href="#linked" aria-label="Open linked.txt" />
+			<AttachmentLinkTrigger href="#linked" label="Open linked.txt" />
 		</Attachment>
 	</div>
 
@@ -106,16 +106,16 @@
 				<AttachmentContent>
 					<AttachmentTitle>{name}.svg</AttachmentTitle>
 				</AttachmentContent>
-				<AttachmentTrigger aria-label="Open {name}.svg" />
+				<AttachmentTrigger label="Open {name}.svg" />
 				<AttachmentActions>
-					<AttachmentAction aria-label="Remove {name}.svg"><Icon name="x" /></AttachmentAction>
+					<AttachmentAction label="Remove {name}.svg"><Icon name="x" /></AttachmentAction>
 				</AttachmentActions>
 			</Attachment>
 		{/each}
 	</AttachmentGroup>
 
 	<h2>Group, keyboard: row</h2>
-	<AttachmentGroup keyboard="row" aria-label="Files you can only look at" data-testid="row">
+	<AttachmentGroup keyboard="row" label="Files you can only look at" data-testid="row">
 		{#each names as name (name)}
 			<Attachment size="sm">
 				<AttachmentMedia>{@render file()}</AttachmentMedia>

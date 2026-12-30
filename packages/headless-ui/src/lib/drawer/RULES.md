@@ -90,4 +90,4 @@ Past its last rest a drawer gives way less and less: pulling 100 px moves it 24 
 
 - A click on the handle goes to the next snap point, and after the last to the first. With one snap point it closes the drawer, if `swipe` is `close`.
 - When Tab reaches something that is off the screen, the drawer goes to the first snap point that shows it.
-- A click outside closes it if `outside` is `close`, and only if it is the top layer.
+- A click outside closes it if `outsideClick` is `close`, and only if it is the top layer.

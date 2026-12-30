@@ -1,13 +1,13 @@
 <script lang="ts">
-	import * as Dialog from '#lib/dialog/index.js';
-	import * as Toast from '#lib/toast/index.js';
+	import { DialogProvider, type EscapeRules } from '#lib/dialog/index.js';
+	import { type Durations, type ToastPosition, ToastProvider } from '#lib/toast/index.js';
 	import Demo from './Demo.svelte';
 
-	const escape: Dialog.EscapeRules = {
+	const escape: EscapeRules = {
 		dialog: { dialog: 'stop', popover: 'stop' },
 		popover: { dialog: 'stop', popover: 'stop' }
 	};
-	const durations: Toast.Durations = {
+	const durations: Durations = {
 		default: 5000,
 		success: 5000,
 		info: 5000,
@@ -15,7 +15,7 @@
 		error: 'forever'
 	};
 	const positions = ['top-start', 'top', 'top-end', 'bottom-start', 'bottom', 'bottom-end'] as const;
-	let position = $state<Toast.ToastPosition>('bottom-end');
+	let position = $state<ToastPosition>('bottom-end');
 	let dir = $state<'ltr' | 'rtl'>('ltr');
 </script>
 
@@ -34,9 +34,9 @@
 		</label>
 	</p>
 	<!-- An app puts both in its root layout. -->
-	<Dialog.Provider {escape}>
-		<Toast.Provider {durations} {position} hotkey="F8" label="Notifications" closeLabel="Close">
+	<DialogProvider {escape}>
+		<ToastProvider {durations} {position} hotkey="F8" label="Notifications" closeLabel="Close">
 			<Demo />
-		</Toast.Provider>
-	</Dialog.Provider>
+		</ToastProvider>
+	</DialogProvider>
 </div>

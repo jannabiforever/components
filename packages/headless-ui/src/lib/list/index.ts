@@ -5,7 +5,7 @@ export {
 	isListGroup,
 	listItemsOf,
 	type ChooseAgain,
-	type ListEdge,
+	type ListEnds,
 	type ListEntries,
 	type ListFocus,
 	type ListGroup,
