@@ -273,6 +273,41 @@ test.describe('between dialogs', () => {
 	});
 });
 
+test.describe('with other layers', () => {
+	test.beforeEach(({ page }) =>
+		page.goto('/dropdown-menu/in-dialog', { waitUntil: 'networkidle' })
+	);
+
+	test('a click outside closes the menu, and the next one the popover around it', async ({
+		page
+	}) => {
+		const heading = page.getByRole('heading', { name: 'Popover' });
+		await page.getByRole('button', { name: 'Open popover' }).click();
+		await trigger(page, 'Options').click();
+		await expect(item(page, 'Sort')).toBeVisible();
+		await expect(heading).toBeVisible();
+		await page.mouse.click(600, 500);
+		await expect(menus(page)).toHaveCount(0);
+		await expect(heading).toBeVisible();
+		await page.mouse.click(600, 500);
+		await expect(heading).toBeHidden();
+	});
+
+	test('a menu that stays open under a dialog comes back when it closes', async ({ page }) => {
+		await page.getByRole('button', { name: 'Open outer' }).click();
+		await trigger(page, 'Actions').click();
+		await item(page, 'Preview').click();
+		const name = page.getByLabel('Name');
+		await expect(name).toBeFocused();
+		await name.click();
+		await expect(name).toBeFocused();
+		await expect(item(page, 'Preview')).toHaveCount(1);
+		await page.keyboard.press('Escape');
+		await expect(name).toHaveCount(0);
+		await expect(item(page, 'Preview')).toBeFocused();
+	});
+});
+
 test.describe('touch', () => {
 	test.skip(({ browserName }) => browserName !== 'chromium', 'hasTouch needs Chromium');
 	test.use({ hasTouch: true });
