@@ -1,4 +1,4 @@
-// Writes RULES.md by running the press machine, so the page shows what the code does. If the two
+// Writes RULES.md by running the state machines, so the page shows what the code does. If the two
 // differ, this test fails. `pnpm rules` rewrites the page.
 import { expect, test } from '@playwright/test';
 import {
@@ -11,6 +11,8 @@ import {
 	type PressState,
 	type PressStateName
 } from '../src/lib/press-machine.js';
+import { hoverFocusRules } from './hover-focus-rules.js';
+import { causeTable, transitionLines, transitionsOf } from './rules-page.js';
 
 // The machine only copies targets and events, so empty ones are enough. No browser is opened.
 const currentTarget = {} as Element;
@@ -56,31 +58,16 @@ const cancelCauses: Record<CancelCause, string> = {
 	'app:disabled-or-removed': 'The app disabled or removed the element.'
 };
 
-const actors: Record<string, string> = { browser: 'Browser', press: '`press`', app: 'App' };
-
 const machine = createPressMachine();
-const transitions = Object.values(states).flatMap((from) =>
-	Object.values(signals).flatMap((signal) => {
-		const step = nextPress(machine, from, signal);
-		if (!step) return [];
-		const runs = step.actions.map((action) =>
-			action.type === 'pressend'
-				? `onpressend (${action.completed ? 'completed' : 'abandoned'})`
-				: `on${action.type}`
-		);
-		return [{ from: from.name, on: signal.type, to: step.state.name, runs }];
-	})
+const transitions = transitionsOf(
+	(state, signal) => nextPress(machine, state, signal),
+	states,
+	signals,
+	(action) =>
+		action.type === 'pressend'
+			? `onpressend (${action.completed ? 'completed' : 'abandoned'})`
+			: `on${action.type}`
 );
-
-function causeTable(causes: Record<string, string>) {
-	return [
-		'| Who | Cause | When |',
-		'| --- | --- | --- |',
-		...Object.entries(causes).map(
-			([cause, when]) => `| ${actors[cause.split(':')[0] ?? '']} | \`${cause}\` | ${when} |`
-		)
-	];
-}
 
 function rulesPage() {
 	return [
@@ -90,21 +77,7 @@ function rulesPage() {
 		'',
 		'## Press',
 		'',
-		'```mermaid',
-		'stateDiagram-v2',
-		'    [*] --> idle',
-		...transitions.map(({ from, on, to }) => `    ${from} --> ${to}: ${on}`),
-		'```',
-		'',
-		'| State | Signal | Next state | Runs |',
-		'| --- | --- | --- | --- |',
-		...transitions.map(
-			({ from, on, to, runs }) =>
-				`| ${from} | ${on} | ${to} | ${runs.map((name) => `\`${name}\``).join(', ')} |`
-		),
-		'',
-		'A signal that is not listed for a state is ignored in it.',
-		'',
+		...transitionLines(transitions),
 		'### Who makes the click',
 		'',
 		'`onpress` runs only on a click, and the browser makes most of them.',
@@ -114,7 +87,8 @@ function rulesPage() {
 		'### What cancels a press',
 		'',
 		...causeTable(cancelCauses),
-		''
+		'',
+		...hoverFocusRules()
 	].join('\n');
 }
 

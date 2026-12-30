@@ -43,24 +43,47 @@ In `onpressstart`, checking `input` narrows `event`, so `'keyboard'` gives a `Ke
 
 [RULES.md](RULES.md) shows every transition, and which steps the browser takes on its own.
 
+### `hover`
+
+Reports a mouse or pen on an element, with `onhoverstart` and `onhoverend`. Every start gets exactly one end, also when the element is disabled or removed.
+
+```svelte
+<button {@attach hover(() => ({ onhoverstart: open, onhoverend: close }))}>Save</button>
+```
+
+- Touch never hovers, also where iOS repeats a tap as a mouse. Never make hover the only way to reach something.
+- Like `:hover`, it includes children and works on a natively disabled button. Use its own `disabled` option to stop it.
+
+### `focus`
+
+Reports focus on an element, and whether it should be visible.
+
+```svelte
+<button {@attach focus(() => ({ onfocusvisiblestart: open, onfocusvisibleend: close }))}>Save</button>
+```
+
+- `onfocusstart` and `onfocusend` always come in pairs. Firefox and Safari send no `blur` when a focused element is removed, and `focus` covers that.
+- `onfocusvisiblestart` and `onfocusvisibleend` come in pairs between those two, when the browser shows the focus.
+- Visibility is the browser's own `:focus-visible`, so it agrees with your CSS. Browsers differ in a few cases, which [RULES.md](RULES.md) lists.
+- Focus on a child does not count.
+
 ### Action types
 
-`ActionProps`, `Press`, `PressStart` and `PressEnd` type these handlers in your own components. `HoverStart` and `HoverEnd` are types only: nothing reports hover yet.
+`ActionProps` types all of these handlers in your own components. Each action has its own type too, such as `Press`, `HoverStart` and `FocusEnd`.
 
 ## In scope, not built yet
 
-- Hover behaviour
 - Components such as Button, Dialog and Select, without styles
-- Focus management and accessibility for those components
+- Focus inside a group, focus management and accessibility for those components
 
 ## Not verified yet
 
-The tests run in Chromium, Firefox and WebKit through Playwright. Safari itself, real phones and real screen readers are untested. iOS can also select text during a long press, which needs `user-select: none` in your styles.
+The tests run in Chromium, Firefox and WebKit through Playwright. Safari itself, real phones and real screen readers are untested. The iOS tap that repeats as a mouse, and a pen, are tested with made-up events only. iOS can also select text during a long press, which needs `user-select: none` in your styles.
 
 ## Development
 
 ```sh
-pnpm dev                                # try press in a browser
+pnpm dev                                # try them in a browser, also at /hover-focus
 pnpm check                              # types, including the type tests in *.test-d.ts
 pnpm exec playwright install            # once, before the first test run
 pnpm test                               # behaviour in Chromium, Firefox and WebKit
