@@ -1,25 +1,12 @@
 import type { AddonPress } from '@jannabiforever/headless-ui/input-group';
 import type { Snippet } from 'svelte';
-import type { HTMLAttributes, HTMLInputAttributes } from 'svelte/elements';
+import type { HTMLAttributes } from 'svelte/elements';
 import type { ButtonProps, IconButtonProps } from '../button/index.js';
+import type { InputProps, NumberInputProps } from '../input/index.js';
 import type { TextareaProps } from '../textarea/index.js';
 
 /** `inline` is beside the control, `block` is a row above or below it. */
 export type InputGroupAlign = 'inline-start' | 'inline-end' | 'block-start' | 'block-end';
-
-/** The types whose value is text. Numbers have InputGroupNumberInput. */
-export type InputGroupInputType =
-	| 'text'
-	| 'search'
-	| 'email'
-	| 'url'
-	| 'tel'
-	| 'password'
-	| 'date'
-	| 'time'
-	| 'datetime-local'
-	| 'month'
-	| 'week';
 
 export type InputGroupButtonSize = 'xs' | 'sm';
 
@@ -44,17 +31,11 @@ export interface InputGroupTextProps extends HTMLAttributes<HTMLSpanElement> {
 	children: Snippet;
 }
 
-type InputOnly = 'type' | 'value' | 'checked' | 'files' | 'group' | 'children';
+/** An Input without its own box. */
+export type InputGroupInputProps = InputProps;
 
-export interface InputGroupInputProps extends Omit<HTMLInputAttributes, InputOnly> {
-	type?: InputGroupInputType | undefined;
-	value?: string | undefined;
-}
-
-export interface InputGroupNumberInputProps extends Omit<HTMLInputAttributes, InputOnly> {
-	/** `null` while the input is empty or holds something that is not a number. */
-	value?: number | null | undefined;
-}
+/** A NumberInput without its own box. */
+export type InputGroupNumberInputProps = NumberInputProps;
 
 /** A Textarea without its own box. */
 export type InputGroupTextareaProps = TextareaProps;

@@ -60,8 +60,9 @@ test('the group shows the focus of its control, not of its buttons', async ({ pa
 	await page.getByLabel('Search').focus();
 	await expect(group).toHaveCSS('outline-style', 'solid');
 	await expect(page.getByLabel('Search')).toHaveCSS('outline-style', 'none');
-	await page.getByLabel('Search').press('Tab');
-	await expect(page.getByRole('button', { name: 'Clear' })).toBeFocused();
+	await expect(page.getByLabel('Search')).toHaveCSS('border-top-width', '0px');
+	// Not with Tab: Safari on a Mac skips buttons unless a system setting is on.
+	await page.getByRole('button', { name: 'Clear' }).focus();
 	await expect(group).toHaveCSS('outline-style', 'none');
 });
 
