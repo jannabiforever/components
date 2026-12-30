@@ -25,6 +25,7 @@ export class LayerStack {
 	#open: readonly Layer[] = [];
 	#shown = $state.raw(this.#open);
 	#pressed: { readonly on: Layer | undefined } | undefined;
+	readonly #ignored = new Set<Element>();
 	readonly #rules: () => EscapeRules;
 
 	constructor(rules: () => EscapeRules) {
@@ -71,9 +72,23 @@ export class LayerStack {
 		return this.#open.findLast((layer) => layer.contains(target));
 	}
 
+	/**
+	 * Makes a press on this element neither inside nor outside any layer, such as on a toast above
+	 * them. If either end of a press is on it, that press closes nothing. Returns how to undo it.
+	 */
+	ignorePressesOn(element: Element) {
+		this.#ignored.add(element);
+		return () => void this.#ignored.delete(element);
+	}
+
+	#ignores({ target }: Event) {
+		return target instanceof Node && [...this.#ignored].some((element) => element.contains(target));
+	}
+
 	/** Remembers where a press started: selecting text and releasing outside is no outside click. */
 	onpointerdown(event: PointerEvent) {
-		this.#pressed = event.isPrimary ? { on: this.layerOf(event.target) } : undefined;
+		this.#pressed =
+			event.isPrimary && !this.#ignores(event) ? { on: this.layerOf(event.target) } : undefined;
 	}
 
 	/**
@@ -89,6 +104,7 @@ export class LayerStack {
 		if (!event.isPrimary) return;
 		const pressed = this.#pressed;
 		this.#pressed = undefined;
+		if (this.#ignores(event)) return;
 		const clicked = this.layerOf(event.target);
 		if (!pressed || pressed.on !== clicked) return;
 		for (
