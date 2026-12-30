@@ -64,6 +64,13 @@ A signal that is not listed for a state is ignored in it.
 | Browser | `browser:no-click` | No click reached the element after the release. It was never made, was stopped, or landed elsewhere. |
 | App | `app:disabled-or-removed` | The app disabled or removed the element. |
 
+### What `press` stops the browser from doing
+
+- The click Firefox makes when the pointer is released after a context menu opened.
+- The repeated clicks from holding Enter.
+- Scrolling on Space, on an element that is not a native control.
+- Touch capture, which would hide the finger leaving the element.
+
 ## Layers
 
 A model of stacked dialogs and popovers. No component uses it yet. `tests/layer-model.spec.ts` checks it against browsers.

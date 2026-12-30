@@ -142,7 +142,8 @@ type Rules<S extends Scene, Escapes extends EscapeRules> = {
 
 /**
  * The scene after a signal, worked out by the compiler. When a layer or an Escape rule may be one of
- * several, the result is every scene that can follow. If `S` does not say exactly how many layers
+ * several, the result has every scene that can follow. A rule used twice is not remembered, so it
+ * can also have one that needs both answers from the same rule. If `S` does not say exactly how many layers
  * there are, all that is known is that the result is a `Scene`.
  */
 export type After<
