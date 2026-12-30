@@ -28,6 +28,7 @@
 <button onclick={() => dialog.open()}>dialog</button>
 <button onclick={() => setTimeout(() => main.close(), 300)}>close main soon</button>
 <input aria-label="outside" />
+<input aria-label="part" {@attach main.part} />
 <p>Some text on the page</p>
 <output>{closed}</output>
 <p id="error">{error}</p>

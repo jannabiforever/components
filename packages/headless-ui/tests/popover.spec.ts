@@ -90,6 +90,14 @@ test.describe('a click outside', () => {
 		await page.keyboard.press('Escape');
 		await expect(main(page)).toBeHidden();
 	});
+	test('is not one on a part', async ({ page }) => {
+		await open(page);
+		await page.getByLabel('part').click();
+		await page.waitForTimeout(100);
+		await expect(main(page)).toBeVisible();
+		await page.getByLabel('outside').click();
+		await expect(main(page)).toBeHidden();
+	});
 	test('is not a drag that starts inside', async ({ page }) => {
 		await open(page);
 		await page.getByText('Some text inside').hover();
