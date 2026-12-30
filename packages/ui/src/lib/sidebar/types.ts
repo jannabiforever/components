@@ -70,6 +70,8 @@ export type SidebarMenuVariant = 'default' | 'outline';
 type Look = {
 	size?: SidebarMenuSize | undefined;
 	variant?: SidebarMenuVariant | undefined;
+	/** Shown beside the row while only its icon is. Without it, nothing says what the icon means. */
+	tooltip?: string | undefined;
 };
 
 /** Put an icon first and the text in a `<span>`. The strip of icons then shows only the icon. */

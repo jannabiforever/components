@@ -48,6 +48,33 @@ test.describe('on a wide screen', () => {
 		await expect(panel(page).getByRole('link', { name: 'Theming' })).toHaveCount(0);
 	});
 
+	test('icons have tooltips on the free side, and rows with text do not', async ({ page }) => {
+		await page.getByRole('combobox', { name: /^Collapse/ }).selectOption('icon');
+		const link = panel(page).getByRole('link', { name: 'Search' });
+		const tip = page.locator('[role="tooltip"]:popover-open');
+		await link.hover();
+		await expect(page.getByRole('tooltip', { includeHidden: true })).toHaveCount(0);
+		await trigger(page).click();
+		await settled(page);
+		for (const side of ['left', 'right'] as const) {
+			await page.getByRole('combobox', { name: /^Side/ }).selectOption(side);
+			await settled(page);
+			await link.hover();
+			await expect(tip).toHaveText('Search');
+			const [row, box] = [(await link.boundingBox())!, (await tip.boundingBox())!];
+			expect(box.x > row.x, side).toBe(side === 'left');
+			await page.mouse.move(500, 5);
+			await expect(tip).toHaveCount(0);
+		}
+		// Keyboard focus shows it too, and it goes away with the strip of icons.
+		await panel(page).getByRole('button', { name: 'Acme Inc' }).focus();
+		await page.keyboard.press('Tab');
+		await expect(tip).toHaveText('Search');
+		await page.keyboard.press('ControlOrMeta+b');
+		await expect(state(page)).toHaveText('wide expanded');
+		await expect(tip).toHaveCount(0);
+	});
+
 	test('the rail toggles it, and Tab skips it', async ({ page }) => {
 		const rail = page.locator('button[title="Toggle sidebar"]');
 		await expect(rail).toHaveAttribute('tabindex', '-1');

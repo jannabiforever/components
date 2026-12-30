@@ -5,6 +5,7 @@ The sidebar: beside the page on a wide screen, and a sheet over it on a narrow o
 <script lang="ts">
 	import { use } from '@jannabiforever/headless-ui/sidebar';
 	import * as Sheet from '../sheet/index.js';
+	import { setRoot } from './root.js';
 	import styles from './sidebar.module.css';
 	import type { SidebarRootProps } from './types.js';
 
@@ -19,6 +20,15 @@ The sidebar: beside the page on a wide screen, and a sheet over it on a narrow o
 		children: body
 	}: SidebarRootProps = $props();
 	const sidebar = use();
+
+	setRoot({
+		get side() {
+			return side;
+		},
+		get icons() {
+			return sidebar.collapse === 'icon' && sidebar.state.view === 'collapsed';
+		}
+	});
 </script>
 
 {#if sidebar.state.screen === 'wide'}

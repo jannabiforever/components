@@ -23,7 +23,7 @@
 	<Sidebar.Header>
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
-				<Sidebar.MenuButton size="lg">
+				<Sidebar.MenuButton size="lg" tooltip="Acme Inc">
 					<Icon name="chevrons-up-down" /><span>Acme Inc</span>
 				</Sidebar.MenuButton>
 			</Sidebar.MenuItem>
@@ -34,14 +34,14 @@
 			<Sidebar.Menu>
 				{#each pages as page (page.hash)}
 					<Sidebar.MenuItem>
-						<Sidebar.MenuLink href={page.hash} current={current === page.hash}>
+						<Sidebar.MenuLink href={page.hash} current={current === page.hash} tooltip={page.name}>
 							<Icon name={page.icon} /><span>{page.name}</span>
 						</Sidebar.MenuLink>
 						{#if page.name === 'Calendar'}<Sidebar.MenuBadge>24</Sidebar.MenuBadge>{/if}
 					</Sidebar.MenuItem>
 				{/each}
 				<Sidebar.MenuItem>
-					<Sidebar.MenuButton {...docs.trigger}>
+					<Sidebar.MenuButton {...docs.trigger} tooltip="Documentation">
 						<Icon name="chevron-down" /><span>Documentation</span>
 					</Sidebar.MenuButton>
 					<CollapsibleContent of={docs}>
@@ -63,7 +63,7 @@
 			{/snippet}
 			<Sidebar.Menu>
 				<Sidebar.MenuItem>
-					<Sidebar.MenuLink href="#design">
+					<Sidebar.MenuLink href="#design" tooltip="Design engineering">
 						<Icon name="dot" /><span>Design engineering with a very long name</span>
 					</Sidebar.MenuLink>
 					<Sidebar.MenuAction label="More about Design engineering" appear="hover">
@@ -76,7 +76,7 @@
 	<Sidebar.Footer>
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
-				<Sidebar.MenuButton><Icon name="check" /><span>Jungin</span></Sidebar.MenuButton>
+				<Sidebar.MenuButton tooltip="Jungin"><Icon name="check" /><span>Jungin</span></Sidebar.MenuButton>
 			</Sidebar.MenuItem>
 		</Sidebar.Menu>
 	</Sidebar.Footer>
