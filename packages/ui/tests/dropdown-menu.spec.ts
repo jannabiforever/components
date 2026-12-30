@@ -152,6 +152,17 @@ test.describe('dropdown menu', () => {
 		if (browserName !== 'webkit') await expect(trigger(page, 'View')).toBeFocused();
 	});
 
+	test('pressing the trigger leaves focus in the menu until the click', async ({ page }) => {
+		await trigger(page).click();
+		await expect(menus(page)).toBeFocused();
+		await trigger(page).hover();
+		await page.mouse.down();
+		await expect(menus(page)).toBeFocused();
+		await page.mouse.up();
+		await expect(menus(page)).toHaveCount(0);
+		await expect(trigger(page)).toBeFocused();
+	});
+
 	test('a link item navigates', async ({ page }) => {
 		await trigger(page).click();
 		await item(page, 'Icons').click();
@@ -191,7 +202,8 @@ test.describe('dropdown menu', () => {
 
 		await trigger(page, 'View').click();
 		await page.getByRole('button', { name: 'Outside' }).click();
-		await expect(page.getByRole('button', { name: 'Outside 1' })).toBeFocused();
+		// Not its focus: Safari on a Mac does not focus a clicked button.
+		await expect(page.getByRole('button', { name: 'Outside 1' })).toBeVisible();
 		await expect(menus(page)).toHaveCount(0);
 	});
 
@@ -202,6 +214,20 @@ test.describe('dropdown menu', () => {
 		await expect(menus(page).nth(1)).toHaveAttribute('data-side', 'left');
 		await page.keyboard.press('ArrowRight');
 		await expect(item(page, 'اثنان')).toBeFocused();
+	});
+
+	test('it stays on screen when neither side has room', async ({ page }) => {
+		await page.setViewportSize({ width: 500, height: 380 });
+		await trigger(page).click();
+		const box = (await menus(page).boundingBox())!;
+		expect(box.height).toBeLessThan(380);
+		expect(box.y).toBeGreaterThanOrEqual(0);
+		await expect
+			.poll(async () => {
+				const { y, height } = (await menus(page).boundingBox())!;
+				return y + height;
+			})
+			.toBeLessThanOrEqual(380.5);
 	});
 
 	test('it stays on screen', async ({ page }) => {
@@ -223,7 +249,8 @@ test.describe('between dialogs', () => {
 	for (const menu of ['stop', 'continue']) {
 		test(`Escape follows the shared rules: ${menu}`, async ({ page }) => {
 			await page.goto(`/dropdown-menu/in-dialog?menu=${menu}`, { waitUntil: 'networkidle' });
-			await page.getByRole('button', { name: 'Open outer' }).click();
+			// With a key, because Safari on a Mac does not focus a clicked button to go back to.
+			await page.getByRole('button', { name: 'Open outer' }).press('Enter');
 			await trigger(page, 'Actions').click();
 			await expect(item(page, 'Copy')).toBeVisible();
 			await page.keyboard.press('Escape');
