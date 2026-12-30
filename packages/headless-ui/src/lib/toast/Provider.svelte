@@ -60,7 +60,7 @@
 			region.addEventListener('pointerleave', () => toasts.onpointer(false), { signal });
 			region.addEventListener('focusin', (event) => toasts.onfocusin(event), { signal });
 			region.addEventListener('focusout', () => toasts.onfocusout(), { signal });
-			const heedPresses = toasts.ignorePresses(region);
+			const heedPresses = toasts.ignorePressesOn(region);
 			return () => {
 				off.abort();
 				heedPresses();

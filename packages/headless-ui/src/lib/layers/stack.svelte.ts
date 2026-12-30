@@ -76,7 +76,7 @@ export class LayerStack {
 	 * Makes a press on this element neither inside nor outside any layer, such as on a toast above
 	 * them. If either end of a press is on it, that press closes nothing. Returns how to undo it.
 	 */
-	ignorePresses(element: Element) {
+	ignorePressesOn(element: Element) {
 		this.#ignored.add(element);
 		return () => void this.#ignored.delete(element);
 	}

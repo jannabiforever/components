@@ -240,8 +240,8 @@ export class Toasts implements Toaster {
 	}
 
 	/** So that using a toast does not close the popovers under it. */
-	ignorePresses(region: HTMLElement) {
-		return this.#stack.ignorePresses(region);
+	ignorePressesOn(region: HTMLElement) {
+		return this.#stack.ignorePressesOn(region);
 	}
 
 	#place(home: HTMLElement) {
