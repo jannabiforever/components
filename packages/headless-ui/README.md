@@ -44,6 +44,8 @@ In `onpressstart`, checking `input` narrows `event`, so `'keyboard'` gives a `Ke
 
 `press` adds no role, focus or `disabled` attribute, so its `disabled` option only stops presses. Set the native `disabled` as well to stop a submit. Use a native `<button>` where you can. Needs Svelte 5.32.2 or later.
 
+[RULES.md](RULES.md) shows every transition, and which steps the browser takes on its own.
+
 ### Action types
 
 `ActionProps`, `Press`, `PressStart` and `PressEnd` type these handlers in your own components. `HoverStart` and `HoverEnd` are types only: nothing reports hover yet.
@@ -66,4 +68,5 @@ pnpm check                              # types, including the type tests in *.t
 pnpm exec playwright install            # once, before the first test run
 pnpm test                               # behaviour in Chromium, Firefox and WebKit
 pnpm test --project=chromium            # one browser
+pnpm rules                              # rewrite RULES.md after changing a rule
 ```
