@@ -40,3 +40,32 @@ test('fits a small screen and scrolls when it is too tall', async ({ page }) => 
 	expect(box!.width).toBeLessThanOrEqual(290);
 	expect(box!.height).toBeLessThanOrEqual(170);
 });
+
+test('fades out, and not at all with reduced motion', async ({ page, browserName }) => {
+	const opacityAfterEscape = async () => {
+		await expect(page.getByRole('dialog')).toHaveCSS('opacity', '1');
+		return page.evaluate(async () => {
+			const dialog = document.querySelector('dialog')!;
+			dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+			await new Promise((resolve) => setTimeout(resolve, 60));
+			return dialog.isConnected && dialog.checkVisibility()
+				? Number(getComputedStyle(dialog).opacity)
+				: null;
+		});
+	};
+	// Slower than usual, so that a busy computer still sees it halfway.
+	await page.addStyleTag({ content: '@media not (prefers-reduced-motion) { :root { --ui-duration: 1s } }' });
+	const leaving = await opacityAfterEscape();
+	if (browserName === 'chromium') {
+		expect(leaving).toBeGreaterThan(0);
+		expect(leaving).toBeLessThan(1);
+	} else {
+		// Firefox and WebKit do not hold `display` for a transition out, so it goes at once.
+		expect(leaving).toBeNull();
+	}
+	await expect(page.locator('dialog')).toHaveCount(0);
+
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.getByRole('button', { name: 'Rename' }).click();
+	expect(await opacityAfterEscape()).toBeNull();
+});
