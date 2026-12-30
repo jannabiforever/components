@@ -1,5 +1,6 @@
 <script lang="ts" generics="Data, Result">
 	import type { Snippet } from 'svelte';
+	import { provideOwner } from '../layers/stack.svelte.js';
 	import {
 		setContentDialog,
 		type DialogAttributes,
@@ -18,6 +19,7 @@
 	// A derived, so that another dialog opening or closing does not show this one again.
 	const current = $derived(of.current);
 
+	provideOwner(() => of.current);
 	$effect(() => of.mount(() => attributes));
 	// svelte-ignore state_referenced_locally
 	setContentDialog(of);
