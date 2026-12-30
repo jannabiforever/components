@@ -4,8 +4,9 @@ import type { DialogHandle } from '../dialog/dialog.svelte.js';
 import type Content from './Content.svelte';
 import type { DragMachine } from './drag-machine.js';
 import type { SnapPoint } from './gesture.js';
+import type { SnapPoints } from './types.js';
 
-type Props<Points extends readonly [SnapPoint, ...SnapPoint[]]> = ComponentProps<
+type Props<Points extends SnapPoints> = ComponentProps<
 	typeof Content<string, boolean, Points>
 >;
 declare const of: DialogHandle<string, boolean>;

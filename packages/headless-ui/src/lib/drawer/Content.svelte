@@ -1,12 +1,10 @@
 <script
 	lang="ts"
-	generics="Data, Result, const Points extends readonly [SnapPoint, ...SnapPoint[]] = readonly ['full']"
+	generics="Data, Result, const Points extends SnapPoints = readonly ['full']"
 >
-	import type { Snippet } from 'svelte';
 	import DialogContent from '../dialog/Content.svelte';
-	import type { DialogAttributes, DialogHandle } from '../dialog/dialog.svelte.js';
 	import { Drawer, setDrawer } from './drawer.svelte.js';
-	import type { CloseOrStay, Side, SnapPoint } from './gesture.js';
+	import type { DrawerContentProps, SnapPoints } from './types.js';
 
 	let {
 		of,
@@ -18,21 +16,7 @@
 		style,
 		children,
 		...attributes
-	}: DialogAttributes & {
-		/** From `Dialog.use()`. A `Dialog.Content` could show the same one. */
-		of: DialogHandle<Data, Result>;
-		/** The edge of the screen it is attached to. */
-		side: Side;
-		/** What swiping it off the screen does. */
-		swipe: CloseOrStay;
-		/** What a click outside it does. */
-		outside: CloseOrStay;
-		/** Where it can rest, from smallest to largest. Without this it always shows in full. */
-		snapPoints?: Points | undefined;
-		/** Where it rests now. Closing clears it, and `undefined` means the first snap point. */
-		snap?: Points[number] | undefined;
-		children: Snippet<[data: Data, close: (result: Result) => void]>;
-	} = $props();
+	}: DrawerContentProps<Data, Result, Points> = $props();
 
 	type Snap = Points[number] | 'full';
 	const points = $derived<readonly [Snap, ...Snap[]]>(snapPoints ?? ['full']);
