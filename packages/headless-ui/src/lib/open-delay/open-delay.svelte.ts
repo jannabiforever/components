@@ -76,6 +76,8 @@ class OpenDelay {
 				onfocusvisiblestart: ({ event }) => {
 					// A key after a mouse click can make old focus visible. Nobody moved here just now.
 					if (event?.type === 'keydown') return;
+					// A dialog or popover that closed gave it back. Nobody came to see this one.
+					if (event instanceof FocusEvent && isInClosedLayer(event.relatedTarget)) return;
 					this.#lastTrigger = node;
 					this.#hold(focused, 'now');
 				},
@@ -161,6 +163,10 @@ class OpenDelay {
 
 /** Everything open on the page, latest last. Only events fill it, so it stays empty on a server. */
 const showing: OpenDelay[] = [];
+
+const isInClosedLayer = (from: EventTarget | null) =>
+	from instanceof Element &&
+	from.closest('dialog:not([open]), [popover]:not(:popover-open)') !== null;
 
 const openModals = () => [...document.querySelectorAll(':modal')];
 
