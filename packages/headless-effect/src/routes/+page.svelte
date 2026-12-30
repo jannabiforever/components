@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { ComponentProps } from 'svelte';
+	import type { WhilePending } from '#lib';
 	import SaveButton from './SaveButton.svelte';
 
 	const modes: ComponentProps<typeof SaveButton>['mode'][] = [
@@ -12,6 +13,7 @@
 		'slow cleanup'
 	];
 	let mode = $state(modes[0]!);
+	let whilePending: WhilePending = $state('ignore');
 	let shown = $state(true);
 	let lines: string[] = $state([]);
 </script>
@@ -20,7 +22,9 @@
 <p>Press Save, then press it again, cancel it or hide it while it is saving.</p>
 
 {#if shown}
-	<SaveButton {mode} log={(line) => lines.push(line)} />
+	{#key whilePending}
+		<SaveButton {mode} {whilePending} log={(line) => lines.push(line)} />
+	{/key}
 {/if}
 
 <p>
@@ -28,6 +32,13 @@
 		Request
 		<select bind:value={mode}>
 			{#each modes as name (name)}<option>{name}</option>{/each}
+		</select>
+	</label>
+	<label>
+		While pending
+		<select bind:value={whilePending}>
+			<option>ignore</option>
+			<option>restart</option>
 		</select>
 	</label>
 	<label><input type="checkbox" bind:checked={shown} /> Show button</label>

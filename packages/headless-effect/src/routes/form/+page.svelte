@@ -7,13 +7,15 @@
 	let submits = $state(0);
 	let runs = $state(0);
 
-	const send = effectPress((press) =>
-		Effect.gen(function* () {
-			if (prevent) press.event.preventDefault();
-			runs++;
-			yield* Effect.sleep(400);
-		})
-	);
+	const send = effectPress({
+		whilePending: 'ignore',
+		run: (press) =>
+			Effect.gen(function* () {
+				if (prevent) press.event.preventDefault();
+				runs++;
+				yield* Effect.sleep(400);
+			})
+	});
 </script>
 
 <h1>effectPress in a form</h1>

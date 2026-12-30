@@ -80,6 +80,56 @@ test('uninterruptible work outlives the component', async ({ page }) => {
 	await expectFinalLog(page, ['started', 'saved']);
 });
 
+test.describe('restart', () => {
+	test.beforeEach(({ page }) => page.getByLabel('While pending').selectOption('restart'));
+
+	test('interrupts the earlier Effect, then runs only the latest', async ({ page }) => {
+		await save(page).click();
+		await save(page).click();
+		await save(page).click();
+		await expectPending(page, true);
+		await expectFinalLog(page, [
+			'started',
+			'interrupted',
+			'started',
+			'interrupted',
+			'started',
+			'saved'
+		]);
+		await expectPending(page, false);
+	});
+
+	test('does not wait for the earlier cleanup, but stays pending for it', async ({ page }) => {
+		await choose(page, 'slow cleanup');
+		await save(page).click();
+		await choose(page, 'instant');
+		await save(page).click();
+		await expect(page.getByRole('listitem')).toHaveText(['started', 'started', 'saved']);
+		await expectPending(page, true);
+		await expectFinalLog(page, ['started', 'started', 'saved', 'interrupted']);
+		await expectPending(page, false);
+	});
+
+	test('an uninterruptible Effect keeps running next to the new one', async ({ page }) => {
+		await choose(page, 'uninterruptible');
+		await save(page).click();
+		await save(page).click();
+		await expectFinalLog(page, ['started', 'started', 'saved', 'saved']);
+		await expectPending(page, false);
+	});
+
+	test('cancel and destroying the component interrupt the latest', async ({ page }) => {
+		await save(page).click();
+		await save(page).click();
+		await cancel(page).click();
+		await expectFinalLog(page, ['started', 'interrupted', 'started', 'interrupted']);
+		await save(page).click();
+		await page.getByLabel('Show button').uncheck();
+		await page.waitForTimeout(600);
+		await expect(page.getByRole('listitem').last()).toHaveText('interrupted');
+	});
+});
+
 for (const [mode, message] of [
 	['bug', 'bug in the Effect'],
 	['throw', 'bug in the handler']

@@ -1,5 +1,5 @@
 import type { Press } from '@jannabiforever/headless-ui';
-import { Cause, Effect } from 'effect';
+import { Cause, Effect, type Fiber } from 'effect';
 
 /**
  * Handles a press by describing the work as an Effect.
@@ -11,18 +11,34 @@ export type EffectPressHandler<Target extends Element = Element> = (
 	press: Press<Target>
 ) => Effect.Effect<unknown, never, never>;
 
+/**
+ * What a press does while an earlier one is still running.
+ *
+ * - `'ignore'` drops the new press. For work that must not run twice, such as saving.
+ * - `'restart'` interrupts the earlier Effect and starts again. For work where only the latest
+ *   counts, such as refreshing. The new Effect does not wait for the earlier one's cleanup, and an
+ *   uninterruptible one keeps running next to it.
+ */
+export type WhilePending = 'ignore' | 'restart';
+
+export interface EffectPressOptions<Target extends Element = Element> {
+	/** Has no default, so that every use says what a second press does. */
+	readonly whilePending: WhilePending;
+	readonly run: EffectPressHandler<Target>;
+}
+
 export interface EffectPress<Target extends Element = Element> {
-	/** True from the press until the Effect has finished, including its cleanup. Reactive. */
+	/** True from the press until every Effect has finished, including its cleanup. Reactive. */
 	readonly pending: boolean;
-	/** Pass this on as `onpress`, to `press` from headless-ui or to a component. Presses made while `pending` are ignored. */
+	/** Pass this on as `onpress`, to `press` from headless-ui or to a component. */
 	readonly onpress: (press: Press<Target>) => void;
-	/** Interrupts the running Effect, if there is one. */
+	/** Interrupts whatever is running. */
 	readonly cancel: () => void;
 }
 
 /**
- * Runs an Effect on each press, one at a time, and interrupts it when the component is destroyed.
- * Wrap work that must outlive the component in `Effect.uninterruptible`.
+ * Runs an Effect on each press, and interrupts it when the component is destroyed. Wrap work that
+ * must outlive the component in `Effect.uninterruptible`.
  *
  * To stop a native action, such as submitting a form, call `press.event.preventDefault()` before
  * the first asynchronous step. Presses ignored while that Effect runs are stopped too.
@@ -32,25 +48,28 @@ export interface EffectPress<Target extends Element = Element> {
  *
  * ```svelte
  * <script lang="ts">
- *   const save = effectPress(() =>
- *     saveDraft.pipe(Effect.catchTag('Offline', () => showOfflineNotice))
- *   );
+ *   const save = effectPress({
+ *     whilePending: 'ignore',
+ *     run: () => saveDraft.pipe(Effect.catchTag('Offline', () => showOfflineNotice))
+ *   });
  * </script>
  *
  * <button {@attach press(() => ({ onpress: save.onpress }))} aria-busy={save.pending}>Save</button>
  * ```
  */
-export function effectPress<Target extends Element = Element>(
-	handler: EffectPressHandler<Target>
-): EffectPress<Target> {
-	let pending = $state(false);
+export function effectPress<Target extends Element = Element>({
+	whilePending,
+	run
+}: EffectPressOptions<Target>): EffectPress<Target> {
+	/** Runs that have not finished. More than one while a restarted run cleans up. */
+	let unfinished = $state(0);
+	const fibers = new Set<Fiber.Fiber<unknown>>();
 	let destroyed = false;
 	/** Whether the running press stopped the native action, such as submitting a form. */
 	let prevented = false;
-	let interrupt: (() => void) | undefined;
 
 	function cancel() {
-		interrupt?.();
+		for (const fiber of fibers) fiber.interruptUnsafe();
 	}
 
 	$effect(() => () => {
@@ -60,30 +79,33 @@ export function effectPress<Target extends Element = Element>(
 
 	return {
 		get pending() {
-			return pending;
+			return unfinished > 0;
 		},
 		cancel,
 		onpress(press) {
-			if (pending || destroyed) {
-				// An ignored press must not submit the form that the running one stopped.
-				if (pending && prevented) press.event.preventDefault();
-				return;
-			}
-			// Set before running, because the Effect may finish synchronously.
-			pending = true;
-			// `suspend` turns a throw in `handler` itself into a defect.
-			interrupt = Effect.runCallback(
-				Effect.suspend(() => handler(press)),
-				{
-					onExit(exit) {
-						pending = false;
-						if (exit._tag === 'Failure' && !Cause.hasInterruptsOnly(exit.cause)) {
-							reportError(Cause.squash(exit.cause));
-						}
-					}
+			if (destroyed) return;
+			if (unfinished > 0) {
+				if (whilePending === 'ignore') {
+					// An ignored press must not submit the form that the running one stopped.
+					if (prevented) press.event.preventDefault();
+					return;
 				}
-			);
+				cancel();
+			}
+
+			// Counted before running, because the Effect may finish synchronously.
+			unfinished++;
+			// `suspend` turns a throw in `run` itself into a defect.
+			const fiber = Effect.runFork(Effect.suspend(() => run(press)));
 			prevented = press.event.defaultPrevented;
+			fibers.add(fiber);
+			fiber.addObserver((exit) => {
+				fibers.delete(fiber);
+				unfinished--;
+				if (exit._tag === 'Failure' && !Cause.hasInterruptsOnly(exit.cause)) {
+					reportError(Cause.squash(exit.cause));
+				}
+			});
 		}
 	};
 }
