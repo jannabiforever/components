@@ -4,7 +4,6 @@ import type { ActionProps } from './actions.js';
 import {
 	createPressMachine,
 	nextPress,
-	type CancelCause,
 	type ClickCause,
 	type PressSignal,
 	type PressState
@@ -121,8 +120,20 @@ export function press<Target extends HTMLElement>(
 		function listenForEnd() {
 			const controller = new AbortController();
 			const on = { capture: true, signal: controller.signal };
-			const cancel = (cause: CancelCause, event: Event) =>
-				send({ type: 'cancel', cause, event });
+
+			/** The cause is made from the event name, so the two cannot disagree. */
+			function cancelOn<Type extends 'pointercancel' | 'contextmenu' | 'dragstart' | 'blur'>(
+				type: Type,
+				applies: (event: WindowEventMap[Type]) => boolean = () => true
+			) {
+				view.addEventListener(
+					type,
+					(event) => {
+						if (applies(event)) send({ type: 'cancel', cause: `browser:${type}`, event });
+					},
+					on
+				);
+			}
 
 			view.addEventListener(
 				'pointerup',
@@ -131,13 +142,7 @@ export function press<Target extends HTMLElement>(
 				},
 				on
 			);
-			view.addEventListener(
-				'pointercancel',
-				(event) => {
-					if (isHeldPointer(event)) cancel('browser:pointercancel', event);
-				},
-				on
-			);
+			cancelOn('pointercancel', isHeldPointer);
 			view.addEventListener(
 				'keyup',
 				(event) => {
@@ -147,29 +152,25 @@ export function press<Target extends HTMLElement>(
 						if (!keysOf(element).native) makeClick('press:key');
 					} else if (event.key === 'Meta') {
 						// macOS sends no keyup for a key released while Command is down.
-						cancel('browser:no-keyup', event);
+						send({ type: 'cancel', cause: 'browser:no-keyup', event });
 					}
 				},
 				on
 			);
 			view.addEventListener(
 				'contextmenu',
-				(event) => {
+				() => {
 					if ('pointerId' in state) blockClickOnRelease(state.pointerId);
-					cancel('browser:contextmenu', event);
 				},
 				on
 			);
+			cancelOn('contextmenu');
 			// Safari sends no pointercancel when a drag starts.
-			view.addEventListener('dragstart', (event) => cancel('browser:dragstart', event), on);
-			view.addEventListener(
-				'blur',
-				(event) => {
-					const lostKeyFocus = state.name === 'keyheld' && event.target === element;
-					if (event.target === view || lostKeyFocus) cancel('browser:blur', event);
-				},
-				on
-			);
+			cancelOn('dragstart');
+			cancelOn('blur', (event) => {
+				const lostKeyFocus = state.name === 'keyheld' && event.target === element;
+				return event.target === view || lostKeyFocus;
+			});
 			return controller;
 		}
 
