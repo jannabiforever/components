@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openLayers } from './layer-harness.js';
 import type { EscapeRules, LayerKind } from '../src/lib/layer-model.js';
 
 // To cover a new kind of layer, add it to `LayerKind` and here, and give `Level.svelte` a button.
@@ -88,3 +89,11 @@ async function holdEscape(page: Page) {
 	for (let i = 0; i < 5; i++) await page.keyboard.down('Escape');
 	await page.keyboard.up('Escape');
 }
+
+test('the browser by itself closes one layer after another while Escape is held', async ({ page }) => {
+	const layers = await openLayers(page);
+	await layers.build({ under: ['dialog', 'dialog'], focus: 'dialog', over: [] });
+	await holdEscape(page);
+	await page.waitForTimeout(100);
+	expect(await layers.read()).toBe('page*');
+});
