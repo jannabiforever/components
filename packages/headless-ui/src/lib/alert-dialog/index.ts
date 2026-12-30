@@ -3,4 +3,4 @@ export { default as Title } from './Title.svelte';
 export { default as Description } from './Description.svelte';
 export { default as Cancel } from './Cancel.svelte';
 export { default as Action } from './Action.svelte';
-export { useAlertDialog as use, type AlertAnswer } from './alert-dialog.svelte.js';
+export { useAlertDialog as use, type AlertAnswer, type AlertDialogHandle } from './alert-dialog.svelte.js';
