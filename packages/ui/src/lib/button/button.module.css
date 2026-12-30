@@ -1,0 +1,167 @@
+/* A CSS module, because scoped styles reach neither the element inside the headless Button nor a
+   second component. Button, IconButton and LinkButton all use it. `:where` keeps every rule as weak as one class, so
+   a class of your own can override it. */
+.button {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	gap: calc(var(--ui-space) * 2);
+	box-sizing: border-box;
+	block-size: var(--ui-control-md);
+	margin: 0;
+	padding: 0 calc(var(--ui-space) * 4);
+	/* Always there, so that the edge shows in high contrast mode. */
+	border: 1px solid transparent;
+	border-radius: var(--ui-radius-md);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: var(--ui-text-sm);
+	font-weight: 500;
+	line-height: 1.25rem;
+	text-decoration: none;
+	white-space: nowrap;
+	/* A long press on iOS would select the text. */
+	-webkit-user-select: none;
+	user-select: none;
+	touch-action: manipulation;
+	transition:
+		background-color var(--ui-duration) var(--ui-ease),
+		color var(--ui-duration) var(--ui-ease),
+		border-color var(--ui-duration) var(--ui-ease);
+}
+
+.button:where(:focus-visible) {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 2px;
+}
+
+.button:where(:disabled) {
+	opacity: 0.5;
+}
+
+/* Links have no `data-pressed`, so they use the browser's own state. */
+.button:where([data-pressed]:not([data-variant='link']), a:active:not([data-variant='link'])) {
+	translate: 0 1px;
+}
+
+.button:where([aria-invalid='true']) {
+	border-color: var(--ui-destructive);
+}
+
+/* Variants. The hover look is for devices that can hover, or it would stick after a tap. */
+.button:where([data-variant='default']) {
+	background: var(--ui-primary);
+	color: var(--ui-primary-foreground);
+}
+
+.button:where([data-variant='destructive']) {
+	background: var(--ui-destructive);
+	color: var(--ui-destructive-foreground);
+}
+
+.button:where([data-variant='secondary']) {
+	background: var(--ui-secondary);
+	color: var(--ui-secondary-foreground);
+}
+
+.button:where([data-variant='outline']) {
+	border-color: var(--ui-input);
+	background: var(--ui-background);
+}
+
+.button:where([data-variant='link']) {
+	color: var(--ui-primary);
+	text-underline-offset: 0.25em;
+}
+
+.button:where([data-variant='outline'], [data-variant='ghost']):where([aria-expanded='true']) {
+	background: var(--ui-accent);
+	color: var(--ui-accent-foreground);
+}
+
+@media (hover: hover) {
+	.button:where([data-variant='default']:hover:not(:disabled)) {
+		background: color-mix(in oklab, var(--ui-primary) 90%, transparent);
+	}
+
+	.button:where([data-variant='destructive']:hover:not(:disabled)) {
+		background: color-mix(in oklab, var(--ui-destructive) 90%, transparent);
+	}
+
+	.button:where([data-variant='secondary']:hover:not(:disabled)) {
+		background: color-mix(in oklab, var(--ui-secondary) 80%, transparent);
+	}
+
+	.button:where([data-variant='outline'], [data-variant='ghost']):where(:hover:not(:disabled)) {
+		background: var(--ui-accent);
+		color: var(--ui-accent-foreground);
+	}
+
+	.button:where([data-variant='link']:hover:not(:disabled)) {
+		text-decoration: underline;
+	}
+}
+
+/* Sizes */
+.button:where([data-size='xs']) {
+	gap: var(--ui-space);
+	block-size: calc(var(--ui-space) * 6);
+	padding-inline: calc(var(--ui-space) * 2);
+	font-size: var(--ui-text-xs);
+}
+
+.button:where([data-size='sm']) {
+	gap: calc(var(--ui-space) * 1.5);
+	block-size: var(--ui-control-sm);
+	padding-inline: calc(var(--ui-space) * 3);
+}
+
+.button:where([data-size='lg']) {
+	block-size: var(--ui-control-lg);
+	padding-inline: calc(var(--ui-space) * 6);
+}
+
+.button:where([data-icon-only]) {
+	aspect-ratio: 1;
+	padding: 0;
+}
+
+/* Icons */
+.button :where(svg) {
+	flex-shrink: 0;
+	inline-size: 1em;
+	block-size: 1em;
+	font-size: var(--ui-text-md);
+	pointer-events: none;
+}
+
+.button:where([data-size='xs']) :where(svg) {
+	font-size: var(--ui-text-xs);
+}
+
+/* An icon looks lighter than text, so the side it is on needs less space. */
+.button:where(:has(> [data-icon='inline-start'])) {
+	padding-inline-start: calc(var(--ui-space) * 2.5);
+}
+
+.button:where(:has(> [data-icon='inline-end'])) {
+	padding-inline-end: calc(var(--ui-space) * 2.5);
+}
+
+.button:where([data-size='xs']:has(> [data-icon='inline-start'])) {
+	padding-inline-start: calc(var(--ui-space) * 1.5);
+}
+
+.button:where([data-size='xs']:has(> [data-icon='inline-end'])) {
+	padding-inline-end: calc(var(--ui-space) * 1.5);
+}
+
+.button:where([data-size='lg']:has(> [data-icon='inline-start'])) {
+	padding-inline-start: calc(var(--ui-space) * 4);
+}
+
+.button:where([data-size='lg']:has(> [data-icon='inline-end'])) {
+	padding-inline-end: calc(var(--ui-space) * 4);
+}
