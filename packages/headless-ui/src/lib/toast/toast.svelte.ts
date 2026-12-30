@@ -239,6 +239,11 @@ export class Toasts implements Toaster {
 		return () => this.region?.remove();
 	}
 
+	/** So that using a toast does not close the popovers under it. */
+	ignorePresses(region: HTMLElement) {
+		return this.#stack.ignorePresses(region);
+	}
+
 	#place(home: HTMLElement) {
 		const { region } = this;
 		if (!region) return;

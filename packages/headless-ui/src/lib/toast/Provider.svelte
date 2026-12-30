@@ -60,7 +60,11 @@
 			region.addEventListener('pointerleave', () => toasts.onpointer(false), { signal });
 			region.addEventListener('focusin', (event) => toasts.onfocusin(event), { signal });
 			region.addEventListener('focusout', () => toasts.onfocusout(), { signal });
-			return () => off.abort();
+			const heedPresses = toasts.ignorePresses(region);
+			return () => {
+				off.abort();
+				heedPresses();
+			};
 		}}
 	>
 		{#each ['polite', 'assertive'] as const as level (level)}

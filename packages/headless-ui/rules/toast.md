@@ -39,6 +39,10 @@ Without a toast on screen the hotkey does nothing.
 
 If that element is gone, focus is on the page.
 
+## Presses
+
+A press that starts or ends on a toast is neither inside nor outside any popover or dialog, so it closes none of them.
+
 ## Announcements
 
 | Kind | Live region |

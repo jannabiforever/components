@@ -1,10 +1,13 @@
 <script lang="ts">
 	import * as Dialog from '#lib/dialog/index.js';
+	import * as Popover from '#lib/popover/index.js';
 	import * as Toast from '#lib/toast/index.js';
 
 	const toast = Toast.use();
 	const lower = Dialog.use();
 	const upper = Dialog.use();
+	const onPage = Popover.use({ outsideClick: 'close', focusOnOpen: 'stay' });
+	const inDialog = Popover.use({ outsideClick: 'close', focusOnOpen: 'stay' });
 	let count = 0;
 	let log = $state('');
 	let last: Toast.ToastHandle | undefined;
@@ -49,11 +52,24 @@
 	<input aria-label="text" />
 {/snippet}
 
+{#snippet popover(of: Popover.PopoverHandle, name: string)}
+	<button {@attach of.trigger}>{name}</button>
+	<Popover.Content {of} aria-label={name} class="popover">
+		{#snippet children()}
+			<input aria-label="in {name}" />
+			<button onclick={() => toast.show(undo())}>delete from {name}</button>
+			<button onclick={() => toast.show(undo(() => void upper.open()))}>ask from {name}</button>
+		{/snippet}
+	</Popover.Content>
+{/snippet}
+
 <p id="log">{log}</p>
 <div>{@render controls()}<button onclick={() => lower.open()}>open lower</button></div>
+{@render popover(onPage, 'page popover')}
 <Dialog.Content of={lower} aria-label="lower">
 	{#snippet children()}
 		{@render controls()}<button onclick={() => upper.open()}>open upper</button>
+		{@render popover(inDialog, 'dialog popover')}
 	{/snippet}
 </Dialog.Content>
 <Dialog.Content of={upper} aria-label="upper">

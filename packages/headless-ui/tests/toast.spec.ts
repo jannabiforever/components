@@ -279,3 +279,120 @@ test.describe('with a dialog open', () => {
 		await expect(page.locator('#after')).toBeVisible();
 	});
 });
+
+for (const where of ['page', 'dialog'] as const) {
+	test.describe(`with a popover open on the ${where}`, () => {
+		const name = `${where} popover`;
+		const popover = (page: Page) => page.getByRole('dialog', { name, exact: true });
+		const input = (page: Page) => page.getByRole('textbox', { name: `in ${name}` });
+
+		test.beforeEach(async ({ page }) => {
+			if (where === 'dialog') await button(page, 'open lower').click();
+			await button(page, name).click();
+			await expect(popover(page)).toBeVisible();
+			await input(page).focus();
+		});
+
+		test('its toasts are on top, and using them leaves it open', async ({ page, browserName }) => {
+			// Under the toasts as well, so that only the order decides which one is hit.
+			await page.addStyleTag({
+				content: '.popover { inset: 0 !important; width: 100vw; height: 100vh; margin: 0; }'
+			});
+			await button(page, `delete from ${name}`).click();
+			await input(page).focus();
+			await button(page, 'Undo').click();
+			await expect(page.locator('#log')).toHaveText('undo');
+			await expect(toasts(page)).toHaveCount(0);
+			await expect(popover(page)).toBeVisible();
+			// Safari does not focus a clicked button, so there is no focus to give back.
+			if (browserName !== 'webkit') await expect(input(page)).toBeFocused();
+
+			await button(page, `delete from ${name}`).click();
+			await toasts(page).getByText('Deleted').click();
+			await button(page, 'Close Deleted 2').click();
+			await expect(toasts(page)).toHaveCount(0);
+			await expect(popover(page)).toBeVisible();
+		});
+
+		test('a press with one end on a toast closes nothing, and one outside still does', async ({
+			page
+		}) => {
+			await button(page, `delete from ${name}`).click();
+			const box = (await toasts(page).boundingBox())!;
+			const outside = { x: 5, y: 400 };
+			const onToast = { x: box.x + 5, y: box.y + 5 };
+			for (const { from, to } of [
+				{ from: onToast, to: outside },
+				{ from: outside, to: onToast }
+			]) {
+				await page.mouse.move(from.x, from.y);
+				await page.mouse.down();
+				await page.mouse.move(to.x, to.y);
+				await page.mouse.up();
+				await expect(popover(page)).toBeVisible();
+			}
+			await page.mouse.click(outside.x, outside.y);
+			await expect(popover(page)).toBeHidden();
+			await expect(toasts(page)).toHaveCount(1);
+		});
+
+		test('the hotkey and Escape in a toast leave it open', async ({ page }) => {
+			await button(page, `delete from ${name}`).click();
+			await input(page).focus();
+			await page.keyboard.press('F8');
+			await focusIn(page, 'Deleted 1');
+			await expect(popover(page)).toBeVisible();
+			await page.keyboard.press('Escape');
+			await expect(input(page)).toBeFocused();
+			await expect(popover(page)).toBeVisible();
+			await page.keyboard.press('Escape');
+			await expect(popover(page)).toBeHidden();
+			await expect(toasts(page)).toHaveCount(1);
+		});
+
+		test('opened after a toast, it is still under it', async ({ page }) => {
+			await button(page, `delete from ${name}`).click();
+			await page.keyboard.press('Escape');
+			await expect(popover(page)).toBeHidden();
+			await page.addStyleTag({
+				content: '.popover { inset: 0 !important; width: 100vw; height: 100vh; margin: 0; }'
+			});
+			await button(page, name).click();
+			await expect(popover(page)).toBeVisible();
+			await button(page, 'Close Deleted 1').click();
+			await expect(toasts(page)).toHaveCount(0);
+			await expect(popover(page)).toBeVisible();
+		});
+
+		test('an action opens a dialog from where focus was before the toast', async ({
+			page,
+			browserName
+		}) => {
+			const ask = async () => {
+				await button(page, `ask from ${name}`).dispatchEvent('click');
+				await page.keyboard.press('F8');
+				await expect(toasts(page).first()).toBeFocused();
+				await tab(page, browserName);
+				await expect(button(page, 'Undo')).toBeFocused();
+				await page.keyboard.press('Enter');
+				await expect(button(page, 'in upper')).toBeFocused();
+			};
+			// From inside the popover: it stays under the dialog, and gets focus back.
+			await expect(toasts(page)).toHaveCount(0);
+			await ask();
+			await expect(popover(page)).toBeVisible();
+			await page.keyboard.press('Escape');
+			await expect(input(page)).toBeFocused();
+			await expect(popover(page)).toBeVisible();
+
+			// From below the popover: it closes, as for any dialog opened from there.
+			const below = where === 'page' ? page : page.getByRole('dialog', { name: 'lower' });
+			const text = below.getByRole('textbox', { name: 'text', exact: true });
+			await text.first().focus();
+			await ask();
+			await expect(popover(page)).toBeHidden();
+			await page.keyboard.press('Escape');
+			await expect(text.first()).toBeFocused();
+		});
+	});
+}
