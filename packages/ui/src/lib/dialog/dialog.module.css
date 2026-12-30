@@ -1,0 +1,88 @@
+/* A CSS module, because the headless parts render the elements, out of reach of scoped styles.
+   `:where` keeps every rule as weak as one class, so a class of your own can override it. */
+.dialog {
+	box-sizing: border-box;
+	width: calc(100% - var(--ui-space) * 8);
+	max-width: 32rem;
+	max-height: calc(100dvh - var(--ui-space) * 8);
+	overflow: auto;
+	padding: calc(var(--ui-space) * 6);
+	border: 1px solid var(--ui-border);
+	border-radius: var(--ui-radius-lg);
+	background: var(--ui-popover);
+	color: var(--ui-popover-foreground);
+	box-shadow: var(--ui-shadow-lg);
+	overflow-wrap: anywhere;
+	animation: enter var(--ui-duration) var(--ui-ease);
+}
+
+.dialog::backdrop {
+	background: var(--ui-overlay);
+	animation: fade var(--ui-duration) var(--ui-ease);
+}
+
+.title {
+	margin: 0;
+	font-size: var(--ui-text-lg);
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+/* Keeps a long title clear of the close button. */
+:where(.dialog:has(.corner)) .title {
+	padding-inline-end: calc(var(--ui-space) * 8);
+}
+
+.description {
+	margin: calc(var(--ui-space) * 2) 0 0;
+	color: var(--ui-muted-foreground);
+	font-size: var(--ui-text-sm);
+	line-height: 1.5;
+}
+
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: end;
+	gap: calc(var(--ui-space) * 2);
+	margin-block-start: calc(var(--ui-space) * 6);
+}
+
+.corner {
+	position: absolute;
+	inset-block-start: calc(var(--ui-space) * 4);
+	inset-inline-end: calc(var(--ui-space) * 4);
+	display: grid;
+	place-items: center;
+	width: var(--ui-control-sm);
+	height: var(--ui-control-sm);
+	padding: 0;
+	border: 0;
+	border-radius: var(--ui-radius-sm);
+	background: none;
+	color: var(--ui-muted-foreground);
+	font-size: var(--ui-text-md);
+}
+
+.corner:hover {
+	background: var(--ui-accent);
+	color: var(--ui-accent-foreground);
+}
+
+.corner:focus-visible {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 2px;
+}
+
+@keyframes enter {
+	from {
+		opacity: 0;
+		scale: 0.95;
+	}
+}
+
+@keyframes fade {
+	from {
+		opacity: 0;
+	}
+}
