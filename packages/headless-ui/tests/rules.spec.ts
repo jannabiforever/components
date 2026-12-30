@@ -128,7 +128,7 @@ function layerRules() {
 	return [
 		'## Layers',
 		'',
-		'A model of stacked dialogs and popovers. No component uses it yet. `tests/layer-model.spec.ts` checks it against browsers.',
+		'A model of stacked dialogs and popovers. `Dialog` asks it which layers Escape closes. `tests/layer-model.spec.ts` checks it against browsers.',
 		'',
 		'`*` marks the focused layer. Anything a rule does not mention stays as it is.',
 		'',

@@ -1,6 +1,6 @@
 /**
- * Every state that dialogs and popovers can be stacked in, and where focus is in it. This is a
- * model: no component uses it yet. `tests/layer-model.spec.ts` compares it with real browsers.
+ * Every state that dialogs and popovers can be stacked in, and where focus is in it. `LayerStack`
+ * asks it which layers Escape closes. `tests/layer-model.spec.ts` compares it with real browsers.
  *
  * There are endless states but only seven signals, and every state is reached from `closed` by
  * sending those. How deep the layers go is only known while the app runs, so a `Scene` is described

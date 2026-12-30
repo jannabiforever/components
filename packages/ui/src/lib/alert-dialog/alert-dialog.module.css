@@ -1,0 +1,91 @@
+/* Only what differs from the dialog. The headless parts render the elements, so this is a module. */
+.header {
+	display: flex;
+	align-items: start;
+	gap: calc(var(--ui-space) * 4);
+}
+
+.words {
+	min-width: 0;
+}
+
+.media {
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: calc(var(--ui-space) * 12);
+	height: calc(var(--ui-space) * 12);
+	border-radius: var(--ui-radius-md);
+	background: var(--ui-muted);
+	font-size: var(--ui-text-xl);
+	overflow: hidden;
+}
+
+.extra {
+	display: grid;
+	margin-block-start: calc(var(--ui-space) * 4);
+}
+
+.alert[data-size='small'] {
+	max-width: 20rem;
+}
+
+.alert[data-size='small'] .header {
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+
+.alert[data-size='small'] .footer {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+}
+
+.button {
+	min-height: var(--ui-control-md);
+	padding: calc(var(--ui-space) * 1.5) calc(var(--ui-space) * 4);
+	border: 1px solid transparent;
+	border-radius: var(--ui-radius-md);
+	font: inherit;
+	font-size: var(--ui-text-sm);
+	font-weight: 500;
+	transition: background-color var(--ui-duration) var(--ui-ease);
+}
+
+.button:focus-visible {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 2px;
+}
+
+.button:disabled {
+	opacity: 0.5;
+}
+
+.button[data-variant='outline'] {
+	border-color: var(--ui-input);
+	background: var(--ui-background);
+	color: var(--ui-foreground);
+}
+
+.button[data-variant='outline']:hover {
+	background: var(--ui-accent);
+	color: var(--ui-accent-foreground);
+}
+
+.button[data-variant='primary'] {
+	background: var(--ui-primary);
+	color: var(--ui-primary-foreground);
+}
+
+.button[data-variant='primary']:hover:enabled {
+	background: color-mix(in oklab, var(--ui-primary) 90%, transparent);
+}
+
+.button[data-variant='destructive'] {
+	background: var(--ui-destructive);
+	color: var(--ui-destructive-foreground);
+}
+
+.button[data-variant='destructive']:hover:enabled {
+	background: color-mix(in oklab, var(--ui-destructive) 90%, transparent);
+}

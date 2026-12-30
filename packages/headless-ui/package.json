@@ -68,6 +68,10 @@
     "vite": "^8.3.8"
   },
   "peerDependencies": {
+<<<<<<< HEAD
     "svelte": "^5.32.2"
+=======
+    "svelte": "^5.57.0"
+>>>>>>> origin/claude/project-thread-pbvf7b
   }
 }
