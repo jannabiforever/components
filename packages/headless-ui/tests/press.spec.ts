@@ -25,8 +25,15 @@ async function center(target: Locator) {
 	return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
+/** Moving, cancelling and multi-finger touches need the DevTools protocol, which only Chromium has. */
+async function devtools(page: Page) {
+	const browser = page.context().browser()?.browserType().name();
+	test.skip(browser !== 'chromium', 'Playwright can only tap here');
+	return page.context().newCDPSession(page);
+}
+
 async function touch(page: Page) {
-	const session = await page.context().newCDPSession(page);
+	const session = await devtools(page);
 	return (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', at?: { x: number; y: number }) =>
 		session.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
 }
@@ -96,7 +103,7 @@ test.describe('touch', () => {
 
 	test('a second finger does not end the press', async ({ page }) => {
 		const at = await center(button(page));
-		const session = await page.context().newCDPSession(page);
+		const session = await devtools(page);
 		const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: object[]) =>
 			session.send('Input.dispatchTouchEvent', { type, touchPoints } as never);
 		await send('touchStart', [{ ...at, id: 1 }]);
