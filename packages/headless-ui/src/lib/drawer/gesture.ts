@@ -17,9 +17,6 @@ export const sides = {
  */
 export type SnapPoint = 'full' | `${number}%` | `${number}px`;
 
-/** A choice between closing and staying open. */
-export type CloseOrStay = 'close' | 'stay';
-
 /** The part of a snap point that is off the screen, for CSS. `100%` there is the drawer's size. */
 export function restingCss(snap: SnapPoint, side: Side) {
 	if (snap === 'full') return '0px';

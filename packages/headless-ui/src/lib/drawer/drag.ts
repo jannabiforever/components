@@ -1,4 +1,5 @@
 import { on } from 'svelte/events';
+import { isInside, type CloseOrStay } from '../dialog/outside.js';
 import { nextDrag, type DragSignal, type DragState } from './drag-machine.js';
 import {
 	ownerOf,
@@ -7,7 +8,6 @@ import {
 	sides,
 	slop,
 	withResistance,
-	type CloseOrStay,
 	type Rest,
 	type Side,
 	type SnapPoint
@@ -183,12 +183,6 @@ export function measure(drawer: HTMLElement, side: Side) {
 	return sides[side].axis === 'y'
 		? { size: drawer.offsetHeight, screen: innerHeight }
 		: { size: drawer.offsetWidth, screen: innerWidth };
-}
-
-/** False for the backdrop, whose events go to the dialog element too. */
-export function isInside(drawer: HTMLElement, { clientX, clientY }: MouseEvent) {
-	const { left, right, top, bottom } = drawer.getBoundingClientRect();
-	return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
 }
 
 /** Whether something from `target` up to the drawer can scroll when a finger moves outward. */
