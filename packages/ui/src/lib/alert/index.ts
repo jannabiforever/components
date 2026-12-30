@@ -7,4 +7,4 @@ export type {
 	AlertProps,
 	AlertTitleProps,
 	AlertVariant
-} from './alert.js';
+} from './types.js';

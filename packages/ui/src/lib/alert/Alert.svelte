@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { alertRoles, type AlertProps } from './alert.js';
+	import type { AlertAnnounce, AlertProps } from './types.js';
+
+	const roles = {
+		assertive: 'alert',
+		polite: 'status',
+		off: undefined
+	} as const satisfies Record<AlertAnnounce, 'alert' | 'status' | undefined>;
 
 	let {
 		announce,
@@ -17,7 +23,7 @@
 		<div class="icon" aria-hidden="true">{@render icon()}</div>
 	{/if}
 	<!-- The live region holds only the text, so a button in `action` is not read out with it. -->
-	<div class="text" role={alertRoles[announce]}>{@render children()}</div>
+	<div class="text" role={roles[announce]}>{@render children()}</div>
 	{#if action}
 		<div class="action">{@render action()}</div>
 	{/if}
@@ -25,23 +31,25 @@
 
 <style>
 	.alert {
+		--_description: var(--ui-muted-foreground);
 		display: flex;
 		align-items: flex-start;
-		gap: 0.5rem;
+		gap: calc(var(--ui-space) * 2);
 		box-sizing: border-box;
 		inline-size: 100%;
-		padding: 0.5rem 0.625rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--card);
-		color: var(--card-foreground);
-		font-size: 0.875rem;
-		line-height: 1.25rem;
+		padding: calc(var(--ui-space) * 2) calc(var(--ui-space) * 2.5);
+		border: 1px solid var(--ui-border);
+		border-radius: var(--ui-radius-lg);
+		background: var(--ui-card);
+		color: var(--ui-card-foreground);
+		font-size: var(--ui-text-sm);
+		line-height: calc(var(--ui-space) * 5);
 		text-align: start;
 	}
 
 	.alert[data-variant='destructive'] {
-		color: var(--destructive);
+		--_description: currentColor;
+		color: var(--ui-destructive);
 	}
 
 	.icon {
@@ -52,14 +60,14 @@
 	}
 
 	.icon > :global(svg) {
-		inline-size: 1rem;
-		block-size: 1rem;
+		inline-size: calc(var(--ui-space) * 4);
+		block-size: calc(var(--ui-space) * 4);
 	}
 
 	.text {
 		display: grid;
 		flex: 1;
-		gap: 0.125rem;
+		gap: calc(var(--ui-space) / 2);
 		min-inline-size: 0;
 		overflow-wrap: anywhere;
 	}

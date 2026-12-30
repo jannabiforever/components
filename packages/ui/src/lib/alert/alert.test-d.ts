@@ -1,5 +1,5 @@
 import type { Snippet } from 'svelte';
-import type { AlertProps } from './alert.js';
+import type { AlertProps } from './types.js';
 
 declare const children: Snippet;
 

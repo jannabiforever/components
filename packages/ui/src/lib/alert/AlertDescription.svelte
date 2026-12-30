@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { AlertDescriptionProps } from './alert.js';
+	import type { AlertDescriptionProps } from './types.js';
 
 	let { children, class: className, ...rest }: AlertDescriptionProps = $props();
 </script>
@@ -8,12 +8,8 @@
 
 <style>
 	.alert-description {
-		color: var(--muted-foreground);
+		color: var(--_description, var(--ui-muted-foreground));
 		text-wrap: pretty;
-	}
-
-	:global([data-variant='destructive']) .alert-description {
-		color: inherit;
 	}
 
 	.alert-description :global(a) {
@@ -27,6 +23,6 @@
 	}
 
 	.alert-description :global(p:not(:last-child)) {
-		margin-block-end: 1rem;
+		margin-block-end: calc(var(--ui-space) * 4);
 	}
 </style>

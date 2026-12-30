@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { AlertTitleProps } from './alert.js';
+	import type { AlertTitleProps } from './types.js';
 
 	let { children, class: className, ...rest }: AlertTitleProps = $props();
 </script>

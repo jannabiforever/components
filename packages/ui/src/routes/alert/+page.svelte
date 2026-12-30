@@ -1,18 +1,19 @@
 <script lang="ts">
 	import { Alert, AlertDescription, AlertTitle } from '#lib/alert/index.js';
+	import { IconFrame } from '#lib/icon/index.js';
 
 	let saved = $state(0);
 	let failed = $state(false);
 </script>
 
 {#snippet info()}
-	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+	<IconFrame>
 		<circle cx="12" cy="12" r="10" />
 		<path d="M12 16v-4M12 8h.01" />
-	</svg>
+	</IconFrame>
 {/snippet}
 
-<main>
+<div class="demo">
 	<h1>Alert</h1>
 
 	<Alert announce="off" icon={info} data-testid="basic">
@@ -66,14 +67,12 @@
 			{/snippet}
 		</Alert>
 	{/if}
-</main>
+</div>
 
 <style>
-	main {
+	.demo {
 		display: grid;
-		gap: 1rem;
+		gap: calc(var(--ui-space) * 4);
 		max-inline-size: 32rem;
-		margin-inline: auto;
-		padding: 1rem;
 	}
 </style>

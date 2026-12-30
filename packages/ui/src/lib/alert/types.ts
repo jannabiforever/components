@@ -17,13 +17,6 @@ export type AlertVariant = 'default' | 'destructive';
  */
 export type AlertAnnounce = 'assertive' | 'polite' | 'off';
 
-/** The ARIA role that each choice stands for. */
-export const alertRoles = {
-	assertive: 'alert',
-	polite: 'status',
-	off: undefined
-} as const satisfies Record<AlertAnnounce, 'alert' | 'status' | undefined>;
-
 /** Attributes that `announce` decides, so they can't be set to something that contradicts it. */
 type LiveRegionAttribute = 'role' | 'aria-live' | 'aria-atomic' | 'aria-relevant';
 
