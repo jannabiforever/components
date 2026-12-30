@@ -50,12 +50,12 @@ Modal dialogs that open with typed data and give back a typed result. Put one pr
 ```svelte
 <!-- +layout.svelte -->
 <script lang="ts">
-	import { Dialog, type EscapeRules } from '@jannabiforever/headless-ui';
+	import * as Dialog from '@jannabiforever/headless-ui/dialog';
 
 	let { children } = $props();
 
 	// Read as `escape[below][above]`: when Escape closes `above`, does `below` stay or close too?
-	const escape: EscapeRules = {
+	const escape: Dialog.EscapeRules = {
 		dialog: { dialog: 'stop', popover: 'stop' },
 		popover: { dialog: 'stop', popover: 'stop' }
 	};
@@ -68,7 +68,7 @@ Then register a dialog in the component that uses it:
 
 ```svelte
 <script lang="ts">
-	import { Dialog } from '@jannabiforever/headless-ui';
+	import * as Dialog from '@jannabiforever/headless-ui/dialog';
 
 	const remove = Dialog.use<{ name: string }, boolean>();
 
@@ -92,10 +92,43 @@ Then register a dialog in the component that uses it:
 - `open` resolves with what `close` was given, or `undefined` if the dialog was dismissed. It always resolves by the time the component is destroyed.
 - Dialogs stack. Closing one dismisses those above it first. `escape` has no default, and leaving out a pair does not compile.
 - `Dialog.Content` passes attributes such as `class`, `style` and `role` to the `<dialog>` element. It is rendered under the provider, so a scoped style does not reach it: use a global class. `::backdrop` works as usual.
+- A dialog stays on screen until its CSS transitions end, if its style transitions `display` and `overlay` with `allow-discrete`. Focus and the result do not wait. Firefox and WebKit do not hold `display` on the way out, so there it goes at once. Keyframe animations are not waited for.
 - `Dialog.Title` and `Dialog.Description` name and describe the dialog. `level` sets the heading level, 2 by default. Without a title, give `Dialog.Content` an `aria-label`.
 - `Dialog.Close` dismisses the dialog, unless its `onclick` calls `preventDefault()`.
 - Context inside the content comes from the component that declares it.
 - A click outside does not close a dialog.
+
+### `Popover`
+
+A panel next to a button. It uses the same provider and Escape rules as `Dialog`, and the two nest in any order.
+
+```svelte
+<script lang="ts">
+	import * as Popover from '@jannabiforever/headless-ui/popover';
+
+	const size = Popover.use({ outsideClick: 'close', focusOnOpen: 'stay' });
+</script>
+
+<button {@attach size.trigger}>Size</button>
+
+<Popover.Content of={size} side="bottom" align="start" gap={4}>
+	{#snippet children(close)}
+		<Popover.Title>Size</Popover.Title>
+		<button onclick={close}>Done</button>
+	{/snippet}
+</Popover.Content>
+```
+
+- `outsideClick` and `focusOnOpen` have no default, because browsers decide both silently. With `'stay'`, Tab still goes from the trigger into the popover.
+- An outside click closes popovers from the top down to the clicked one, or to the first that says `'stay'`. A dialog always stays.
+- Closing one closes everything above it first. Opening a dialog or popover closes the popovers above the layer it is opened from.
+- Focus goes back to the trigger if it was inside, even when the focused element was removed. If the user moved it elsewhere, it stays there.
+- `{@attach size.anchor}` places it next to another element. `{@attach size.part}` makes a click on another element count as inside.
+- To open it over a dialog, put `Popover.Content` inside that dialog. Otherwise the browser makes it unreachable, so `open` throws.
+
+### `anchored`
+
+Keeps any element in the top layer next to another element or a point: `{@attach anchored(() => ({ anchor, side: 'bottom' }))}`, from `@jannabiforever/headless-ui/anchored`. It uses the opposite side if yours does not fit and there is more room there, then slides along the edge to stay in view. `data-side` and `--_available-height` tell your CSS the result.
 
 ### Action types
 

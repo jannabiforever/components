@@ -1,7 +1,17 @@
 {
   "name": "@jannabiforever/headless-ui",
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/types/index.d.ts",
+        "svelte": "./dist/src/index.js"
+      },
+      "./*": {
+        "types": "./dist/types/*/index.d.ts",
+        "svelte": "./dist/src/*/index.js"
+      }
+    }
   },
   "version": "0.0.1",
   "license": "MIT",
@@ -15,16 +25,18 @@
     "!dist/**/*.test-d.*"
   ],
   "type": "module",
-  "types": "./dist/types/index.d.ts",
-  "svelte": "./dist/src/index.js",
   "imports": {
     "#lib": "./src/lib/index.js",
     "#lib/*": "./src/lib/*"
   },
   "exports": {
     ".": {
-      "types": "./dist/types/index.d.ts",
-      "svelte": "./dist/src/index.js"
+      "types": "./src/lib/index.ts",
+      "svelte": "./src/lib/index.ts"
+    },
+    "./*": {
+      "types": "./src/lib/*/index.ts",
+      "svelte": "./src/lib/*/index.ts"
     }
   },
   "scripts": {
