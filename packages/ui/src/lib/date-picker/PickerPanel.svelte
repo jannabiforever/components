@@ -1,8 +1,8 @@
 <!-- The popover shared by DatePicker, DateRangePicker and DateInput. -->
 <script lang="ts">
-	import * as Popover from '@jannabiforever/headless-ui/popover';
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
+	import * as Popover from '../popover/index.js';
 	import styles from './date-picker.module.css';
 
 	let {
@@ -18,6 +18,6 @@
 	} = $props();
 </script>
 
-<Popover.Content {of} align="start" gap={4} aria-labelledby={labelledby} class={styles.panel}>
+<Popover.Content {of} align="start" aria-labelledby={labelledby} class={styles.panel}>
 	<div {@attach focusDay}>{@render children()}</div>
 </Popover.Content>
