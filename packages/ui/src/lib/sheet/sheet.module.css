@@ -1,0 +1,123 @@
+/* A CSS module, because the headless parts render the elements, out of reach of scoped styles.
+   `:where` keeps every rule as weak as one class, so a class of your own can override it. */
+.sheet {
+	/* Where it waits off the screen. */
+	--_away: translateX(100%);
+	/* Room for a notch or a home bar, on the edges of the screen that it touches. */
+	--_top: env(safe-area-inset-top);
+	--_right: env(safe-area-inset-right);
+	--_bottom: env(safe-area-inset-bottom);
+	--_left: env(safe-area-inset-left);
+
+	position: fixed;
+	/* The browser hides a closed dialog, and only Chromium holds that back for a transition. A sheet
+	   is in the document only while it is open or leaving, so it can always show. */
+	display: flex;
+	box-sizing: border-box;
+	flex-direction: column;
+	width: auto;
+	max-width: none;
+	height: auto;
+	/* The browser's own rule stops short of the full height. */
+	max-height: 100dvh;
+	margin: 0;
+	padding: var(--_top) var(--_right) var(--_bottom) var(--_left);
+	overflow: auto;
+	overscroll-behavior: contain;
+	border: 0 solid var(--ui-border);
+	background: var(--ui-popover);
+	box-shadow: var(--ui-shadow-lg);
+	color: var(--ui-popover-foreground);
+	overflow-wrap: anywhere;
+	transform: var(--_away);
+	transition-duration: var(--ui-duration-slow);
+	transition-timing-function: var(--ui-ease);
+	transition-property: transform, overlay;
+	transition-behavior: allow-discrete;
+}
+
+/* Leaving. Without `overlay` it is not above the page by itself any more. */
+.sheet:where(:not([open])) {
+	z-index: 2147483647;
+	pointer-events: none;
+}
+
+.sheet:where([open]) {
+	transform: none;
+}
+
+@starting-style {
+	.sheet:where([open]) {
+		transform: var(--_away);
+	}
+}
+
+.sheet:where([data-sheet='left'], [data-sheet='right']) {
+	width: 75%;
+	max-width: 24rem;
+	height: 100dvh;
+}
+
+.sheet:where([data-sheet='right']) {
+	--_left: 0px;
+
+	inset: 0 0 0 auto;
+	border-left-width: 1px;
+}
+
+.sheet:where([data-sheet='left']) {
+	--_away: translateX(-100%);
+	--_right: 0px;
+
+	inset: 0 auto 0 0;
+	border-right-width: 1px;
+}
+
+.sheet:where([data-sheet='top']) {
+	--_away: translateY(-100%);
+	--_bottom: 0px;
+
+	inset: 0 0 auto;
+	border-bottom-width: 1px;
+}
+
+.sheet:where([data-sheet='bottom']) {
+	--_away: translateY(100%);
+	--_top: 0px;
+
+	inset: auto 0 0;
+	border-top-width: 1px;
+}
+
+.sheet::backdrop {
+	background: var(--ui-overlay);
+	opacity: 0;
+	transition-duration: var(--ui-duration-slow);
+	transition-property: opacity, display, overlay;
+	transition-behavior: allow-discrete;
+}
+
+.sheet:where([open])::backdrop {
+	opacity: 1;
+}
+
+@starting-style {
+	.sheet:where([open])::backdrop {
+		opacity: 0;
+	}
+}
+
+.header {
+	flex: none;
+	padding: calc(var(--ui-space) * 4);
+}
+
+/* Keeps a long title clear of the close button. */
+:where(.sheet:has(.corner)) .header {
+	padding-inline-end: calc(var(--ui-space) * 14);
+}
+
+/* On top of the look of the dialog's close button. */
+.corner {
+	margin: var(--_top) var(--_right) 0 var(--_left);
+}
