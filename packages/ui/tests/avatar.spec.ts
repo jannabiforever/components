@@ -26,10 +26,12 @@ test('avatars and the count take the size of their group', async ({ page }) => {
 		await expect(parts).toHaveCount(4);
 		for (const part of await parts.all()) {
 			const box = await part.boundingBox();
-			expect([box?.width, box?.height]).toEqual([width, width]);
+			// Firefox can be off by a rounding error.
+			expect(box?.width).toBeCloseTo(width, 2);
+			expect(box?.height).toBeCloseTo(width, 2);
 		}
 		const icon = page.getByRole('group', { name: `Members, ${size}` }).locator('> *').last();
-		expect((await icon.boundingBox())?.width).toBe(width);
+		expect((await icon.boundingBox())?.width).toBeCloseTo(width, 2);
 	}
 });
 
