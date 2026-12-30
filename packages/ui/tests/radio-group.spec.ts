@@ -74,6 +74,22 @@ test('reset goes back to the initial option, without onchange', async ({ page })
 	await expect(large).toBeChecked();
 });
 
+for (const target of ['form', 'window'] as const) {
+	test(`a reset cancelled on the ${target} changes nothing`, async ({ page }) => {
+		await page.evaluate((target) => {
+			const cancel = (event: Event) => event.preventDefault();
+			(target === 'window' ? window : document.querySelector('form')!).addEventListener('reset', cancel);
+		}, target);
+		const large = page.getByRole('radio', { name: 'Large' });
+		await large.check();
+		await page.getByRole('button', { name: 'Reset' }).click();
+		// Long enough for a late reset to show.
+		await page.waitForTimeout(100);
+		await expect(large).toBeChecked();
+		await expect(page.getByText('Choose a size.')).toBeHidden();
+	});
+}
+
 test('a disabled Field disables every radio', async ({ page }) => {
 	const group = page.getByRole('radiogroup', { name: 'Locked' });
 	await expect(group).toHaveAttribute('aria-disabled', 'true');

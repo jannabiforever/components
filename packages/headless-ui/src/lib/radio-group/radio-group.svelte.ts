@@ -138,8 +138,9 @@ class Group {
 		});
 
 		const offReset = on(node.ownerDocument, 'reset', (event) => {
-			// Later listeners can still cancel the reset.
-			queueMicrotask(() => {
+			// Later listeners can still cancel the reset. A microtask would run before them when the user
+			// clicked the button.
+			setTimeout(() => {
 				if (event.defaultPrevented) return;
 				if (this.#members.some(({ input }) => input.form === event.target)) {
 					this.of.value = this.of.initial;
