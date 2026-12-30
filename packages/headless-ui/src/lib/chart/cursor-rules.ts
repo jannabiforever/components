@@ -81,7 +81,10 @@ function step(index: number, by: CursorStep, count: number): number {
 	}
 }
 
-export function nextCursor(state: CursorState, event: CursorEvent, count: number): CursorState {
+export function nextCursor(before: CursorState, event: CursorEvent, count: number): CursorState {
+	// A point that the data no longer has cannot be active.
+	const state: CursorState =
+		before.status !== 'idle' && before.index >= count ? { status: 'idle', last: before.index } : before;
 	const effect: CursorEffect = cursorRules[state.status][event.type];
 	if (effect === 'stay') return state;
 	if (effect === 'clear' || count === 0) return { status: 'idle', last: lastOf(state) };
