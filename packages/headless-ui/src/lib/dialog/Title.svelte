@@ -19,7 +19,10 @@
 	$effect.pre(() => {
 		dialog.labelledby = id ?? uid;
 	});
-	onDestroy(() => (dialog.labelledby = undefined));
+	onDestroy(() => {
+		// Opened again while it was leaving, the new one has set its own by now.
+		if (dialog.labelledby === (id ?? uid)) dialog.labelledby = undefined;
+	});
 </script>
 
 <svelte:element this={`h${level}`} {...attributes} id={id ?? uid}>
