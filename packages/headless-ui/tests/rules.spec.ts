@@ -67,6 +67,14 @@ const cancelCauses: Record<CancelCause, string> = {
 	'app:disabled-or-removed': 'The app disabled or removed the element.'
 };
 
+// Written by hand: update it when press.svelte.ts starts or stops overriding the browser.
+const overrides = [
+	'The click Firefox makes when the pointer is released after a context menu opened.',
+	'The repeated clicks from holding Enter.',
+	'Scrolling on Space, on an element that is not a native control.',
+	'Touch capture, which would hide the finger leaving the element.'
+];
+
 const machine = createPressMachine();
 const transitions = transitionsOf(
 	(state, signal) => nextPress(machine, state, signal),
@@ -154,6 +162,10 @@ function rulesPage() {
 		'### What cancels a press',
 		'',
 		...causeTable(cancelCauses),
+		'',
+		'### What `press` stops the browser from doing',
+		'',
+		...overrides.map((what) => `- ${what}`),
 		'',
 		...hoverFocusRules(),
 		...layerRules()

@@ -84,20 +84,46 @@ type Close<S extends Scene> = S['over'] extends readonly [
 	? At<S['under'], S['focus'], Readonly<Over>>
 	: FocusLast<S['under'], readonly []>;
 
-type Escape<S extends Scene, Rules extends EscapeRules> = readonly [
-	...UpToFocus<S>,
-	...S['over']
-] extends readonly [...LayerKind[], infer Below extends LayerKind, infer Above extends LayerKind]
-	? Rules[Below][Above] extends 'continue'
-		? Close<S> extends infer Next extends Scene
-			? Escape<Next, Rules>
+/**
+ * One scene for each kind the focused layer may be. A conditional type looks at a union inside a
+ * property as a whole, so without this a layer that may be a popover would count as not one.
+ */
+type Split<S> = S extends {
+	under: infer Under;
+	focus: infer Focus extends Scene['focus'];
+	over: infer Over;
+}
+	? Under extends readonly LayerKind[]
+		? Focus extends unknown
+			? Over extends readonly 'popover'[]
+				? At<Under, Focus, Over>
+				: never
 			: never
-		: Close<S>
-	: Close<S>;
+		: never
+	: never;
 
-type Outside<S extends Scene> = S extends { focus: 'popover' }
-	? Outside<FocusLast<S['under'], readonly []>>
-	: At<S['under'], S['focus'], readonly []>;
+type Top<S extends Scene> = S['over'] extends readonly [] ? S['focus'] : 'popover';
+
+type Escape<S extends Scene, Rules extends EscapeRules> =
+	Top<S> extends infer Above extends LayerKind
+		? Split<Close<S>> extends infer Next
+			? Next extends Scene
+				? Top<Next> extends infer Below extends LayerKind
+					? Continue<Rules[Below][Above], Next, Rules>
+					: Next
+				: never
+			: never
+		: S;
+
+/** Both results when the rule may be either. */
+type Continue<Step extends EscapeStep, Next extends Scene, Rules extends EscapeRules> =
+	Step extends 'continue' ? Escape<Next, Rules> : Next;
+
+type Outside<S> = S extends { focus: 'popover'; under: infer Under extends readonly LayerKind[] }
+	? Outside<Split<FocusLast<Under, readonly []>>>
+	: S extends Scene
+		? At<S['under'], S['focus'], readonly []>
+		: never;
 
 /** Every rule. Anything a rule does not mention stays as it is. */
 type Rules<S extends Scene, Escapes extends EscapeRules> = {
@@ -115,7 +141,9 @@ type Rules<S extends Scene, Escapes extends EscapeRules> = {
 };
 
 /**
- * The scene after a signal, worked out by the compiler. If `S` does not say exactly how many layers
+ * The scene after a signal, worked out by the compiler. When a layer or an Escape rule may be one of
+ * several, the result has every scene that can follow. A rule used twice is not remembered, so it
+ * can also have one that needs both answers from the same rule. If `S` does not say exactly how many layers
  * there are, all that is known is that the result is a `Scene`.
  */
 export type After<
@@ -123,9 +151,13 @@ export type After<
 	Signal extends SceneSignal,
 	Escapes extends EscapeRules = typeof browserEscapeRules
 > = S extends Scene
-	? number extends S['under']['length'] | S['over']['length']
-		? Scene
-		: Rules<S, Escapes>[Signal]
+	? Split<S> extends infer One
+		? One extends Scene
+			? number extends One['under']['length'] | One['over']['length']
+				? Scene
+				: Rules<One, Escapes>[Signal]
+			: never
+		: never
 	: never;
 
 /** The layers from bottom to top. */
