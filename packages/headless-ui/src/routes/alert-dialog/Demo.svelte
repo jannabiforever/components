@@ -50,10 +50,13 @@
 	{/snippet}
 </AlertDialog.Content>
 
-<AlertDialog.Content of={unnamed}>
-	<AlertDialog.Description>There is no title.</AlertDialog.Description>
-	<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-</AlertDialog.Content>
+<svelte:boundary>
+	<AlertDialog.Content of={unnamed}>
+		<AlertDialog.Description>There is no title.</AlertDialog.Description>
+		<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+	</AlertDialog.Content>
+	{#snippet failed()}<p>cannot show it</p>{/snippet}
+</svelte:boundary>
 
 <Dialog.Content of={editor}>
 	<h2>editor</h2>

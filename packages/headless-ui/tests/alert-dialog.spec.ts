@@ -89,13 +89,16 @@ test('its content going away answers too', async ({ page }) => {
 	await expect(alert(page)).toHaveCount(0);
 });
 
-test('opening one without a title fails', async ({ page }) => {
-	// SvelteKit shows its error page and logs the message.
-	const logged = page.waitForEvent('console', {
-		predicate: (message) =>
-			message.text().includes('This alert dialog has no AlertDialog.Title'),
-		timeout: 5000
-	});
+test('opening one without a title fails', async ({ page, browserName }) => {
+	const logged: string[] = [];
+	page.on('console', (message) => logged.push(message.text()));
 	await button(page, 'no title').click();
-	await logged;
+	await expect(page.getByText('cannot show it')).toBeVisible();
+	await expect(alert(page)).toHaveCount(0);
+	// SvelteKit hides the message from the boundary but logs it. Firefox does not give its text.
+	if (browserName !== 'firefox') {
+		await expect
+			.poll(() => logged.join())
+			.toContain('This alert dialog has no AlertDialog.Title');
+	}
 });
