@@ -50,7 +50,7 @@ const clickCauses: Record<ClickCause, string> = {
 		'The browser clicks after a mouse or touch release, on Enter down or Space up on a native control, or for a screen reader. An app calling `click()` looks the same.',
 	'press:key': 'Enter or Space on an element that is not a native control, where the browser does not click.',
 	'press:touch':
-		'A touch was released on the element and the browser did not click, such as after a long hold.'
+		'A touch was released on the element and the browser did not click, such as after a long hold. Not if the app prevented `touchend`.'
 };
 
 const cancelCauses: Record<CancelCause, string> = {
@@ -62,6 +62,8 @@ const cancelCauses: Record<CancelCause, string> = {
 		'Command was released on macOS, which does not report other keys released while it was down.',
 	'browser:no-click':
 		'No click reached the element after the release. It was never made, was stopped, or landed elsewhere.',
+	'press:other-click':
+		'A click arrived while a pointer was held, such as from Enter. `press` ends the hold so that the click counts.',
 	'app:disabled-or-removed': 'The app disabled or removed the element.'
 };
 

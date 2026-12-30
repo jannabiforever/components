@@ -56,6 +56,6 @@
     "vite": "^8.3.8"
   },
   "peerDependencies": {
-    "svelte": "^5.29.0"
+    "svelte": "^5.32.2"
   }
 }
