@@ -141,7 +141,6 @@ test('a required value stops the form, and a reset brings the first values back'
 	await expect(page.locator('output')).toHaveText('');
 
 	await page.getByRole('button', { name: 'Remove Apple' }).click();
-	await field(page, 'Year').click();
 	await page.getByRole('button', { name: 'Reset' }).click();
 	await expect(page.getByRole('button', { name: 'Remove Apple' })).toBeVisible();
 

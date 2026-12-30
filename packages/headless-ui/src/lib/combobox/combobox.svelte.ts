@@ -155,7 +155,8 @@ export class ComboboxHandle<Item extends ComboboxItem> {
 	open(otherwise?: ListMove) {
 		if (!this.#send({ type: 'open' })) return;
 		const { chosen, field } = this.#kind();
-		if (field === 'value') this.#selectText();
+		// So that typing replaces the value instead of adding to it.
+		if (field === 'value') this.#input?.select();
 		this.list.deactivate();
 		// The list scrolls to the active option, which takes one that is on the page.
 		void tick().then(() => {
@@ -163,15 +164,6 @@ export class ComboboxHandle<Item extends ComboboxItem> {
 			const [first] = chosen;
 			if (first !== undefined) this.list.activate(first);
 			if (!this.list.active && otherwise) this.list.move(otherwise);
-		});
-	}
-
-	/** So that typing replaces the value instead of adding to it. */
-	#selectText() {
-		this.#input?.select();
-		// If the text was selected before, Chromium puts the caret back once the click is over.
-		setTimeout(() => {
-			if (this.#state.name === 'browsing') this.#input?.select();
 		});
 	}
 
@@ -248,6 +240,7 @@ export class ComboboxHandle<Item extends ComboboxItem> {
 				? this.list.focusAttributes['aria-activedescendant']
 				: undefined,
 			oninput: this.#oninput,
+			onmousedown: this.#onmousedown,
 			onclick: this.#onclick,
 			onkeydown: this.#onkeydown
 		} as const;
@@ -257,6 +250,14 @@ export class ComboboxHandle<Item extends ComboboxItem> {
 		const text = event.currentTarget.value;
 		if (!this.#send({ type: 'type', text })) return;
 		this.list.deactivate();
+	};
+
+	/**
+	 * After a press on text that is selected already, Chromium puts the caret there once the click is
+	 * over, which would undo the selection made on opening. So nothing is selected when it starts.
+	 */
+	readonly #onmousedown = ({ currentTarget: input }: MouseEvent & { currentTarget: HTMLInputElement }) => {
+		if (this.#state.name === 'closed') input.setSelectionRange(input.value.length, input.value.length);
 	};
 
 	readonly #onclick = () => this.open();
