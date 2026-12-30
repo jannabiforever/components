@@ -39,7 +39,8 @@
 	</Field>
 
 	<Textarea aria-label="Message" defaultValue="Hi" bind:value={note} class="mine" />
-	<p>Message: <output>{note}</output></p>
+	<!-- Not an <output>: a form reset rewrites the text of those too. -->
+	<p>Message: <span data-testid="message">{note}</span></p>
 	<button type="reset">Reset</button>
 </form>
 

@@ -50,20 +50,13 @@ test('drag and fixed keep their height while typing', async ({ page }) => {
 	}
 });
 
-test('the handle makes a drag textarea taller, never shorter than rows', async ({ page }) => {
+test('a dragged height holds, but never goes below rows', async ({ page }) => {
 	const notes = page.getByLabel('Notes');
-	const drag = async (by: number) => {
-		const box = (await notes.boundingBox())!;
-		const x = box.x + box.width - 5;
-		const y = box.y + box.height - 5;
-		await page.mouse.move(x, y);
-		await page.mouse.down();
-		await page.mouse.move(x, y + by, { steps: 5 });
-		await page.mouse.up();
-	};
-	await drag(60);
+	// Set what the handle sets. Playwright's WebKit on Linux cannot drag the handle of any textarea.
+	const drag = (to: number) => notes.evaluate((element, to) => (element.style.height = `${to}px`), to);
+	await drag(rows(3) + 60);
 	expect(await height(notes)).toBeCloseTo(rows(3) + 60, 0);
-	await drag(-110);
+	await drag(20);
 	expect(await height(notes)).toBeCloseTo(rows(3), 0);
 });
 
@@ -85,10 +78,10 @@ test('binds its value, and a form reset goes back to defaultValue', async ({ pag
 	await expect(message).toHaveValue('Hi');
 	await expect(message).toHaveClass(/mine/);
 	await message.fill('Changed');
-	await expect(page.locator('output')).toHaveText('Changed');
+	await expect(page.getByTestId('message')).toHaveText('Changed');
 	await page.getByRole('button', { name: 'Reset' }).click();
 	await expect(message).toHaveValue('Hi');
-	await expect(page.locator('output')).toHaveText('Hi');
+	await expect(page.getByTestId('message')).toHaveText('Hi');
 });
 
 test('text is large enough on a phone that iOS does not zoom', async ({ page }) => {
