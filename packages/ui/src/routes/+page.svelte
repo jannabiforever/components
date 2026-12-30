@@ -1,3 +1,15 @@
-<h1>Welcome to your library project</h1>
-<p>Create your package using @sveltejs/package and preview/showcase your work with SvelteKit</p>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<script lang="ts">
+	// Each folder in routes is listed here on its own.
+	const demos = Object.keys(import.meta.glob('./*/+page.svelte')).map((path) => path.split('/')[1]);
+</script>
+
+<h1>Components</h1>
+<ul>
+	{#each demos as demo (demo)}<li><a href="/{demo}">{demo}</a></li>{/each}
+</ul>
+
+<style>
+	a {
+		color: inherit;
+	}
+</style>
