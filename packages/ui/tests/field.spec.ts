@@ -60,3 +60,12 @@ test('a disabled set disables and dims its fields once', async ({ page }) => {
 	await page.getByTestId('solo').click({ position: { x: 5, y: 5 } });
 	await expect(page.getByRole('radio', { name: 'Team' })).toBeChecked();
 });
+
+test('only a checked control makes a card look chosen', async ({ page }) => {
+	const background = (card: string) =>
+		page.getByTestId(card).evaluate((element) => getComputedStyle(element).backgroundColor);
+	// A selected <option> is `:checked` too.
+	await expect(page.getByTestId('country').locator('option:checked')).toHaveCount(1);
+	expect(await background('country')).toBe(await background('solo'));
+	expect(await background('team')).not.toBe(await background('solo'));
+});

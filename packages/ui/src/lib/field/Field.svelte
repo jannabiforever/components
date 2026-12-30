@@ -80,7 +80,7 @@
 			border-color var(--ui-duration) var(--ui-ease),
 			background-color var(--ui-duration) var(--ui-ease);
 	}
-	.field[data-variant='card']:has(:global(:is(:checked, [aria-checked='true']))) {
+	.field[data-variant='card']:has(:global(:is(input:checked, [aria-checked='true']))) {
 		border-color: var(--ui-primary);
 		background: color-mix(in oklab, var(--ui-primary) 5%, transparent);
 	}

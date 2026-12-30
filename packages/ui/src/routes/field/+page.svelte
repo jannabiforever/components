@@ -73,6 +73,11 @@
 			</FieldGroup>
 		</FieldSet>
 
+		<Field variant="card" data-testid="country">
+			<FieldLabel>Country</FieldLabel>
+			<select><option>Korea</option><option>Japan</option></select>
+		</Field>
+
 		<FieldSeparator />
 
 		<Field orientation="horizontal" invalid={['Agree to continue.']}>
