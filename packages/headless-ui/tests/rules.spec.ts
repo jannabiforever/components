@@ -2,6 +2,14 @@
 // differ, this test fails. `pnpm rules` rewrites the page.
 import { expect, test } from '@playwright/test';
 import {
+	browserEscapeRules,
+	nextScene,
+	type EscapeRules,
+	type LayerKind,
+	type Scene,
+	type SceneSignal
+} from '../src/lib/layer-model.js';
+import {
 	createPressMachine,
 	nextPress,
 	type CancelCause,
@@ -11,6 +19,7 @@ import {
 	type PressState,
 	type PressStateName
 } from '../src/lib/press-machine.js';
+import { browserGaps, scenesUpTo, showScene } from './layer-harness.js';
 
 // The machine only copies targets and events, so empty ones are enough. No browser is opened.
 const currentTarget = {} as Element;
@@ -90,6 +99,64 @@ function causeTable(causes: Record<string, string>) {
 	];
 }
 
+/** Rules with both answers, so that one Escape goes through several layers and then stops. */
+const mixed: EscapeRules = {
+	dialog: { dialog: 'stop', popover: 'stop' },
+	popover: { dialog: 'stop', popover: 'continue' }
+};
+
+const sceneRules: Record<SceneSignal, string> = {
+	'open:dialog':
+		'A dialog goes on top of the focused layer and takes focus. Popovers that were over that layer close.',
+	'open:popover':
+		'A popover goes on top of the focused layer. Focus stays. Popovers that were over that layer close.',
+	close: 'The top layer closes. If it had focus, focus goes to the layer below.',
+	escape: 'The same as `close`. The table below says whether the next layer closes too.',
+	outside: 'Popovers close, down to the first dialog. The dialog stays.',
+	'focus:up': 'Focus moves to the next layer up.',
+	'focus:down': 'Focus moves to the next layer down, but never out of a dialog.'
+};
+
+/** What a signal does to one scene. */
+function sceneExample(signal: SceneSignal) {
+	const from: Scene = { under: ['dialog'], focus: 'popover', over: ['popover'] };
+	return { from: showScene(from), to: showScene(nextScene(browserEscapeRules, from, signal)) };
+}
+
+function layerRules() {
+	const kinds = Object.keys(browserEscapeRules) as LayerKind[];
+	return [
+		'## Layers',
+		'',
+		'A model of stacked dialogs and popovers. No component uses it yet. `tests/layer-model.spec.ts` checks it against browsers.',
+		'',
+		'`*` marks the focused layer. Anything a rule does not mention stays as it is.',
+		'',
+		'| Signal | Rule | From | To |',
+		'| --- | --- | --- | --- |',
+		...(Object.keys(sceneRules) as SceneSignal[]).map((signal) => {
+			const example = sceneExample(signal);
+			return `| ${signal} | ${sceneRules[signal]} | ${example.from} | ${example.to} |`;
+		}),
+		'',
+		'After Escape closes a layer (columns), the layer below it (rows):',
+		'',
+		`| | ${kinds.join(' | ')} |`,
+		`| --- |${' --- |'.repeat(kinds.length)}`,
+		...kinds.map(
+			(below) =>
+				`| ${below} | ${kinds.map((above) => browserEscapeRules[below][above]).join(' | ')} |`
+		),
+		'',
+		'These are what browsers do. An app can choose `continue` for any pair, to close the lower layer too.',
+		'',
+		'### Where browsers differ from the model',
+		'',
+		...browserGaps.map((gap) => `- ${gap}`),
+		''
+	];
+}
+
 function rulesPage() {
 	return [
 		'<!-- Written by tests/rules.spec.ts. Run `pnpm rules` instead of editing. -->',
@@ -126,10 +193,45 @@ function rulesPage() {
 		'### What `press` stops the browser from doing',
 		'',
 		...overrides.map((what) => `- ${what}`),
-		''
+		'',
+		...layerRules()
 	].join('\n');
 }
 
 test('RULES.md matches the code', () => {
 	expect(rulesPage(), 'Run `pnpm rules` to update RULES.md').toMatchSnapshot('RULES.md');
+});
+
+test('the types and the code give the same scenes', () => {
+	const type = ({ under, focus, over }: Scene) =>
+		`At<readonly ${JSON.stringify(under)}, '${focus}', readonly ${JSON.stringify(over)}>`.replaceAll(
+			'"',
+			"'"
+		);
+	const lines = scenesUpTo(3).flatMap((scene) => [
+		`// ${showScene(scene)}`,
+		...(Object.keys(sceneRules) as SceneSignal[]).map(
+			(signal) =>
+				`expectSame<After<${type(scene)}, '${signal}'>, ${type(nextScene(browserEscapeRules, scene, signal))}>();`
+		),
+		`expectSame<After<${type(scene)}, 'escape', Mixed>, ${type(nextScene(mixed, scene, 'escape'))}>();`
+	]);
+	const file = [
+		'// Written by tests/rules.spec.ts from what `nextScene` returns. Run `pnpm rules` instead of editing.',
+		'// `pnpm run check` then fails if the type `After` says anything else.',
+		"import type { After, At } from './layer-model.js';",
+		'',
+		'type Equal<A, B> =',
+		'\t(<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;',
+		'const expectSame = <A, B>(..._: Equal<A, B> extends true ? [] : [B, A]): void => {};',
+		`type Mixed = ${JSON.stringify(mixed).replaceAll('"', "'")};`,
+		'',
+		...lines,
+		''
+	].join('\n');
+	expect(file, 'Run `pnpm rules` to update it').toMatchSnapshot([
+		'src',
+		'lib',
+		'layer-model-cases.test-d.ts'
+	]);
 });
