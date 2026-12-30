@@ -95,6 +95,7 @@ Then register a dialog in the component that uses it:
 - `open` resolves with what `close` was given, or `undefined` if the dialog was dismissed. It always resolves by the time the component is destroyed.
 - Dialogs stack. Closing one dismisses those above it first. `escape` has no default, and leaving out a pair does not compile.
 - `Dialog.Content` passes attributes such as `class`, `style` and `role` to the `<dialog>` element. It is rendered under the provider, so a scoped style does not reach it: use a global class. `::backdrop` works as usual.
+- A dialog stays on screen until its CSS transitions end, if its style transitions `display` and `overlay` with `allow-discrete`. Focus and the result do not wait. Firefox and WebKit do not hold `display` on the way out, so there it goes at once. Keyframe animations are not waited for.
 - `Dialog.Title` and `Dialog.Description` name and describe the dialog. `level` sets the heading level, 2 by default. Without a title, give `Dialog.Content` an `aria-label`.
 - `Dialog.Close` dismisses the dialog, unless its `onclick` calls `preventDefault()`.
 - Context inside the content comes from the component that declares it.

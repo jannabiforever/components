@@ -2,7 +2,12 @@ import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
 	await page.goto('/dialog', { waitUntil: 'networkidle' });
-	await page.getByRole('button', { name: 'Rename' }).click();
+	const dialog = page.getByRole('dialog');
+	// The network can be idle before the page has hydrated, and a click does nothing until then.
+	await expect(async () => {
+		if (!(await dialog.isVisible())) await page.getByRole('button', { name: 'Rename' }).click();
+		await expect(dialog).toBeVisible({ timeout: 500 });
+	}).toPass();
 });
 
 test('has a name, a description and a typed result', async ({ page }) => {
@@ -39,4 +44,33 @@ test('fits a small screen and scrolls when it is too tall', async ({ page }) => 
 	expect(box!.x).toBeGreaterThanOrEqual(15);
 	expect(box!.width).toBeLessThanOrEqual(290);
 	expect(box!.height).toBeLessThanOrEqual(170);
+});
+
+test('fades out, and not at all with reduced motion', async ({ page, browserName }) => {
+	const opacityAfterEscape = async () => {
+		await expect(page.getByRole('dialog')).toHaveCSS('opacity', '1');
+		return page.evaluate(async () => {
+			const dialog = document.querySelector('dialog')!;
+			dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+			await new Promise((resolve) => setTimeout(resolve, 60));
+			return dialog.isConnected && dialog.checkVisibility()
+				? Number(getComputedStyle(dialog).opacity)
+				: null;
+		});
+	};
+	// Slower than usual, so that a busy computer still sees it halfway.
+	await page.addStyleTag({ content: '@media not (prefers-reduced-motion) { :root { --ui-duration: 1s } }' });
+	const leaving = await opacityAfterEscape();
+	if (browserName === 'chromium') {
+		expect(leaving).toBeGreaterThan(0);
+		expect(leaving).toBeLessThan(1);
+	} else {
+		// Firefox and WebKit do not hold `display` for a transition out, so it goes at once.
+		expect(leaving).toBeNull();
+	}
+	await expect(page.locator('dialog')).toHaveCount(0);
+
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.getByRole('button', { name: 'Rename' }).click();
+	expect(await opacityAfterEscape()).toBeNull();
 });
