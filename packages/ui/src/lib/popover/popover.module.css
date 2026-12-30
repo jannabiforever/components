@@ -1,0 +1,60 @@
+/* A CSS module, because the headless parts render the elements, out of reach of scoped styles.
+   No `display` here: that would show the popover while it is closed. */
+.popover {
+	box-sizing: border-box;
+	width: 18rem;
+	max-width: var(--_available-width);
+	max-height: var(--_available-height);
+	overflow: auto;
+	padding: calc(var(--ui-space) * 4);
+	border: 1px solid var(--ui-border);
+	border-radius: var(--ui-radius-md);
+	background: var(--ui-popover);
+	color: var(--ui-popover-foreground);
+	box-shadow: var(--ui-shadow-md);
+	font-size: var(--ui-text-sm);
+	overflow-wrap: anywhere;
+}
+
+.popover:popover-open {
+	animation: enter var(--ui-duration) var(--ui-ease);
+}
+
+.popover:focus-visible {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 2px;
+}
+
+/* It slides away from the anchor. */
+.popover[data-side='top'] {
+	--_from: 0 0.5rem;
+}
+.popover[data-side='right'] {
+	--_from: -0.5rem 0;
+}
+.popover[data-side='bottom'] {
+	--_from: 0 -0.5rem;
+}
+.popover[data-side='left'] {
+	--_from: 0.5rem 0;
+}
+
+.title {
+	margin: 0;
+	font-size: inherit;
+	font-weight: 500;
+	line-height: 1.5;
+}
+
+.description {
+	margin: 0;
+	color: var(--ui-muted-foreground);
+	line-height: 1.5;
+}
+
+@keyframes enter {
+	from {
+		opacity: 0;
+		translate: var(--_from, 0 0);
+	}
+}

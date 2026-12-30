@@ -98,24 +98,79 @@ Then register a dialog in the component that uses it:
 - Context inside the content comes from the component that declares it.
 - A click outside does not close a dialog.
 
+### `Popover`
+
+A panel next to a button. It uses the same provider and Escape rules as `Dialog`, and the two nest in any order.
+
+```svelte
+<script lang="ts">
+	import * as Popover from '@jannabiforever/headless-ui/popover';
+
+	const size = Popover.use({ outsideClick: 'close', focusOnOpen: 'stay' });
+</script>
+
+<button {@attach size.trigger}>Size</button>
+
+<Popover.Content of={size} side="bottom" align="start" gap={4}>
+	{#snippet children(close)}
+		<Popover.Title>Size</Popover.Title>
+		<button onclick={close}>Done</button>
+	{/snippet}
+</Popover.Content>
+```
+
+- `outsideClick` and `focusOnOpen` have no default, because browsers decide both silently. With `'stay'`, Tab still goes from the trigger into the popover.
+- An outside click closes popovers from the top down to the clicked one, or to the first that says `'stay'`. A dialog always stays.
+- Closing one closes everything above it first. Opening a dialog or popover closes the popovers above the layer it is opened from.
+- Focus goes back to the trigger if it was inside, even when the focused element was removed. If the user moved it elsewhere, it stays there.
+- `{@attach size.anchor}` places it next to another element. `{@attach size.part}` makes a click on another element count as inside.
+- To open it over a dialog, put `Popover.Content` inside that dialog. Otherwise the browser makes it unreachable, so `open` throws.
+
+### `anchored`
+
+Keeps any element in the top layer next to another element or a point: `{@attach anchored(() => ({ anchor, side: 'bottom' }))}`, from `@jannabiforever/headless-ui/anchored`. It uses the opposite side if yours does not fit and there is more room there, then slides along the edge to stay in view. `data-side` and `--_available-height` tell your CSS the result.
+
+### `hover`
+
+Reports a mouse or pen on an element, with `onhoverstart` and `onhoverend`. Every start gets exactly one end, also when the element is disabled or removed.
+
+```svelte
+<button {@attach hover(() => ({ onhoverstart: open, onhoverend: close }))}>Save</button>
+```
+
+- Touch never hovers, also where iOS repeats a tap as a mouse. Never make hover the only way to reach something.
+- Like `:hover`, it includes children and works on a natively disabled button. Use its own `disabled` option to stop it.
+
+### `focus`
+
+Reports focus on an element, and whether it should be visible.
+
+```svelte
+<button {@attach focus(() => ({ onfocusvisiblestart: open, onfocusvisibleend: close }))}>Save</button>
+```
+
+- `onfocusstart` and `onfocusend` always come in pairs. Firefox and Safari send no `blur` when a focused element is removed, and `focus` covers that.
+- `onfocusvisiblestart` and `onfocusvisibleend` come in pairs between those two, when the browser shows the focus.
+- Visibility is the browser's own `:focus-visible`, so it agrees with your CSS. Browsers differ in a few cases, which [RULES.md](RULES.md) lists.
+- Focus on a child does not count.
+
 ### Action types
 
-`ActionProps`, `Press`, `PressStart` and `PressEnd` type these handlers in your own components. `HoverStart` and `HoverEnd` are types only: nothing reports hover yet.
+`ActionProps` types all of these handlers in your own components. Each action has its own type too, such as `Press`, `HoverStart` and `FocusEnd`.
 
 ## In scope, not built yet
 
-- Hover behaviour
 - Components such as Button and Select, without styles
-- Focus management and accessibility for those components
+- Focus inside a group, focus management and accessibility for those components
 
 ## Not verified yet
 
-The tests run in Chromium, Firefox and WebKit through Playwright. Safari itself, real phones and real screen readers are untested. iOS can also select text during a long press, which needs `user-select: none` in your styles.
+The tests run in Chromium, Firefox and WebKit through Playwright. Safari itself, real phones and real screen readers are untested. The iOS tap that repeats as a mouse, and a pen, are tested with made-up events only. iOS can also select text during a long press, which needs `user-select: none` in your styles.
 
 ## Development
 
 ```sh
-pnpm dev                                # try press in a browser
+pnpm dev                                # try them in a browser, also at /hover-focus
 pnpm check                              # types, including the type tests in *.test-d.ts
 pnpm exec playwright install            # once, before the first test run
 pnpm test                               # behaviour in Chromium, Firefox and WebKit
