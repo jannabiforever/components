@@ -139,6 +139,18 @@ test('inside a label, choosing does not open the list again', async ({ page }) =
 	await expect(list(page)).toHaveCount(0);
 });
 
+test('a Field names, describes and marks it, and its label only focuses', async ({ page }) => {
+	const plan = select(page, 'Plan');
+	await expect(plan).toHaveAccessibleDescription('You can change it later. Choose a plan.');
+	await expect(plan).toHaveAttribute('aria-invalid', 'true');
+	await expect(plan).toHaveAttribute('aria-required', 'true');
+	await page.getByText('Plan', { exact: true }).click();
+	await expect(plan).toBeFocused();
+	await expect(list(page)).toHaveCount(0);
+	await plan.click();
+	await expect(page.getByRole('listbox', { name: 'Plan' })).toBeVisible();
+});
+
 test('groups are named', async ({ page }) => {
 	await select(page, 'Time zone').click();
 	const europe = page.getByRole('group', { name: 'Europe' });

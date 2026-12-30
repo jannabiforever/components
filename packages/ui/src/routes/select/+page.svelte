@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Field, FieldDescription, FieldError, FieldLabel } from '#lib/field/index.js';
 	import { MultiSelect, Select } from '#lib/select/index.js';
 
 	type Fruit = 'apple' | 'banana' | 'blueberry' | 'cherry';
@@ -69,6 +70,13 @@
 </p>
 
 <label>Inside a label <Select placeholder="Choose" options={fruits} /></label>
+
+<Field invalid={['Choose a plan.']} required>
+	<FieldLabel>Plan</FieldLabel>
+	<Select placeholder="No plan" options={[{ value: 'solo', label: 'Solo' }, { value: 'team', label: 'Team' }]} />
+	<FieldDescription>You can change it later.</FieldDescription>
+	<FieldError />
+</Field>
 
 <button onclick={() => dialog?.showModal()}>Open dialog</button>
 <dialog bind:this={dialog} aria-label="Order">

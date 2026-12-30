@@ -1,12 +1,14 @@
 <!-- The look that Select and MultiSelect share. Not exported. -->
 <script lang="ts" generics="Item extends SelectItem">
 	import type { Snippet } from 'svelte';
+	import type { ButtonControlProps } from '@jannabiforever/headless-ui/field';
 	import { isListGroup, type Select, type SelectItem } from '@jannabiforever/headless-ui/select';
 	import { Icon } from '../icon/index.js';
 	import type { SelectBaseProps } from './types.js';
 
 	let {
 		select,
+		control,
 		summary,
 		onreset,
 		options,
@@ -15,17 +17,19 @@
 		item,
 		name,
 		form,
-		required,
-		disabled,
+		required: _,
 		class: className,
 		...rest
 	}: SelectBaseProps<Item> & {
 		select: Select<Item>;
+		control: ButtonControlProps<'combobox'>;
 		summary: Snippet<[chosen: Item[], item: SelectBaseProps<Item>['item']]>;
 		onreset: () => void;
 	} = $props();
 
 	const id = $props.id();
+	// A Field can ask for this too.
+	const required = $derived(control['aria-required'] === true || control['aria-required'] === 'true');
 	let trigger = $state<HTMLButtonElement>();
 
 	function followReset(element: HTMLSelectElement) {
@@ -37,8 +41,8 @@
 
 <span class="select">
 	<button
-		aria-required={required ? 'true' : undefined}
 		{...rest}
+		{...control}
 		{...select.triggerAttributes}
 		role="combobox"
 		{@attach select.trigger}
@@ -60,7 +64,7 @@
 			{name}
 			{form}
 			{required}
-			disabled={Boolean(disabled)}
+			disabled={control.disabled}
 			multiple
 			tabindex="-1"
 			aria-hidden="true"
