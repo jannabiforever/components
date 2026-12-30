@@ -1,0 +1,96 @@
+/* A CSS module, because scoped styles do not reach the element inside the headless Toggle. `:where`
+   keeps every rule as weak as one class, so a class of your own can override it. */
+.toggle {
+	--_height: var(--ui-control-md);
+	--_padding: calc(var(--ui-space) * 2.5);
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	gap: calc(var(--ui-space) * 2);
+	box-sizing: border-box;
+	block-size: var(--_height);
+	min-inline-size: var(--_height);
+	margin: 0;
+	padding: 0 var(--_padding);
+	/* Always there, so that the edge shows in high contrast mode. */
+	border: 1px solid transparent;
+	border-radius: var(--ui-radius-md);
+	background: transparent;
+	color: var(--ui-muted-foreground);
+	font: inherit;
+	font-size: var(--ui-text-sm);
+	font-weight: 500;
+	line-height: 1.25rem;
+	white-space: nowrap;
+	/* A long press on iOS would select the text. */
+	-webkit-user-select: none;
+	user-select: none;
+	touch-action: manipulation;
+	transition:
+		background-color var(--ui-duration) var(--ui-ease),
+		color var(--ui-duration) var(--ui-ease);
+}
+
+.toggle:where([data-size='sm']) {
+	--_height: var(--ui-control-sm);
+	--_padding: calc(var(--ui-space) * 2);
+}
+
+.toggle:where([data-size='lg']) {
+	--_height: var(--ui-control-lg);
+	--_padding: calc(var(--ui-space) * 3);
+}
+
+.toggle:where([data-icon-only]) {
+	padding: 0;
+}
+
+.toggle:where([data-variant='outline']) {
+	border-color: var(--ui-input);
+	box-shadow: var(--ui-shadow-xs);
+}
+
+.toggle :where(svg) {
+	flex-shrink: 0;
+	inline-size: 1em;
+	block-size: 1em;
+	font-size: var(--ui-text-md);
+	pointer-events: none;
+}
+
+/* For devices that can hover, or it would stick after a tap. Lighter than a toggle that is on. */
+@media (hover: hover) {
+	.toggle:where(:hover:not(:disabled)) {
+		background: color-mix(in oklab, var(--ui-accent) 50%, transparent);
+		color: var(--ui-accent-foreground);
+	}
+}
+
+.toggle:where([aria-pressed='true']) {
+	background: var(--ui-accent);
+	color: var(--ui-accent-foreground);
+}
+
+.toggle:where([aria-invalid='true']) {
+	border-color: var(--ui-destructive);
+}
+
+.toggle:where(:disabled) {
+	opacity: 0.5;
+}
+
+.toggle:where(:focus-visible) {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 2px;
+}
+
+/* Forced colours remove backgrounds, so a toggle that is on is drawn as selected there. */
+@media (forced-colors: active) {
+	.toggle:where([aria-pressed='true']) {
+		forced-color-adjust: none;
+		border-color: Highlight;
+		background: Highlight;
+		color: HighlightText;
+	}
+}
