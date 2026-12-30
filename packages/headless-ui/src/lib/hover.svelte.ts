@@ -31,7 +31,7 @@ export type HoverOptions<Target extends Element = Element> = Pick<
  */
 export function hover<Target extends HTMLElement>(
 	options: () => HoverOptions<Target>
-): Attachment<Target> {
+): Attachment<NoInfer<Target>> {
 	const machine = createHoverMachine<Target>();
 	// Created out here for the same reason as in `press`: a new handler must not end the hover.
 	const disabled = $derived(Boolean(options().disabled));

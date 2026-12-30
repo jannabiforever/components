@@ -1,4 +1,6 @@
 // Type tests. `pnpm run check` fails if a rule is broken or a wrong use stops being an error.
+import type { Attachment } from 'svelte/attachments';
+import { focus as focusAttachment, hover as hoverAttachment } from './index.js';
 import {
 	createFocusMachine,
 	type FocusMachine,
@@ -131,3 +133,13 @@ export function read(hovered: HoverState<Button>, focused: FocusState<Button>) {
 	// @ts-expect-error there may be no focus
 	void focused.currentTarget;
 }
+
+// `{@attach}` expects an attachment for any element. That must not turn `currentTarget` into `any`.
+export const attached = [
+	hoverAttachment(() => ({
+		onhoverstart: ({ currentTarget }) => expectTrue<Equal<typeof currentTarget, HTMLElement>>()
+	})),
+	focusAttachment(() => ({
+		onfocusstart: ({ currentTarget }) => expectTrue<Equal<typeof currentTarget, HTMLElement>>()
+	}))
+] satisfies Attachment<any>[];

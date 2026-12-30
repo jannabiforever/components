@@ -27,7 +27,7 @@ export type FocusOptions<Target extends Element = Element> = Pick<
  */
 export function focus<Target extends HTMLElement>(
 	options: () => FocusOptions<Target>
-): Attachment<Target> {
+): Attachment<NoInfer<Target>> {
 	const machine = createFocusMachine<Target>();
 
 	return (element) => {

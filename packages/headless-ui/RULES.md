@@ -160,3 +160,36 @@ Press, hover and focus do not read each other, so any of them can be used alone.
 - A mouse press keeps the hover, unless the pointer is dragged off.
 - A touch press focuses the element, but never hovers it.
 - `hover` still reports on a natively disabled button. `press` does not.
+
+## Layers
+
+A model of stacked dialogs and popovers. No component uses it yet. `tests/layer-model.spec.ts` checks it against browsers.
+
+`*` marks the focused layer. Anything a rule does not mention stays as it is.
+
+| Signal | Rule | From | To |
+| --- | --- | --- | --- |
+| open:dialog | A dialog goes on top of the focused layer and takes focus. Popovers that were over that layer close. | page > dialog > popover* > popover | page > dialog > popover > dialog* |
+| open:popover | A popover goes on top of the focused layer. Focus stays. Popovers that were over that layer close. | page > dialog > popover* > popover | page > dialog > popover* > popover |
+| close | The top layer closes. If it had focus, focus goes to the layer below. | page > dialog > popover* > popover | page > dialog > popover* |
+| escape | The same as `close`. The table below says whether the next layer closes too. | page > dialog > popover* > popover | page > dialog > popover* |
+| outside | Popovers close, down to the first dialog. The dialog stays. | page > dialog > popover* > popover | page > dialog* |
+| focus:up | Focus moves to the next layer up. | page > dialog > popover* > popover | page > dialog > popover > popover* |
+| focus:down | Focus moves to the next layer down, but never out of a dialog. | page > dialog > popover* > popover | page > dialog* > popover > popover |
+
+After Escape closes a layer (columns), the layer below it (rows):
+
+| | dialog | popover |
+| --- | --- | --- |
+| dialog | stop | stop |
+| popover | stop | stop |
+
+These are what browsers do. An app can choose `continue` for any pair, to close the lower layer too.
+
+### Where browsers differ from the model
+
+- A top layer that is removed from the document, instead of closed, loses its focus. No layer has it, not even under a dialog.
+- Closing a focused popover while another popover is open anywhere below it loses its focus too. Browsers only give focus back for the first popover.
+- Playwright's WebKit lets `focus()` leave a dialog for the layer below when there is another dialog further down. Real Safari is not tested.
+- Layers opened without a click or key press each can close together on one Escape in Chromium.
+- A layer that is not inside the popover it was opened from closes that popover.
