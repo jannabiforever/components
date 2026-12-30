@@ -63,3 +63,13 @@ test('a provider inside another fails', async ({ page, browserName }) => {
 			.toContain('There is already a Dialog.Provider above this one');
 	}
 });
+
+test('closing a lower dialog dismisses the one above it and gives focus back', async ({ page }) => {
+	await page.goto('/dialog/lower', { waitUntil: 'networkidle' });
+	await page.getByRole('button', { name: 'open lower' }).click();
+	await page.getByRole('button', { name: 'open upper' }).click();
+	await page.getByRole('button', { name: 'finish lower' }).click();
+	await expect(page.locator(shown)).toHaveCount(0);
+	await expect(page.locator('output')).toHaveText('upper:undefined lower:saved');
+	await expect(page.getByRole('button', { name: 'open lower' })).toBeFocused();
+});
