@@ -26,6 +26,11 @@
 					{text} on {surface}
 				</p>
 			{/each}
+			<div class="chart">
+				{#each [1, 2, 3, 4, 5] as series (series)}
+					<span style="background: var(--ui-chart-{series})"></span>
+				{/each}
+			</div>
 			<p class="ring">ring</p>
 		</section>
 	{/each}
@@ -48,6 +53,13 @@
 		border: 1px solid var(--ui-border);
 		border-radius: var(--ui-radius-md);
 		font-size: var(--ui-text-sm);
+	}
+	.chart {
+		display: flex;
+		height: calc(var(--ui-space) * 10);
+	}
+	.chart span {
+		flex: 1;
 	}
 	.ring {
 		outline: 2px solid var(--ui-ring);
