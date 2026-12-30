@@ -1,7 +1,14 @@
 {
 	"name": "@jannabiforever/ui",
 	"publishConfig": {
-		"access": "public"
+		"access": "public",
+		"exports": {
+			"./tokens.css": "./dist/src/tokens.css",
+			"./*": {
+				"types": "./dist/types/*/index.d.ts",
+				"svelte": "./dist/src/*/index.js"
+			}
+		}
 	},
 	"version": "0.0.1",
 	"license": "MIT",
@@ -11,19 +18,18 @@
 	"files": [
 		"dist",
 		"!dist/**/*.test.*",
-		"!dist/**/*.spec.*"
+		"!dist/**/*.spec.*",
+		"!dist/**/*.test-d.*"
 	],
 	"type": "module",
-	"types": "./dist/types/index.d.ts",
-	"svelte": "./dist/src/index.js",
 	"imports": {
-		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
 	},
 	"exports": {
-		".": {
-			"types": "./dist/types/index.d.ts",
-			"svelte": "./dist/src/index.js"
+		"./tokens.css": "./src/lib/tokens.css",
+		"./*": {
+			"types": "./src/lib/*/index.ts",
+			"svelte": "./src/lib/*/index.ts"
 		}
 	},
 	"scripts": {
@@ -32,12 +38,14 @@
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"prepack": "svelte-kit sync && svelte-package && publint",
-		"check": "svelte-kit sync && pnpm run check:ts7",
+		"check": "node scripts/check-tokens.js && svelte-kit sync && pnpm run check:ts7",
 		"check:ts6": "svelte-check --tsconfig ./tsconfig.json",
 		"check:ts7": "svelte-check --tsconfig ./tsconfig.json --tsgo",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test": "playwright test"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.66.1",
 		"@sveltejs/adapter-auto": "^8.0.1",
 		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/package": "^4.0.1",
@@ -51,7 +59,7 @@
 		"vite": "^8.3.8"
 	},
 	"peerDependencies": {
-		"svelte": "^5.0.0"
+		"svelte": "^5.57.0"
 	},
 	"dependencies": {
 		"@jannabiforever/headless-ui": "workspace:^"

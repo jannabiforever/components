@@ -1,0 +1,48 @@
+/* A CSS module, because scoped styles do not reach the element inside the button. `:where` keeps
+   every rule as weak as one class, so a class of your own can place the button elsewhere. */
+.move:where([data-move]) {
+	position: absolute;
+	border-radius: var(--ui-radius-full);
+}
+
+.move:where([data-orientation='horizontal']) {
+	inset-block: 0;
+	margin-block: auto;
+}
+
+/* Next to the slides only, not to a status or play button below them. A browser without anchors
+   uses the middle of the whole carousel. */
+@supports (anchor-scope: --_carousel-content) {
+	.move:where([data-orientation='horizontal']) {
+		inset-block: anchor(--_carousel-content start) anchor(--_carousel-content end);
+	}
+}
+
+.move:where([data-orientation='vertical']) {
+	inset-inline: 0;
+	margin-inline: auto;
+}
+
+.move:where([data-orientation='horizontal'][data-move='previous']) {
+	inset-inline-end: calc(100% + var(--ui-space) * 4);
+}
+
+.move:where([data-orientation='horizontal'][data-move='next']) {
+	inset-inline-start: calc(100% + var(--ui-space) * 4);
+}
+
+.move:where([data-orientation='vertical'][data-move='previous']) {
+	inset-block-end: calc(100% + var(--ui-space) * 4);
+}
+
+.move:where([data-orientation='vertical'][data-move='next']) {
+	inset-block-start: calc(100% + var(--ui-space) * 4);
+}
+
+.move:where([aria-disabled='true']) {
+	opacity: 0.5;
+}
+
+.move:where([data-orientation='horizontal']:dir(rtl)) :where(svg) {
+	scale: -1 1;
+}

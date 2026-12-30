@@ -1,0 +1,380 @@
+/* A CSS module, because the parts depend on each other and some are inside headless components, out
+   of reach of scoped styles. `:where` keeps every rule as weak as one class, so a class of your own
+   can override it. */
+.layout {
+	display: flex;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 100svh;
+}
+
+.layout:where(:has([data-variant='inset'])) {
+	background: var(--ui-sidebar);
+}
+
+/* Beside the page. Its width moves, and the page follows. */
+.frame {
+	/* The strip of icons: a row's height and the space on both sides. */
+	--_icons: calc(var(--ui-control-sm) + var(--ui-space) * 4);
+	/* Around a sidebar that does not touch the edge. */
+	--_gap: 0px;
+
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	flex: none;
+	width: var(--_width);
+	height: 100svh;
+	transition: width var(--ui-duration-slow) var(--ui-ease);
+}
+
+/* Until the page is interactive it does not know the width of the screen, but CSS does.
+   `Provider.svelte` has the same width. */
+@media (width < 48rem) {
+	.frame {
+		display: none;
+	}
+}
+
+.frame:where([data-variant='floating'], [data-variant='inset']) {
+	--_gap: calc(var(--ui-space) * 2);
+}
+
+/* A row runs the other way in right-to-left text, and `side` does not. */
+.frame:where([data-side='right']:dir(ltr), [data-side='left']:dir(rtl)) {
+	order: 1;
+}
+
+.frame:where([data-view='collapsed'][data-collapse='offcanvas']) {
+	width: 0;
+}
+
+.frame:where([data-view='collapsed'][data-collapse='icon']) {
+	width: calc(var(--_icons) + var(--_gap) * 2);
+}
+
+.clip {
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+}
+
+/* Held at the inner edge, so that it slides out of the screen instead of getting narrower. */
+.panel {
+	position: absolute;
+	top: var(--_gap);
+	bottom: var(--_gap);
+	box-sizing: border-box;
+	width: calc(var(--_width) - var(--_gap) * 2);
+	transition: width var(--ui-duration-slow) var(--ui-ease);
+}
+
+.panel:where([data-side='left'] *) {
+	right: var(--_gap);
+}
+
+.panel:where([data-side='right'] *) {
+	left: var(--_gap);
+}
+
+.panel:where([data-view='collapsed'][data-collapse='icon'] *) {
+	width: var(--_icons);
+}
+
+.panel:where([data-variant='sidebar'][data-side='left'] *) {
+	border-right: 1px solid var(--ui-sidebar-border);
+}
+
+.panel:where([data-variant='sidebar'][data-side='right'] *) {
+	border-left: 1px solid var(--ui-sidebar-border);
+}
+
+.panel:where([data-variant='floating'] *) {
+	border: 1px solid var(--ui-sidebar-border);
+	border-radius: var(--ui-radius-lg);
+	box-shadow: var(--ui-shadow-sm);
+}
+
+.panel,
+.content {
+	display: flex;
+	flex-direction: column;
+	background: var(--ui-sidebar);
+	color: var(--ui-sidebar-foreground);
+	font-size: var(--ui-text-sm);
+}
+
+.content {
+	flex: 1;
+	min-height: 0;
+}
+
+/* Twice, to win over the look of the sheet, whichever comes first. */
+.sheet.sheet {
+	width: var(--_width);
+	max-width: calc(100% - var(--ui-space) * 12);
+	background: var(--ui-sidebar);
+}
+
+/* Half of it is over the page, where it is easy to hit. */
+.rail {
+	position: absolute;
+	inset-block: 0;
+	width: calc(var(--ui-space) * 4);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.rail:where([data-side='left'] *) {
+	right: calc(var(--ui-space) * -2);
+}
+
+.rail:where([data-side='right'] *) {
+	left: calc(var(--ui-space) * -2);
+}
+
+.rail::after {
+	position: absolute;
+	inset: 0 calc(50% - 1px);
+	content: '';
+	transition: background-color var(--ui-duration) var(--ui-ease);
+}
+
+@media (hover: hover) {
+	.rail:where(:hover)::after {
+		background: var(--ui-sidebar-border);
+	}
+}
+
+/* A ghost button is filled while it is expanded, which suits a menu and not a whole sidebar. Twice,
+   to win over the look of the button, whichever comes first. */
+.trigger.trigger:where([data-variant='ghost']:not(:hover)) {
+	background: none;
+}
+
+/* The page */
+.inset {
+	flex: 1;
+	min-width: 0;
+	background: var(--ui-background);
+}
+
+@media (width >= 48rem) {
+	.inset:where([data-variant='inset'] ~ *, :has(~ [data-variant='inset'])) {
+		margin: calc(var(--ui-space) * 2);
+		border-radius: var(--ui-radius-xl);
+		box-shadow: var(--ui-shadow-sm);
+	}
+
+	/* The sidebar already leaves room on its side. */
+	.layout:where(:has([data-view='expanded'][data-side='left'])) > .inset {
+		margin-left: 0;
+	}
+
+	.layout:where(:has([data-view='expanded'][data-side='right'])) > .inset {
+		margin-right: 0;
+	}
+}
+
+/* Sections */
+.header,
+.footer {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: calc(var(--ui-space) * 2);
+	padding: calc(var(--ui-space) * 2);
+}
+
+.body {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+}
+
+.group {
+	position: relative;
+	padding: calc(var(--ui-space) * 2);
+}
+
+.label {
+	display: flex;
+	align-items: center;
+	height: var(--ui-control-sm);
+	padding-inline: calc(var(--ui-space) * 2);
+	overflow: hidden;
+	color: var(--ui-muted-foreground);
+	font-size: var(--ui-text-xs);
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+/* Menu */
+.menu,
+.sub {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ui-space);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sub {
+	margin-inline-start: calc(var(--ui-space) * 4);
+	padding-block: var(--ui-space);
+	padding-inline-start: calc(var(--ui-space) * 2);
+	border-inline-start: 1px solid var(--ui-sidebar-border);
+}
+
+.item {
+	position: relative;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--ui-space) * 2);
+	box-sizing: border-box;
+	width: 100%;
+	height: var(--ui-control-sm);
+	margin: 0;
+	padding: calc(var(--ui-space) * 2);
+	overflow: hidden;
+	border: 0;
+	border-radius: var(--ui-radius-md);
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-size: var(--ui-text-sm);
+	line-height: 1.25;
+	text-align: start;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.row:where([data-size='sm']) {
+	height: calc(var(--ui-space) * 7);
+}
+
+.row:where([data-size='lg']) {
+	height: calc(var(--ui-space) * 12);
+}
+
+.row:where([data-variant='outline']) {
+	box-shadow: inset 0 0 0 1px var(--ui-sidebar-border);
+}
+
+.row:where(:disabled) {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.row:where([aria-current='page']) {
+	background: var(--ui-sidebar-accent);
+	color: var(--ui-sidebar-accent-foreground);
+	font-weight: 500;
+}
+
+/* Inside, because the edge of the sidebar cuts off what is outside. */
+.row:where(:focus-visible),
+.action:where(:focus-visible) {
+	outline: 2px solid var(--ui-sidebar-ring);
+	outline-offset: -2px;
+}
+
+@media (hover: hover) {
+	.row:where(:hover:not(:disabled)),
+	.action:where(:hover:not(:disabled)) {
+		background: var(--ui-sidebar-accent);
+		color: var(--ui-sidebar-accent-foreground);
+	}
+}
+
+.row :where(svg) {
+	flex: none;
+	font-size: var(--ui-text-md);
+}
+
+.row :where(span) {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Keeps long text clear of what is at the end of the row. */
+.row:where(.item:has(> .action, > .badge) > *) {
+	padding-inline-end: calc(var(--ui-space) * 8);
+}
+
+.action,
+.badge {
+	position: absolute;
+	inset-block-start: calc((var(--ui-control-sm) - var(--ui-space) * 6) / 2);
+	inset-inline-end: var(--ui-space);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: calc(var(--ui-space) * 6);
+	height: calc(var(--ui-space) * 6);
+	border-radius: var(--ui-radius-sm);
+}
+
+.item:where(:has(> .row[data-size='lg'])) > :where(.action, .badge) {
+	inset-block-start: calc(var(--ui-space) * 3);
+}
+
+.action {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+/* Directly in a group it is beside the label. */
+.group > .action {
+	inset-block-start: calc(var(--ui-space) * 3);
+	inset-inline-end: calc(var(--ui-space) * 3);
+}
+
+@media (hover: hover) {
+	.action:where([data-appear='hover']) {
+		opacity: 0;
+	}
+
+	.action:where([data-appear='hover']):where(
+		:focus-visible,
+		[aria-expanded='true'],
+		.item:hover > *,
+		.item:focus-within > *
+	) {
+		opacity: 1;
+	}
+}
+
+.badge {
+	font-size: var(--ui-text-xs);
+	font-variant-numeric: tabular-nums;
+	pointer-events: none;
+}
+
+/* The strip of icons. Rows keep their text for screen readers, and it is cut off. */
+.row:where([data-view='collapsed'][data-collapse='icon'] *) {
+	width: var(--ui-control-sm);
+	height: var(--ui-control-sm);
+	padding: calc(var(--ui-space) * 2);
+}
+
+.label:where([data-view='collapsed'][data-collapse='icon'] *),
+.sub:where([data-view='collapsed'][data-collapse='icon'] *),
+.action:where([data-view='collapsed'][data-collapse='icon'] *),
+.badge:where([data-view='collapsed'][data-collapse='icon'] *) {
+	display: none;
+}

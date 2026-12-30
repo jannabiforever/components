@@ -1,0 +1,46 @@
+/* A CSS module, because the headless part renders the element, out of reach of scoped styles.
+   No `display` here: that would show the card while it is closed. */
+.card {
+	box-sizing: border-box;
+	width: 16rem;
+	max-width: var(--_available-width);
+	max-height: var(--_available-height);
+	overflow: auto;
+	padding: calc(var(--ui-space) * 4);
+	border: 1px solid var(--ui-border);
+	border-radius: var(--ui-radius-md);
+	background: var(--ui-popover);
+	color: var(--ui-popover-foreground);
+	box-shadow: var(--ui-shadow-md);
+	font-size: var(--ui-text-sm);
+	font-weight: 400;
+	line-height: 1.5;
+	text-align: start;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.card:popover-open {
+	animation: enter var(--ui-duration) var(--ui-ease);
+}
+
+/* It slides away from the trigger. */
+.card[data-side='top'] {
+	--_from: 0 0.5rem;
+}
+.card[data-side='right'] {
+	--_from: -0.5rem 0;
+}
+.card[data-side='bottom'] {
+	--_from: 0 -0.5rem;
+}
+.card[data-side='left'] {
+	--_from: 0.5rem 0;
+}
+
+@keyframes enter {
+	from {
+		opacity: 0;
+		translate: var(--_from, 0 0);
+	}
+}
