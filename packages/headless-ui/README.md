@@ -47,6 +47,9 @@ In `onpressstart`, checking `input` narrows `event`, so `'keyboard'` gives a `Ke
 [RULES.md](RULES.md) shows every transition, and which steps the browser takes on its own.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/claude/project-thread-cdf7z7
 ### `Dialog`
 
 Modal dialogs that open with typed data and give back a typed result. Put one provider at the root of the app:
@@ -133,7 +136,11 @@ A panel next to a button. It uses the same provider and Escape rules as `Dialog`
 ### `anchored`
 
 Keeps any element in the top layer next to another element or a point: `{@attach anchored(() => ({ anchor, side: 'bottom' }))}`, from `@jannabiforever/headless-ui/anchored`. It uses the opposite side if yours does not fit and there is more room there, then slides along the edge to stay in view. `data-side` and `--_available-height` tell your CSS the result.
+<<<<<<< HEAD
 =======
+=======
+
+>>>>>>> origin/claude/project-thread-cdf7z7
 ### `hover`
 
 Reports a mouse or pen on an element, with `onhoverstart` and `onhoverend`. Every start gets exactly one end, also when the element is disabled or removed.
@@ -157,7 +164,10 @@ Reports focus on an element, and whether it should be visible.
 - `onfocusvisiblestart` and `onfocusvisibleend` come in pairs between those two, when the browser shows the focus.
 - Visibility is the browser's own `:focus-visible`, so it agrees with your CSS. Browsers differ in a few cases, which [RULES.md](RULES.md) lists.
 - Focus on a child does not count.
+<<<<<<< HEAD
 >>>>>>> origin/claude/project-thread-7th1ay
+=======
+>>>>>>> origin/claude/project-thread-cdf7z7
 
 ### Action types
 
@@ -166,6 +176,7 @@ Reports focus on an element, and whether it should be visible.
 ## In scope, not built yet
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 - Hover behaviour
 - Components such as Button and Select, without styles
 - Focus management and accessibility for those components
@@ -173,6 +184,10 @@ Reports focus on an element, and whether it should be visible.
 - Components such as Button, Dialog and Select, without styles
 - Focus inside a group, focus management and accessibility for those components
 >>>>>>> origin/claude/project-thread-7th1ay
+=======
+- Components such as Button and Select, without styles
+- Focus inside a group, focus management and accessibility for those components
+>>>>>>> origin/claude/project-thread-cdf7z7
 
 ## Not verified yet
 
