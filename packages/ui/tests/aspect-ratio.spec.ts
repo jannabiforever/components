@@ -6,7 +6,10 @@ async function size(box: Locator) {
 	return rect;
 }
 
-test.beforeEach(({ page }) => page.goto('/aspect-ratio'));
+test.beforeEach(async ({ page }) => {
+	await page.goto('/aspect-ratio');
+	await page.locator('html[data-hydrated]').waitFor();
+});
 
 for (const [name, ratio] of [
 	['landscape', 16 / 9],
@@ -25,7 +28,6 @@ for (const [name, ratio] of [
 }
 
 test('follows a changed ratio', async ({ page }) => {
-	await page.waitForLoadState('networkidle');
 	await page.getByRole('slider').fill('0.5');
 	await expect
 		.poll(async () => {

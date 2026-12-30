@@ -24,66 +24,58 @@
 
 <svelte:head><title>Aspect Ratio</title></svelte:head>
 
-<main>
-	<h1>Aspect Ratio</h1>
+<h1>Aspect Ratio</h1>
 
-	<div class="examples">
-		{#each examples as { name, label, ratio } (name)}
-			<figure>
-				<AspectRatio {ratio} data-testid={name}>
-					<img src={photo} alt="Mountains at dusk" />
-				</AspectRatio>
-				<figcaption>{label}</figcaption>
-			</figure>
-		{/each}
-	</div>
+<div class="examples">
+	{#each examples as { name, label, ratio } (name)}
+		<figure>
+			<AspectRatio {ratio} data-testid={name}>
+				<img src={photo} alt="Mountains at dusk" />
+			</AspectRatio>
+			<figcaption>{label}</figcaption>
+		</figure>
+	{/each}
+</div>
 
-	<h2>Changing ratio</h2>
-	<label>
-		Ratio: {ratio.toFixed(2)}
-		<input type="range" min="0.5" max="3" step="0.01" bind:value={ratio} />
-	</label>
-	<div class="narrow">
-		<AspectRatio {ratio} data-testid="changing">
-			<img src={photo} alt="Mountains at dusk" />
-		</AspectRatio>
-	</div>
+<h2>Changing ratio</h2>
+<label>
+	Ratio: {ratio.toFixed(2)}
+	<input type="range" min="0.5" max="3" step="0.01" bind:value={ratio} />
+</label>
+<div class="narrow">
+	<AspectRatio {ratio} data-testid="changing">
+		<img src={photo} alt="Mountains at dusk" />
+	</AspectRatio>
+</div>
 
-	<h2>Taller content scrolls</h2>
-	<div class="narrow">
-		<AspectRatio
-			ratio={2}
-			data-testid="tall"
-			role="region"
-			aria-label="Long text"
-			tabindex={0}
-			style="overflow: auto"
-		>
-			<div style="height: 600px">The box keeps 2 / 1 and this content scrolls.</div>
-		</AspectRatio>
-	</div>
+<h2>Taller content scrolls</h2>
+<div class="narrow">
+	<AspectRatio
+		ratio={2}
+		data-testid="tall"
+		role="region"
+		aria-label="Long text"
+		tabindex={0}
+		style="overflow: auto"
+	>
+		<div style="height: 600px">The box keeps 2 / 1 and this content scrolls.</div>
+	</AspectRatio>
+</div>
 
-	<h2>Beside something taller</h2>
-	<div class="row">
-		<AspectRatio ratio={2} data-testid="stretched">
-			<img src={photo} alt="Mountains at dusk" />
-		</AspectRatio>
-		<p>This column is taller than the image, and the row stretches its items.</p>
-	</div>
-</main>
+<h2>Beside something taller</h2>
+<div class="row">
+	<AspectRatio ratio={2} data-testid="stretched">
+		<img src={photo} alt="Mountains at dusk" />
+	</AspectRatio>
+	<p>This column is taller than the image, and the row stretches its items.</p>
+</div>
 
 <style>
-	main {
-		max-width: 720px;
-		margin: 0 auto;
-		padding: 24px;
-		font-family: system-ui, sans-serif;
-	}
-
 	.examples {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 16px;
+		max-width: 720px;
+		gap: calc(var(--ui-space) * 4);
 	}
 
 	figure {
@@ -95,7 +87,7 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		border-radius: 8px;
+		border-radius: var(--ui-radius-lg);
 	}
 
 	.narrow {
@@ -103,8 +95,9 @@
 	}
 
 	.row {
+		max-width: 720px;
 		display: flex;
-		gap: 16px;
+		gap: calc(var(--ui-space) * 4);
 	}
 
 	.row p {
@@ -112,6 +105,6 @@
 		width: 200px;
 		height: 400px;
 		margin: 0;
-		background: #e2e8f0;
+		background: var(--ui-muted);
 	}
 </style>
