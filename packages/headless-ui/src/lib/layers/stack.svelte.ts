@@ -76,6 +76,14 @@ export class LayerStack {
 		this.#pressed = event.isPrimary ? { on: this.layerOf(event.target) } : undefined;
 	}
 
+	/**
+	 * The press going on closes nothing when it ends. For a layer that closes as soon as the press
+	 * starts, and does not want the layers below it to close as well.
+	 */
+	ignorePress() {
+		this.#pressed = undefined;
+	}
+
 	/** Scrolling by touch sends no `pointerup`, so it closes nothing. */
 	onpointerup(event: PointerEvent) {
 		if (!event.isPrimary) return;
@@ -137,7 +145,7 @@ export class LayerStack {
 }
 
 const [getLayerStack, setLayerStack, hasLayerStack] = createContext<LayerStack>();
-export { getLayerStack };
+export { getLayerStack, hasLayerStack };
 
 const [getOwner, setOwner, hasOwner] = createContext<() => Layer | undefined>();
 

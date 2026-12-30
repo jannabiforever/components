@@ -71,6 +71,7 @@
   "peerDependencies": {
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     "svelte": "^5.32.2"
 =======
     "svelte": "^5.57.0"
@@ -78,5 +79,8 @@
 =======
     "svelte": "^5.57.0"
 >>>>>>> origin/claude/project-thread-enaqkg
+=======
+    "svelte": "^5.57.0"
+>>>>>>> origin/claude/project-thread-62jvbf
   }
 }
