@@ -1,7 +1,7 @@
 import { createContext, onDestroy, tick } from 'svelte';
 import { createAttachmentKey } from 'svelte/attachments';
 import { on } from 'svelte/events';
-import { getLayerStack, hasLayerStack, type Layer } from '../layers/stack.svelte.js';
+import { getLayerOwner, getLayerStack, hasLayerStack, type Layer } from '../layers/stack.svelte.js';
 import { findByTypeahead, isTyping, noTypeahead, typeLetter } from '../list/typeahead.js';
 import { moveForKey, moveTarget, type RovingMove } from '../roving/index.js';
 import { isHeadingTo, place, type Box, type Placement, type Point, type Side } from './geometry.js';
@@ -70,11 +70,25 @@ export class Menu {
 
 	/** Dialogs and popovers share this, so that Escape reaches them in order. Optional. */
 	readonly #layers = hasLayerStack() ? getLayerStack() : undefined;
-	readonly #layer: Layer = {
-		kind: 'popover',
-		hide: () => this.close('layers:closed'),
-		closed: () => {}
-	};
+	readonly #owner = getLayerOwner();
+	readonly #layer: Layer = this.#createLayer();
+	#createLayer(): Layer {
+		const choices = () => this.#options().choices;
+		return {
+			kind: 'popover',
+			// The menu closes itself, so this is about the layers below it.
+			get outsideClick() {
+				return choices().outside === 'close-only' ? 'stay' : 'close';
+			},
+			contains: (target) => this.contains(target),
+			hide: () => this.close('layers:closed'),
+			closed: () => {}
+		};
+	}
+	/** Something opened from the menu, such as a dialog, is above it and has its own ways out. */
+	get #covered() {
+		return this.#layers !== undefined && this.#layers.layers.at(-1) !== this.#layer;
+	}
 	#typeahead = noTypeahead;
 	#submenuTimer: ReturnType<typeof setTimeout> | undefined;
 	#restTimer: ReturnType<typeof setTimeout> | undefined;
@@ -141,7 +155,7 @@ export class Menu {
 				this.#layers?.close(this.#layer);
 				this.#options().onclose?.(closedBy(signal));
 			} else {
-				this.#layers?.open(this.#layer);
+				this.#layers?.open(this.#layer, this.#owner(), this.#opener ?? null);
 				this.#options().onopen?.();
 			}
 		}
@@ -305,22 +319,31 @@ export class Menu {
 		}
 	}
 
+	/** Whether an element is in the menu, or counts as part of it. */
+	contains(target: EventTarget | null): boolean {
+		return (
+			target instanceof Node &&
+			(this.root.element?.contains(target) ||
+				this.trigger.element?.contains(target) ||
+				(target instanceof Element && this.#options().isInside?.(target)) ||
+				false)
+		);
+	}
+
 	/** Watches for the ways out of the menu that do not go through it. */
 	listenOutside(content: HTMLElement) {
 		const view = content.ownerDocument.defaultView ?? window;
 		const listeners = new AbortController();
 		const { signal } = listeners;
 		const isOutside = (target: EventTarget | null) =>
-			target instanceof Node &&
-			!content.contains(target) &&
-			!this.trigger.element?.contains(target) &&
-			!(target instanceof Element && this.#options().isInside?.(target));
+			target instanceof Node && !this.#covered && !this.contains(target);
 
 		const closeFrom = (event: PointerEvent) => {
 			if (!isOutside(event.target)) return;
 			// Right-clicking elsewhere always goes through, or it would take two clicks.
 			if (this.#options().choices.outside === 'close-only' && event.button === 0) {
 				swallowClick(view, event);
+				this.#layers?.ignorePress();
 			}
 			this.close('user:outside');
 		};
@@ -333,6 +356,18 @@ export class Menu {
 		view.addEventListener(
 			'pointerup',
 			(event) => event.pointerType === 'touch' && closeFrom(event),
+			{ capture: true, signal }
+		);
+		// Safari on a Mac does not focus a pressed button but something around it. That would close the
+		// menu before the click on the trigger, which would then open it again.
+		view.addEventListener(
+			'mousedown',
+			(event) => {
+				const { target } = event;
+				if (target instanceof Node && !content.contains(target) && this.contains(target)) {
+					event.preventDefault();
+				}
+			},
 			{ capture: true, signal }
 		);
 		content.addEventListener(

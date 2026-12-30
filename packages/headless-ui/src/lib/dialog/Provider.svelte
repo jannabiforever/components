@@ -3,6 +3,7 @@
 	import type { EscapeRules } from '../layer-model.js';
 	import { provideLayerStack } from '../layers/stack.svelte.js';
 	import { OpenDialog } from './dialog.svelte.js';
+	import { afterExit } from './exit.js';
 
 	let {
 		escape,
@@ -16,7 +17,11 @@
 	const dialogs = $derived(stack.layers.filter((layer) => layer instanceof OpenDialog));
 </script>
 
-<svelte:window onkeydown={(event) => stack.onkeydown(event)} />
+<svelte:window
+	onkeydown={(event) => stack.onkeydown(event)}
+	onpointerdowncapture={(event) => stack.onpointerdown(event)}
+	onpointerupcapture={(event) => stack.onpointerup(event)}
+/>
 
 {@render children()}
 {#each dialogs as dialog (dialog)}
@@ -28,5 +33,6 @@
 		bind:this={dialog.shell}
 		oncancel={(event) => stack.oncancel(event)}
 		onclose={() => stack.close(dialog)}
+		out:afterExit
 	></dialog>
 {/each}
