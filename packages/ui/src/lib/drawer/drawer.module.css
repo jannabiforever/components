@@ -9,6 +9,9 @@
 	--_y: 1;
 
 	position: fixed;
+	/* The browser hides a closed dialog, and only Chromium holds that back for a transition. A drawer
+	   is in the document only while it is open or leaving, so it can always show. */
+	display: flex;
 	box-sizing: border-box;
 	flex-direction: column;
 	width: auto;
@@ -28,12 +31,14 @@
 	transform: translate(calc(var(--_x) * 100%), calc(var(--_y) * 100%));
 	transition-duration: var(--ui-duration-slow);
 	transition-timing-function: var(--ui-ease);
-	transition-property: translate, transform, display, overlay;
+	transition-property: translate, transform, overlay;
 	transition-behavior: allow-discrete;
 }
 
-:where(.drawer[open]) {
-	display: flex;
+/* Leaving. Without `overlay` it is not above the page by itself any more. */
+.drawer:where(:not([open])) {
+	z-index: 2147483647;
+	pointer-events: none;
 }
 
 .drawer:where([open]) {

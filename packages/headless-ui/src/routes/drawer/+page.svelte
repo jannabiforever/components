@@ -58,6 +58,8 @@
 <style>
 	:global(dialog[data-drawer]) {
 		position: fixed;
+		/* Closed dialogs are hidden, and only Chromium holds that back for a transition. */
+		display: block;
 		box-sizing: border-box;
 		max-width: none;
 		max-height: none;
@@ -66,7 +68,6 @@
 		transition:
 			translate 0.2s,
 			transform 0.2s,
-			display 0.2s allow-discrete,
 			overlay 0.2s allow-discrete;
 	}
 	:global(dialog[data-drawer][data-dragging]) {
@@ -130,6 +131,10 @@
 	/* On the side the drawer opens towards, where there is room to drag. */
 	:global(dialog[data-drawer='left'] [data-drawer-handle]) {
 		float: right;
+	}
+	:global(dialog[data-drawer='top'] [data-drawer-handle]) {
+		position: absolute;
+		bottom: 0;
 	}
 	.scroller {
 		height: 50dvh;

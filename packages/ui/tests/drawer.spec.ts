@@ -45,7 +45,23 @@ test('dragging the handle closes it, and leaves without a jump', async ({ page }
 	await page.mouse.down();
 	await page.mouse.move(x, y + 200, { steps: 5 });
 	await expect(drawer).toHaveCSS('transition-property', 'none');
+	const from = (await drawer.boundingBox())!.y;
+	const path = drawer.evaluate(
+		(dialog: HTMLDialogElement) =>
+			new Promise<number[]>((resolve) => {
+				const seen: number[] = [];
+				const watch = () => {
+					if (!dialog.isConnected) return resolve(seen);
+					if (!dialog.open && dialog.checkVisibility()) seen.push(dialog.getBoundingClientRect().y);
+					requestAnimationFrame(watch);
+				};
+				watch();
+			})
+	);
 	await page.mouse.up();
+	const seen = await path;
+	expect(seen.length).toBeGreaterThan(2);
+	expect(Math.min(...seen)).toBeGreaterThanOrEqual(from - 1);
 	await expect(drawer).toHaveCount(0);
 });
 
