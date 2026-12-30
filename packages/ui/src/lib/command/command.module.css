@@ -1,0 +1,35 @@
+/* A CSS module, because the headless dialog renders the elements, out of reach of scoped styles.
+   Doubled, so that it wins over the look of a plain dialog whichever loads first. */
+.dialog.dialog {
+	padding: 0;
+	overflow: hidden;
+	/* From the top, or the field would move while the list gets shorter. */
+	margin-block-start: 15dvh;
+	max-height: 75dvh;
+	font-size: var(--ui-text-sm);
+}
+.dialog.dialog:where([open]) {
+	display: flex;
+	flex-direction: column;
+}
+
+.close {
+	display: grid;
+	place-items: center;
+	width: calc(var(--ui-space) * 7);
+	height: calc(var(--ui-space) * 7);
+	padding: 0;
+	border: 0;
+	border-radius: var(--ui-radius-sm);
+	background: none;
+	color: var(--ui-muted-foreground);
+	font-size: var(--ui-text-md);
+}
+.close:hover {
+	background: var(--ui-accent);
+	color: var(--ui-accent-foreground);
+}
+.close:focus-visible {
+	outline: 2px solid var(--ui-ring);
+	outline-offset: -2px;
+}
