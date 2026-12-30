@@ -1,0 +1,157 @@
+/* A CSS module, because scoped styles do not reach the elements inside the headless parts. `:where`
+   keeps every rule as weak as one class, so a class of your own can override it. */
+.group {
+	--_height: var(--ui-control-md);
+	--_padding: calc(var(--ui-space) * 2.5);
+	display: inline-flex;
+	align-items: center;
+	gap: calc(var(--ui-space) * 2);
+	/* Not stretched by a flex or grid parent, or a joined group would cast its shadow too far out. */
+	inline-size: fit-content;
+	block-size: fit-content;
+	max-inline-size: 100%;
+	border-radius: var(--ui-radius-md);
+}
+
+.group:where([data-size='sm']) {
+	--_height: var(--ui-control-sm);
+	--_padding: calc(var(--ui-space) * 2);
+}
+
+.group:where([data-size='lg']) {
+	--_height: var(--ui-control-lg);
+	--_padding: calc(var(--ui-space) * 3);
+}
+
+.group:where([data-orientation='vertical']) {
+	flex-direction: column;
+	align-items: stretch;
+}
+
+.group:where([data-joined]) {
+	gap: 0;
+}
+
+.group:where([data-joined][data-variant='outline']) {
+	box-shadow: var(--ui-shadow-xs);
+}
+
+.item {
+	position: relative;
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	gap: calc(var(--ui-space) * 2);
+	box-sizing: border-box;
+	block-size: var(--_height);
+	min-inline-size: var(--_height);
+	margin: 0;
+	padding: 0 var(--_padding);
+	/* Always there, so that the edge shows in high contrast mode. */
+	border: 1px solid transparent;
+	border-radius: var(--ui-radius-md);
+	background: transparent;
+	color: var(--ui-muted-foreground);
+	font: inherit;
+	font-size: var(--ui-text-sm);
+	font-weight: 500;
+	line-height: 1.25rem;
+	white-space: nowrap;
+	/* A long press on iOS would select the text. */
+	-webkit-user-select: none;
+	user-select: none;
+	touch-action: manipulation;
+	transition:
+		background-color var(--ui-duration) var(--ui-ease),
+		color var(--ui-duration) var(--ui-ease);
+}
+
+.item:where([data-icon-only]) {
+	padding: 0;
+}
+
+.item :where(svg) {
+	flex-shrink: 0;
+	inline-size: 1em;
+	block-size: 1em;
+	font-size: var(--ui-text-md);
+	pointer-events: none;
+}
+
+.group:where([data-variant='outline']) > :where(.item) {
+	border-color: var(--ui-input);
+}
+
+.group:where([data-variant='outline']:not([data-joined])) > :where(.item) {
+	box-shadow: var(--ui-shadow-xs);
+}
+
+/* For devices that can hover, or it would stick after a tap. Lighter than an item that is on. */
+@media (hover: hover) {
+	.item:where(:hover:not(:disabled, [aria-disabled='true'])) {
+		background: color-mix(in oklab, var(--ui-accent) 50%, transparent);
+		color: var(--ui-accent-foreground);
+	}
+}
+
+.item:where([aria-pressed='true'], [aria-pressed='true']:hover) {
+	background: var(--ui-accent);
+	color: var(--ui-accent-foreground);
+}
+
+.item:where(:disabled, [aria-disabled='true']) {
+	opacity: 0.5;
+}
+
+/* Above its neighbours, or a joined one would cover part of the ring. */
+.item:where(:focus-visible) {
+	z-index: 1;
+	outline: 2px solid var(--ui-ring);
+	outline-offset: 2px;
+}
+
+/* Joined: only the outer corners are round, and two borders that touch become one. */
+.group:where([data-joined]) > :where(.item) {
+	border-radius: 0;
+}
+
+.group:where([data-joined][data-orientation='horizontal']) > :where(.item:first-child) {
+	border-start-start-radius: var(--ui-radius-md);
+	border-end-start-radius: var(--ui-radius-md);
+}
+
+.group:where([data-joined][data-orientation='horizontal']) > :where(.item:last-child) {
+	border-start-end-radius: var(--ui-radius-md);
+	border-end-end-radius: var(--ui-radius-md);
+}
+
+.group:where([data-joined][data-orientation='vertical']) > :where(.item:first-child) {
+	border-start-start-radius: var(--ui-radius-md);
+	border-start-end-radius: var(--ui-radius-md);
+}
+
+.group:where([data-joined][data-orientation='vertical']) > :where(.item:last-child) {
+	border-end-start-radius: var(--ui-radius-md);
+	border-end-end-radius: var(--ui-radius-md);
+}
+
+.group:where([data-joined][data-orientation='horizontal'][data-variant='outline'])
+	> :where(.item:not(:first-child)) {
+	border-inline-start-width: 0;
+}
+
+.group:where([data-joined][data-orientation='vertical'][data-variant='outline'])
+	> :where(.item:not(:first-child)) {
+	border-block-start-width: 0;
+}
+
+/* Forced colours remove backgrounds, so an item that is on is drawn as selected there. */
+@media (forced-colors: active) {
+	.item:where([aria-pressed='true'], [aria-pressed='true']:hover) {
+		forced-color-adjust: none;
+		border-color: Highlight;
+		background: Highlight;
+		color: HighlightText;
+	}
+}
