@@ -86,7 +86,7 @@ export class LayerStack {
 }
 
 const [getLayerStack, setLayerStack, hasLayerStack] = createContext<LayerStack>();
-export { getLayerStack };
+export { getLayerStack, hasLayerStack };
 
 /** Lives as long as the calling component. A second one below it would not see the first. */
 export function provideLayerStack(rules: () => EscapeRules) {
