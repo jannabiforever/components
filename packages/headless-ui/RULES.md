@@ -96,3 +96,4 @@ These are what browsers do. An app can choose `continue` for any pair, to close 
 - Playwright's WebKit lets `focus()` leave a dialog for the layer below when there is another dialog further down. Real Safari is not tested.
 - Layers opened without a click or key press each can close together on one Escape in Chromium.
 - A layer that is not inside the popover it was opened from closes that popover.
+- Holding Escape down closes one layer after another. `Dialog` counts it as one press.

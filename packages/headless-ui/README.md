@@ -43,6 +43,60 @@ In `onpressstart`, checking `input` narrows `event`, so `'keyboard'` gives a `Ke
 
 [RULES.md](RULES.md) shows every transition, and which steps the browser takes on its own.
 
+### `Dialog`
+
+Modal dialogs that open with typed data and give back a typed result. Put one provider at the root of the app:
+
+```svelte
+<!-- +layout.svelte -->
+<script lang="ts">
+	import { Dialog, type EscapeRules } from '@jannabiforever/headless-ui';
+
+	let { children } = $props();
+
+	// Read as `escape[below][above]`: when Escape closes `above`, does `below` stay or close too?
+	const escape: EscapeRules = {
+		dialog: { dialog: 'stop', popover: 'stop' },
+		popover: { dialog: 'stop', popover: 'stop' }
+	};
+</script>
+
+<Dialog.Provider {escape}>{@render children()}</Dialog.Provider>
+```
+
+Then register a dialog in the component that uses it:
+
+```svelte
+<script lang="ts">
+	import { Dialog } from '@jannabiforever/headless-ui';
+
+	const remove = Dialog.use<{ name: string }, boolean>();
+
+	async function ask() {
+		const confirmed = await remove.open({ name: 'a.txt' }); // boolean | undefined
+	}
+</script>
+
+<button onclick={ask}>Delete</button>
+
+<Dialog.Content of={remove} class="card">
+	{#snippet children({ name }, close)}
+		<Dialog.Title>Delete {name}?</Dialog.Title>
+		<Dialog.Description>This cannot be undone.</Dialog.Description>
+		<Dialog.Close>Cancel</Dialog.Close>
+		<button onclick={() => close(true)}>Delete</button>
+	{/snippet}
+</Dialog.Content>
+```
+
+- `open` resolves with what `close` was given, or `undefined` if the dialog was dismissed. It always resolves by the time the component is destroyed.
+- Dialogs stack. `escape` has no default, and leaving out a pair does not compile.
+- `Dialog.Content` passes attributes such as `class`, `style` and `role` to the `<dialog>` element. It is rendered under the provider, so a scoped style does not reach it: use a global class. `::backdrop` works as usual.
+- `Dialog.Title` and `Dialog.Description` name and describe the dialog. `level` sets the heading level, 2 by default. Without a title, give `Dialog.Content` an `aria-label`.
+- `Dialog.Close` dismisses the dialog, unless its `onclick` calls `preventDefault()`.
+- Context inside the content comes from the component that declares it.
+- A click outside does not close a dialog.
+
 ### Action types
 
 `ActionProps`, `Press`, `PressStart` and `PressEnd` type these handlers in your own components. `HoverStart` and `HoverEnd` are types only: nothing reports hover yet.
@@ -50,7 +104,7 @@ In `onpressstart`, checking `input` narrows `event`, so `'keyboard'` gives a `Ke
 ## In scope, not built yet
 
 - Hover behaviour
-- Components such as Button, Dialog and Select, without styles
+- Components such as Button and Select, without styles
 - Focus management and accessibility for those components
 
 ## Not verified yet

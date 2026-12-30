@@ -22,6 +22,9 @@
 {#each dialogs as dialog (dialog)}
 	<!-- The browser can close it too, such as from a form with method="dialog". -->
 	<dialog
+		aria-labelledby={dialog.handle.labelledby}
+		aria-describedby={dialog.handle.describedby}
+		{...dialog.handle.attributes()}
 		bind:this={dialog.shell}
 		oncancel={(event) => stack.oncancel(event)}
 		onclose={() => stack.close(dialog)}
