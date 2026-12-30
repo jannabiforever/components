@@ -4,7 +4,9 @@ import {
 	browserEscapeRules,
 	nextScene,
 	type After,
+	type At,
 	type EscapeRules,
+	type LayerKind,
 	type Scene
 } from './layer-model.js';
 
@@ -33,6 +35,37 @@ export const missing: EscapeRules = {
 
 // How many layers there are is not known here, so only a `Scene` comes out, never a wrong guess.
 export const unknown: Scene extends After<Scene, 'escape'> ? true : false = true;
+
+// When a layer or a rule may be one of several, every scene that can follow is in the result.
+const expectScenes = <Actual, Expected>(
+	..._: [Actual] extends [Expected] ? ([Expected] extends [Actual] ? [] : [Expected]) : [Expected]
+): void => {};
+
+type Page<Over extends readonly 'popover'[] = readonly []> = At<readonly [], 'page', Over>;
+type Only<Kind extends LayerKind> = At<readonly [], Kind, readonly []>;
+type Mixed = {
+	dialog: { dialog: 'stop'; popover: 'stop' };
+	popover: { dialog: 'stop'; popover: 'continue' };
+};
+
+expectScenes<
+	After<At<readonly ['popover'], 'popover', readonly []>, 'escape', EscapeRules>,
+	Only<'popover'> | Page
+>();
+expectScenes<After<Only<LayerKind>, 'focus:down'>, Only<'dialog'> | Page<readonly ['popover']>>();
+expectScenes<After<Only<LayerKind>, 'outside'>, Only<'dialog'> | Page>();
+expectScenes<
+	After<At<readonly [LayerKind], 'popover', readonly []>, 'escape', Mixed>,
+	Only<'dialog'> | Page
+>();
+expectScenes<
+	After<At<readonly [LayerKind], 'popover', readonly []>, 'outside'>,
+	Only<'dialog'> | Page
+>();
+expectScenes<
+	After<At<readonly [] | readonly ['dialog'], 'popover', readonly []>, 'close'>,
+	Only<'dialog'> | Page
+>();
 
 // @ts-expect-error not a signal
 nextScene(browserEscapeRules, deep, 'blur');

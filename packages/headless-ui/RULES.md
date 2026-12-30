@@ -12,9 +12,11 @@ stateDiagram-v2
     idle --> idle: click
     pointerinside --> pointeroutside: pointerleave
     pointerinside --> released: pointerup
+    pointerinside --> idle: click
     pointerinside --> idle: cancel
     pointeroutside --> pointerinside: pointerenter
     pointeroutside --> idle: pointerup
+    pointeroutside --> idle: click
     pointeroutside --> idle: cancel
     keyheld --> released: keyup
     keyheld --> idle: click
@@ -30,9 +32,11 @@ stateDiagram-v2
 | idle | click | idle | `onpressstart`, `onpressend (completed)`, `onpress` |
 | pointerinside | pointerleave | pointeroutside |  |
 | pointerinside | pointerup | released |  |
+| pointerinside | click | idle | `onpressend (abandoned)`, `onpressstart`, `onpressend (completed)`, `onpress` |
 | pointerinside | cancel | idle | `onpressend (abandoned)` |
 | pointeroutside | pointerenter | pointerinside |  |
 | pointeroutside | pointerup | idle | `onpressend (abandoned)` |
+| pointeroutside | click | idle | `onpressend (abandoned)`, `onpressstart`, `onpressend (completed)`, `onpress` |
 | pointeroutside | cancel | idle | `onpressend (abandoned)` |
 | keyheld | keyup | released |  |
 | keyheld | click | idle | `onpressend (completed)`, `onpress` |
@@ -50,7 +54,7 @@ A signal that is not listed for a state is ignored in it.
 | --- | --- | --- |
 | Browser | `browser:click` | The browser clicks after a mouse or touch release, on Enter down or Space up on a native control, or for a screen reader. An app calling `click()` looks the same. |
 | `press` | `press:key` | Enter or Space on an element that is not a native control, where the browser does not click. |
-| `press` | `press:touch` | A touch was released on the element and the browser did not click, such as after a long hold. |
+| `press` | `press:touch` | A touch was released on the element and the browser did not click, such as after a long hold. Not if the app prevented `touchend`. |
 
 ### What cancels a press
 
@@ -63,6 +67,13 @@ A signal that is not listed for a state is ignored in it.
 | Browser | `browser:no-keyup` | Command was released on macOS, which does not report other keys released while it was down. |
 | Browser | `browser:no-click` | No click reached the element after the release. It was never made, was stopped, or landed elsewhere. |
 | App | `app:disabled-or-removed` | The app disabled or removed the element. |
+
+### What `press` stops the browser from doing
+
+- The click Firefox makes when the pointer is released after a context menu opened.
+- The repeated clicks from holding Enter.
+- Scrolling on Space, on an element that is not a native control.
+- Touch capture, which would hide the finger leaving the element.
 
 ## Hover
 
