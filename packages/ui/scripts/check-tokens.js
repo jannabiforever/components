@@ -12,9 +12,11 @@ for (const file of globSync('**/*.{svelte,css,ts}', { cwd: src })) {
 	const lines = readFileSync(src + file, 'utf8').split('\n');
 	for (const [index, line] of lines.entries()) {
 		// Skips names built at run time, such as var(--ui-{name}).
-		for (const [, name] of line.matchAll(/var\(\s*(--ui-[\w-]*)(?=\s*[,)])/g)) {
-			if (defined.has(name)) continue;
-			console.error(`src/${file}:${index + 1} uses ${name}, which is not in tokens.css`);
+		for (const [, name] of line.matchAll(/var\(\s*(--[\w-]+)(?=\s*[,)])/g)) {
+			if (defined.has(name) || name.startsWith('--_')) continue;
+			console.error(
+				`src/${file}:${index + 1} uses ${name}. Use a token from tokens.css, or --_name for a private variable.`
+			);
 			failed = true;
 		}
 	}
