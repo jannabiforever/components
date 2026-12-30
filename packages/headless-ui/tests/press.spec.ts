@@ -206,6 +206,20 @@ test.describe('keyboard', () => {
 	});
 });
 
+test('a right click while held ends the press, and the release does not click', async ({ page }) => {
+	await button(page).hover();
+	await page.mouse.down();
+	await page.mouse.down({ button: 'right' });
+	await page.mouse.up({ button: 'right' });
+	await page.mouse.up();
+	await expectLog(page, abandoned('mouse'));
+	await expect(page.locator('output')).toHaveText('0');
+
+	await button(page).click();
+	await expectLog(page, [...abandoned('mouse'), ...completed('mouse')]);
+	await expect(page.locator('output')).toHaveText('1');
+});
+
 test('releasing Command ends a key press, because macOS hides the other keyup', async ({ page }) => {
 	await custom(page).focus();
 	await page.keyboard.down('Space');

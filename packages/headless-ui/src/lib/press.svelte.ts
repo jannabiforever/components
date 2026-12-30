@@ -136,7 +136,14 @@ export function press<Target extends HTMLElement>(
 				},
 				on
 			);
-			view.addEventListener('contextmenu', cancel, on);
+			view.addEventListener(
+				'contextmenu',
+				(event) => {
+					if ('pointerId' in state) blockClickOnRelease(state.pointerId);
+					cancel(event);
+				},
+				on
+			);
 			// Safari sends no pointercancel when a drag starts.
 			view.addEventListener('dragstart', cancel, on);
 			view.addEventListener(
@@ -148,6 +155,34 @@ export function press<Target extends HTMLElement>(
 				on
 			);
 			return controller;
+		}
+
+		/**
+		 * Firefox still clicks when the pointer is let go after a context menu opened. Other browsers
+		 * do not, so stop that click for `onclick` and native behaviour as well.
+		 */
+		function blockClickOnRelease(pointerId: number) {
+			const controller = new AbortController();
+			const on = { capture: true, signal: controller.signal };
+			view.addEventListener('pointerdown', () => controller.abort(), on);
+			view.addEventListener(
+				'pointerup',
+				(event) => {
+					if (event.pointerId !== pointerId) return;
+					view.addEventListener(
+						'click',
+						(click) => {
+							if (!(click.target instanceof view.Node && element.contains(click.target))) return;
+							click.preventDefault();
+							click.stopImmediatePropagation();
+						},
+						on
+					);
+					// The click comes in the same task as the release.
+					setTimeout(() => controller.abort());
+				},
+				on
+			);
 		}
 
 		function isHeldPointer(event: PointerEvent) {
