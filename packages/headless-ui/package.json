@@ -69,26 +69,6 @@
     "vite": "^8.3.8"
   },
   "peerDependencies": {
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-    "svelte": "^5.32.2"
-=======
     "svelte": "^5.57.0"
->>>>>>> origin/claude/project-thread-pbvf7b
-=======
-    "svelte": "^5.57.0"
->>>>>>> origin/claude/project-thread-enaqkg
-=======
-    "svelte": "^5.57.0"
->>>>>>> origin/claude/project-thread-62jvbf
-=======
-    "svelte": "^5.57.0"
->>>>>>> origin/claude/resizable
-=======
-    "svelte": "^5.57.0"
->>>>>>> origin/claude/tooltip
   }
 }
