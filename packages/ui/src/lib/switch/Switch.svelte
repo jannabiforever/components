@@ -1,36 +1,33 @@
 <script lang="ts">
-	import { inputControl } from '@jannabiforever/headless-ui/field';
-	import { on } from 'svelte/events';
+	import { createCheckbox } from '@jannabiforever/headless-ui/checkbox';
 	import type { SwitchProps } from './types.js';
 
 	let {
+		defaultChecked,
 		checked = $bindable(),
 		oncheckedchange,
 		size = 'default',
 		class: className,
 		...rest
 	}: SwitchProps = $props();
-	const control = inputControl(() => rest);
 
-	// Svelte leaves defaultChecked out of the server's HTML when `checked` is there but undefined.
+	// Not a fallback of `$bindable`, which would forbid binding a variable that is still undefined.
 	// svelte-ignore state_referenced_locally only the start matters
-	checked ??= rest.defaultChecked;
+	checked ??= defaultChecked;
 
-	// Not an onchange attribute: that runs before bind:checked, which would undo a handler that sets
-	// `checked` itself.
-	const notify = (input: HTMLInputElement) =>
-		on(input, 'change', () => oncheckedchange?.(input.checked));
+	const control = createCheckbox<boolean>(
+		{ get: () => checked ?? false, set: (next) => (checked = next) },
+		() => ({ ...rest, defaultChecked, oncheckedchange })
+	);
 </script>
 
 <input
 	{...rest}
 	{...control.props}
-	type="checkbox"
 	role="switch"
 	class={['switch', className]}
 	data-size={size}
-	bind:checked
-	{@attach notify}
+	{@attach control.attach}
 />
 
 <style>

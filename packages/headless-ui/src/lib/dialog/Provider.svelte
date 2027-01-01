@@ -32,7 +32,7 @@
 		{...dialog.handle.attributes()}
 		bind:this={dialog.shell}
 		oncancel={(event) => stack.oncancel(event)}
-		onclose={() => stack.close(dialog)}
+		onclose={() => stack.close(dialog, { cause: 'browser:closed' })}
 		out:afterExit
 	></dialog>
 {/each}

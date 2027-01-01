@@ -44,7 +44,7 @@ In `onpressstart`, checking `input` narrows `event`, so `'keyboard'` gives a `Ke
 
 `press` adds no role, focus or `disabled` attribute, so its `disabled` option only stops presses. Set the native `disabled` as well to stop a submit. Use a native `<button>` where you can. Needs Svelte 5.57 or later.
 
-[RULES.md](RULES.md) shows every transition, and which steps the browser takes on its own.
+[RULES.md](RULES.md) shows every transition, and which steps the browser takes on its own. [rules/](rules) has a page for each component.
 
 ### `Dialog`
 
@@ -100,6 +100,7 @@ Then register a dialog in the component that uses it:
 - `Dialog.Close` dismisses the dialog, unless its `onclick` calls `preventDefault()`.
 - Context inside the content comes from the component that declares it.
 - A click outside does not close a dialog.
+- `onclose`, in `Dialog.use({ onclose })`, says why it closed. Only the cause `app:result` comes with a `result`. [rules/closing.md](rules/closing.md) lists every cause.
 
 ### `Popover`
 
@@ -125,6 +126,7 @@ A panel next to a button. It uses the same provider and Escape rules as `Dialog`
 - `outsideClick` and `focusOnOpen` have no default, because browsers decide both silently. With `'stay'`, Tab still goes from the trigger into the popover.
 - An outside click closes popovers from the top down to the clicked one, or to the first that says `'stay'`. A dialog always stays.
 - Closing one closes everything above it first. Opening a dialog or popover closes the popovers above the layer it is opened from.
+- `onclose` says why it closed, with a cause from [rules/closing.md](rules/closing.md).
 - Focus goes back to the trigger if it was inside, even when the focused element was removed. If the user moved it elsewhere, it stays there.
 - `{@attach size.anchor}` places it next to another element. `{@attach size.part}` makes a click on another element count as inside.
 - To open it over a dialog, put `Popover.Content` inside that dialog. Otherwise the browser makes it unreachable, so `open` throws.
@@ -183,5 +185,5 @@ pnpm check                              # types, including the type tests in *.t
 pnpm exec playwright install            # once, before the first test run
 pnpm test                               # behaviour in Chromium, Firefox and WebKit
 pnpm test --project=chromium            # one browser
-pnpm rules                              # rewrite RULES.md after changing a rule
+pnpm rules                              # rewrite RULES.md and rules/ after changing a rule
 ```

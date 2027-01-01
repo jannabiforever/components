@@ -1,5 +1,12 @@
 import type { Press } from '@jannabiforever/headless-ui';
 import { Cause, Effect, type Fiber } from 'effect';
+import {
+	effectPressRules,
+	type EffectPressAction,
+	type EffectPressSignal,
+	type EffectPressState,
+	type WhilePending
+} from './rules.js';
 
 /**
  * Handles a press by describing the work as an Effect.
@@ -10,16 +17,6 @@ import { Cause, Effect, type Fiber } from 'effect';
 export type EffectPressHandler<Target extends Element = Element> = (
 	press: Press<Target>
 ) => Effect.Effect<unknown, never, never>;
-
-/**
- * What a press does while an earlier one is still running.
- *
- * - `'ignore'` drops the new press. For work that must not run twice, such as saving.
- * - `'restart'` interrupts the earlier Effect and starts again. For work where only the latest
- *   counts, such as refreshing. The new Effect does not wait for the earlier one's cleanup, and an
- *   uninterruptible one keeps running next to it.
- */
-export type WhilePending = 'ignore' | 'restart';
 
 export interface EffectPressOptions<Target extends Element = Element> {
 	/** Has no default, so that every use says what a second press does. */
@@ -70,55 +67,66 @@ export function effectPress<Target extends Element = Element>({
 	/** Runs that have not finished. More than one while a restarted run cleans up. */
 	let unfinished = $state(0);
 	const runs = new Set<Run>();
-	let destroyed = false;
+	/** Not reactive: `pending` is what the page can show. */
+	let state: EffectPressState = 'idle';
 	/** Whether the running press stopped the native action, such as submitting a form. */
 	let prevented = false;
 
-	function cancel() {
+	/** Moves to the next state, and says what to do. */
+	function send(signal: EffectPressSignal): EffectPressAction {
+		const rule = effectPressRules[state][signal];
+		state = rule.to;
+		return rule.action;
+	}
+
+	function interrupt() {
 		for (const current of runs) {
 			current.cancelled = true;
 			current.fiber?.interruptUnsafe();
 		}
 	}
 
+	function start(press: Press<Target>) {
+		const current: Run = { cancelled: false };
+		runs.add(current);
+		// `suspend` turns a throw in `run` itself into a defect.
+		const fiber = Effect.runFork(Effect.suspend(() => run(press)));
+		prevented = press.event.defaultPrevented;
+		current.fiber = fiber;
+		fiber.addObserver((exit) => {
+			runs.delete(current);
+			unfinished--;
+			if (unfinished === 0) send('effect:finished');
+			if (exit._tag === 'Failure' && !Cause.hasInterruptsOnly(exit.cause)) {
+				reportError(Cause.squash(exit.cause));
+			}
+		});
+		// The synchronous part of the Effect may have cancelled it, before the fiber was known.
+		if (current.cancelled) fiber.interruptUnsafe();
+	}
+
 	$effect(() => () => {
-		destroyed = true;
-		cancel();
+		if (send('app:destroyed') === 'interrupt') interrupt();
 	});
 
 	return {
 		get pending() {
 			return unfinished > 0;
 		},
-		cancel,
+		cancel() {
+			if (send('app:cancel') === 'interrupt') interrupt();
+		},
 		onpress(press) {
-			if (destroyed) return;
-			if (unfinished > 0) {
-				if (whilePending === 'ignore') {
-					// An ignored press must not submit the form that the running one stopped.
-					if (prevented) press.event.preventDefault();
-					return;
-				}
-				cancel();
+			const action = send(`user:press-${whilePending}`);
+			if (action === 'run' || action === 'interrupt-and-run') {
+				// Counted first, because both the old and the new Effect may finish synchronously.
+				unfinished++;
+				if (action === 'interrupt-and-run') interrupt();
+				start(press);
+			} else if (action === 'drop-press' && prevented) {
+				// It must not submit the form that the running press stopped.
+				press.event.preventDefault();
 			}
-
-			// Counted before running, because the Effect may finish synchronously.
-			unfinished++;
-			const current: Run = { cancelled: false };
-			runs.add(current);
-			// `suspend` turns a throw in `run` itself into a defect.
-			const fiber = Effect.runFork(Effect.suspend(() => run(press)));
-			prevented = press.event.defaultPrevented;
-			current.fiber = fiber;
-			fiber.addObserver((exit) => {
-				runs.delete(current);
-				unfinished--;
-				if (exit._tag === 'Failure' && !Cause.hasInterruptsOnly(exit.cause)) {
-					reportError(Cause.squash(exit.cause));
-				}
-			});
-			// The synchronous part of the Effect may have cancelled it, before the fiber was known.
-			if (current.cancelled) fiber.interruptUnsafe();
 		}
 	};
 }

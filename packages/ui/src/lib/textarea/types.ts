@@ -17,7 +17,7 @@ export interface TextareaProps
 		'value' | 'bind:value' | 'defaultValue' | 'rows' | 'cols' | 'children'
 	> {
 	value?: string | undefined;
-	/** What a form reset goes back to. */
+	/** What a form reset goes back to. Without it, the `value` it started with. */
 	defaultValue?: string | undefined;
 	sizing?: TextareaSizing | undefined;
 	/** The smallest height, in lines of text. */

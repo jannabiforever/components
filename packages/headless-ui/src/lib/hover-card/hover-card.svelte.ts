@@ -3,6 +3,8 @@ import type { HTMLAttributes } from 'svelte/elements';
 import { on } from 'svelte/events';
 import type { AnchoredOptions } from '../anchored/anchored.js';
 import { createOpenDelay, type OpenDelay, type OpenDelayOptions } from '../open-delay/index.js';
+import { runPopupRule } from '../open-delay/popup-rules.js';
+import { closeDelayRules, hoverCardRules, type HoverCardEvent } from './rules.js';
 
 /**
  * Neither delay has a default. Cards take no turns, so there is no `group`: in one, the pointer
@@ -27,16 +29,20 @@ export class HoverCardHandle {
 	#contentId = $state.raw<string>();
 
 	constructor(options: HoverCardOptions) {
-		const hasSelection = () => this.#hasSelection;
+		const selection = () => (this.#hasSelection ? 'text-selected' : 'no-selection');
 		this.#delay = createOpenDelay({
 			get openDelay() {
 				return options.openDelay;
 			},
 			get closeDelay() {
-				return hasSelection() ? NEVER : options.closeDelay;
+				return closeDelayRules[selection()] === 'never' ? NEVER : options.closeDelay;
 			},
 			group: null
 		});
+	}
+
+	#send(event: HoverCardEvent) {
+		runPopupRule(hoverCardRules, this.#delay, event);
 	}
 
 	get isOpen() {
@@ -76,9 +82,10 @@ export class HoverCardHandle {
 		let had = false;
 		return on(document, 'selectionchange', () => {
 			const has = this.#hasSelection;
-			// The pointer may have left before the browser reported the selection.
-			if (has) this.#delay.open();
-			else if (had && !this.#isInUse()) this.#delay.close();
+			if (has) this.#send('selection:made');
+			else if (had) {
+				this.#send(this.#isInUse() ? 'selection:cleared-in-use' : 'selection:cleared-unused');
+			}
 			had = has;
 		});
 	};
@@ -93,8 +100,7 @@ export class HoverCardHandle {
 	returnFocus = () => {
 		if (!this.#panel?.contains(document.activeElement)) return;
 		this.anchorElement?.focus();
-		// Focus that arrives there would open it again.
-		this.#delay.close();
+		this.#send('focus:returned');
 	};
 
 	/**
@@ -105,7 +111,10 @@ export class HoverCardHandle {
 	 */
 	trigger: Attachment<HTMLElement> = (node) => {
 		const off = this.#delay.trigger(node);
-		const offClick = on(node, 'click', this.#delay.close);
+		const offs = [
+			on(node, 'pointerdown', () => this.#send('trigger:pointerdown')),
+			on(node, 'click', () => this.#send('trigger:click'))
+		];
 		// Not a description: that would read out the whole card. Not `aria-expanded`: that would say
 		// that a press opens it.
 		$effect(() => {
@@ -115,7 +124,7 @@ export class HoverCardHandle {
 		});
 		return () => {
 			off?.();
-			offClick();
+			for (const off of offs) off();
 		};
 	};
 }

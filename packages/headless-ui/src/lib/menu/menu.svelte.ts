@@ -3,7 +3,8 @@ import type { CheckboxState } from '../checkbox/index.js';
 import { createContext, onDestroy, tick } from 'svelte';
 import { createAttachmentKey } from 'svelte/attachments';
 import { on } from 'svelte/events';
-import { getLayerOwner, getLayerStack, hasLayerStack, type Layer } from '../layers/stack.svelte.js';
+import type { StackClosing } from '../layers/close-rules.js';
+import { getLayerOwner, getLayerStack, hasLayerStack, type PopoverLayer } from '../layers/stack.svelte.js';
 import { findByTypeahead, isTyping, noTypeahead, typeLetter } from '../list/typeahead.js';
 import { moveForKey, moveTarget, type RovingMove } from '../roving/index.js';
 import { isHeadingTo, place, type Box, type Placement, type Point } from './geometry.js';
@@ -73,8 +74,8 @@ export class Menu {
 	/** Dialogs and popovers share this, so that Escape reaches them in order. Optional. */
 	readonly #layers = hasLayerStack() ? getLayerStack() : undefined;
 	readonly #owner = getLayerOwner();
-	readonly #layer: Layer = this.#createLayer();
-	#createLayer(): Layer {
+	readonly #layer = this.#createLayer();
+	#createLayer() {
 		const choices = () => this.#options().choices;
 		return {
 			kind: 'popover',
@@ -84,8 +85,9 @@ export class Menu {
 			},
 			contains: (target) => this.contains(target),
 			hide: () => this.close('layers:closed'),
-			closed: () => {}
-		};
+			// The menu reports its own causes, which are in rules/menu.md.
+			closed: (_: StackClosing<'popover'> | { readonly cause: 'menu:closed' }) => {}
+		} as const satisfies PopoverLayer;
 	}
 	/** Something opened from the menu, such as a dialog, is above it and has its own ways out. */
 	get #covered() {
@@ -154,7 +156,7 @@ export class Menu {
 		}
 		if ((before.name === 'closed') !== (next.name === 'closed')) {
 			if (next.name === 'closed') {
-				this.#layers?.close(this.#layer);
+				this.#layers?.close(this.#layer, { cause: 'menu:closed' });
 				this.#options().onclose?.(closedBy(signal));
 			} else {
 				this.#layers?.open(this.#layer, this.#owner(), this.#opener ?? null);

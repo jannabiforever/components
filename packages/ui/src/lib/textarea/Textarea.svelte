@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { inputControl } from '@jannabiforever/headless-ui/field';
 	import type { TextareaProps } from './types.js';
 
@@ -11,11 +12,14 @@
 		...rest
 	}: TextareaProps = $props();
 	const control = inputControl(() => rest);
+	// What a form reset goes back to. The browser alone would go back to what is in the HTML.
+	const first = untrack(() => value);
 </script>
 
 <textarea
 	{...rest}
 	{...control.props}
+	defaultValue={rest.defaultValue ?? first}
 	class={['textarea', className]}
 	data-sizing={sizing}
 	{rows}

@@ -30,6 +30,8 @@ Runs an Effect on each press.
 - **`preventDefault()`:** call `press.event.preventDefault()` before the first asynchronous step, or a form has already been submitted. Presses ignored while that Effect runs are stopped too.
 - **Cancelling:** `cancel()` or destroying the component interrupts the Effect. Wrap work that must finish anyway in `Effect.uninterruptible`.
 
+[RULES.md](RULES.md) shows what happens in each state. It is written from the tables that run.
+
 ## Development
 
 ```sh
@@ -37,6 +39,7 @@ pnpm dev                                # try it in a browser
 pnpm check                              # types, including the type tests in *.test-d.ts
 pnpm exec playwright install            # once, before the first test run
 pnpm test                               # behaviour in Chromium, Firefox and WebKit
+pnpm rules                              # rewrite RULES.md after changing a rule
 ```
 
 `check` and `test` build `headless-ui` first. Before `dev` on a fresh checkout, run `pnpm build:deps`.

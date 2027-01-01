@@ -31,7 +31,9 @@ export function watchOutside(
 			downOutside = isOutside(event) && options.stack.layers.at(-1) === options.of.current;
 		}),
 		on(shell, 'click', (event) => {
-			if (downOutside && isOutside(event) && options.outsideClick === 'close') options.of.dismiss();
+			if (downOutside && isOutside(event) && options.outsideClick === 'close') {
+				options.of.dismissFor('user:outside');
+			}
 			downOutside = false;
 		})
 	];

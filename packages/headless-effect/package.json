@@ -38,6 +38,7 @@
 		"check:ts7": "svelte-check --tsconfig ./tsconfig.json --tsgo",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"build:deps": "pnpm --filter @jannabiforever/headless-ui run prepack",
+		"rules": "playwright test rules --project=chromium --update-snapshots",
 		"test": "pnpm run build:deps && playwright test"
 	},
 	"devDependencies": {
