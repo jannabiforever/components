@@ -78,6 +78,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
 		page
 	}) => {
 		await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+		// Firefox can change the theme first, and then the colours are still moving.
+		await page.reload({ waitUntil: 'networkidle' });
 		const failures: string[] = [];
 		const buttons = page.getByTestId('interactive').getByRole('button', { name: /^Reply as/ });
 		await expect(buttons).toHaveCount(7);
