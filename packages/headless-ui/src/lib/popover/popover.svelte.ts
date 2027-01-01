@@ -3,7 +3,13 @@ import type { Attachment } from 'svelte/attachments';
 import type { HTMLAttributes } from 'svelte/elements';
 import { on } from 'svelte/events';
 import type { AnchoredOptions } from '../anchored/anchored.js';
-import { getLayerOwner, getLayerStack, type Layer, type OutsideClick } from '../layers/stack.svelte.js';
+import type { PopoverCloseCause, PopoverClosing } from '../layers/close-rules.js';
+import {
+	getLayerOwner,
+	getLayerStack,
+	type OutsideClick,
+	type PopoverLayer
+} from '../layers/stack.svelte.js';
 
 /** Neither has a default, so that what the popover does by itself is written where it is used. */
 export interface PopoverOptions {
@@ -20,7 +26,7 @@ export interface PopoverOptions {
 	 */
 	readonly focusOnOpen: 'stay' | 'move';
 	/** Runs once for each time it was open, however it closed. */
-	readonly onclose?: (() => void) | undefined;
+	readonly onclose?: ((cause: PopoverCloseCause) => void) | undefined;
 }
 
 /** What `Popover.Content` puts on its element, and where that goes. */
@@ -31,7 +37,7 @@ export type PopoverAttributes = Omit<
 	Omit<AnchoredOptions, 'anchor'>;
 
 /** One showing of a popover. */
-class OpenPopover implements Layer {
+class OpenPopover implements PopoverLayer {
 	readonly kind = 'popover';
 	readonly outsideClick: OutsideClick;
 	/** Focus was last seen inside. Still true when the focused element was removed. */
@@ -43,7 +49,7 @@ class OpenPopover implements Layer {
 		readonly panel: HTMLElement,
 		/** What had focus, or the trigger that was used. Gets focus back. */
 		readonly opener: Element | null,
-		readonly closed: () => void
+		readonly closed: (closing: PopoverClosing) => void
 	) {
 		this.outsideClick = handle.options.outsideClick;
 		const watch = ({ target }: Event) => {
@@ -101,7 +107,7 @@ export class PopoverHandle {
 	constructor(readonly options: PopoverOptions) {
 		onDestroy(() => {
 			this.#destroyed = true;
-			this.close();
+			this.closeFor('app:removed');
 		});
 	}
 
@@ -127,7 +133,7 @@ export class PopoverHandle {
 		this.#panel = panel;
 		this.#panelId = panel.id;
 		return () => {
-			this.close();
+			this.closeFor('app:removed');
 			this.#panel = undefined;
 			this.#panelId = undefined;
 		};
@@ -136,7 +142,9 @@ export class PopoverHandle {
 	/** Makes a button open and close it: `<button {@attach popover.trigger}>`. */
 	trigger: Attachment<HTMLElement> = (node) => {
 		this.#triggers.add(node);
-		const off = on(node, 'click', () => (this.#isOpenNow() ? this.close() : this.#open(node)));
+		const off = on(node, 'click', () => 
+			this.#isOpenNow() ? this.closeFor('user:trigger') : this.#open(node)
+		);
 		$effect(() => {
 			node.setAttribute('aria-expanded', String(this.isOpen));
 			if (this.#panelId) node.setAttribute('aria-controls', this.#panelId);
@@ -181,9 +189,12 @@ export class PopoverHandle {
 	open = () => this.#open(document.activeElement);
 
 	/** Closes it, and first everything that is above it. */
-	close = () => {
-		if (this.#latest) this.#stack.close(this.#latest);
-	};
+	close = () => this.closeFor('app:close');
+
+	/** For the parts of a popover, which know why it closes. Apps use `close`. */
+	closeFor(cause: PopoverCloseCause) {
+		if (this.#latest) this.#stack.close(this.#latest, { cause });
+	}
 
 	/** Unlike `isOpen`, right even while a component is being destroyed. */
 	#isOpenNow() {
@@ -199,9 +210,9 @@ export class PopoverHandle {
 		if (dialog && !dialog.contains(panel)) {
 			throw new Error('Put Popover.Content inside the open dialog to show it above that dialog');
 		}
-		const popover = new OpenPopover(this, panel, opener, () => {
+		const popover = new OpenPopover(this, panel, opener, ({ cause }) => {
 			this.#latest = undefined;
-			this.options.onclose?.();
+			this.options.onclose?.(cause);
 		});
 		this.#latest = popover;
 		this.#stack.open(popover, this.#owner(), opener);

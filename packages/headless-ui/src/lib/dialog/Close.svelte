@@ -12,7 +12,7 @@
 	{...attributes}
 	onclick={(event) => {
 		onclick?.(event);
-		if (!event.defaultPrevented) dialog.dismiss();
+		if (!event.defaultPrevented) dialog.dismissFor('user:close-button');
 	}}
 >
 	{@render children?.()}

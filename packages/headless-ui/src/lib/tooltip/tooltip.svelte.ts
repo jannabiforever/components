@@ -3,6 +3,8 @@ import type { HTMLAttributes } from 'svelte/elements';
 import { on } from 'svelte/events';
 import type { AnchoredOptions } from '../anchored/anchored.js';
 import { createOpenDelay, type OpenDelay, type OpenDelayOptions } from '../open-delay/index.js';
+import { runPopupRule } from '../open-delay/popup-rules.js';
+import { tooltipRules, type TooltipEvent } from './rules.js';
 
 /** What `Tooltip.Content` puts on its element, and where that goes. */
 export type TooltipAttributes = Omit<
@@ -54,10 +56,10 @@ export class TooltipHandle {
 	 */
 	trigger: Attachment<HTMLElement> = (node) => {
 		const off = this.#delay.trigger(node);
-		// Using the control answers what it does, and may open something in the same place.
+		const send = (event: TooltipEvent) => runPopupRule(tooltipRules, this.#delay, event);
 		const offs = [
-			on(node, 'pointerdown', this.#delay.close),
-			on(node, 'click', this.#delay.close)
+			on(node, 'pointerdown', () => send('trigger:pointerdown')),
+			on(node, 'click', () => send('trigger:click'))
 		];
 		// Always, not only while it is open, so that it also reaches those who cannot hover.
 		// shortcut: lost if the app changes `aria-describedby` later, watch it if that comes up.

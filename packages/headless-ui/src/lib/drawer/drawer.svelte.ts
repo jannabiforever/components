@@ -44,7 +44,7 @@ export class Drawer<Snap extends SnapPoint> implements DrawerControls {
 		const { of, snapPoints, snap, swipe } = this.#options;
 		if (snapPoints.length > 1) {
 			this.#options.snap = snapPoints[snapPoints.indexOf(snap) + 1] ?? snapPoints[0];
-		} else if (swipe === 'close') of.dismiss();
+		} else if (swipe === 'close') of.dismissFor('user:handle');
 	}
 
 	get dragging() {
@@ -83,9 +83,9 @@ export class Drawer<Snap extends SnapPoint> implements DrawerControls {
 					this.#options.snap = at;
 					return;
 				}
-				// The exit transition starts inside `dismiss`, so `data-dragging` must be gone by then.
+				// The exit transition starts inside `dismissFor`, so `data-dragging` must be gone by then.
 				flushSync();
-				of.dismiss();
+				of.dismissFor('user:swipe');
 			}
 		}));
 

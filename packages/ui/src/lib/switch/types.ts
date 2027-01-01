@@ -7,7 +7,7 @@ export interface SwitchProps
 	extends Omit<HTMLAttributes<HTMLInputElement>, 'role' | 'children' | 'onchange' | 'aria-checked'>,
 		Pick<HTMLInputAttributes, 'name' | 'form' | 'disabled'> {
 	checked?: boolean | undefined;
-	/** What a form reset goes back to. Off when not set, whatever `checked` started as. */
+	/** What a form reset goes back to. Without it, what `checked` started as. */
 	defaultChecked?: boolean | undefined;
 	/** Runs when the user flips it, not when the app sets `checked` or a form is reset. */
 	oncheckedchange?: ((checked: boolean) => void) | undefined;

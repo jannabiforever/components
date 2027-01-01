@@ -50,7 +50,7 @@
 		ontoggle?.(event);
 		// Something other than us closed it, such as the app calling `hidePopover()`.
 		if (event.target === event.currentTarget && !event.currentTarget.matches(':popover-open')) {
-			of.close();
+			of.closeFor('browser:closed');
 		}
 	}}
 	bind:this={panel}

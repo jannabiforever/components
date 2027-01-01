@@ -15,9 +15,9 @@ const flagsOf = (state: CheckboxState) => ({
 	indeterminate: state === 'indeterminate'
 });
 
-export interface OwnCheckboxProps extends OwnControlProps {
+export interface OwnCheckboxProps<State extends CheckboxState = CheckboxState> extends OwnControlProps {
 	/** What a form reset goes back to. Without it, the state the checkbox started with. */
-	defaultChecked?: CheckboxState | undefined;
+	defaultChecked?: State | undefined;
 	/** Runs when the user clicks, not when the app sets the state or a form is reset. */
 	oncheckedchange?: ((checked: boolean) => void) | undefined;
 }
@@ -35,14 +35,16 @@ export type CheckboxProps = InputControlProps & {
 /**
  * One `<input type="checkbox">`. Call it while creating its component. Spread `props` after the
  * component's own props, and add `attach`.
+ *
+ * `State` is what the app may set: `boolean` for a switch, which has no third state.
  */
-export function createCheckbox(
-	state: { get: () => CheckboxState; set: (state: CheckboxState) => void },
-	own: () => OwnCheckboxProps
+export function createCheckbox<State extends CheckboxState = CheckboxState>(
+	state: { get: () => State; set: (state: NoInfer<State> | boolean) => void },
+	own: () => OwnCheckboxProps<NoInfer<State>>
 ): { readonly props: CheckboxProps; readonly attach: Attachment<HTMLInputElement> } {
 	const control = inputControl(own);
 	const first = untrack(state.get);
-	const initial = () => own().defaultChecked ?? first;
+	const initial = (): State => own().defaultChecked ?? first;
 
 	const write = (input: HTMLInputElement) => void Object.assign(input, flagsOf(state.get()));
 

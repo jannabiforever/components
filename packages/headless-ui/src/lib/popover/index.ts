@@ -8,3 +8,4 @@ export {
 	type PopoverOptions
 } from './popover.svelte.js';
 export type { OutsideClick } from '../layers/stack.svelte.js';
+export type { PopoverCloseCause as CloseCause } from '../layers/close-rules.js';

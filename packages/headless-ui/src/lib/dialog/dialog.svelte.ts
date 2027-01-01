@@ -1,6 +1,7 @@
 import { createContext, onDestroy } from 'svelte';
 import type { HTMLDialogAttributes } from 'svelte/elements';
-import { getLayerOwner, getLayerStack, type Layer } from '../layers/stack.svelte.js';
+import type { DialogClosing, DismissCause } from '../layers/close-rules.js';
+import { getLayerOwner, getLayerStack, type DialogLayer } from '../layers/stack.svelte.js';
 
 type Args<Data> = [Data] extends [void] ? [] : [data: Data];
 
@@ -13,8 +14,16 @@ export type DialogAttributes = Omit<
 	'children' | 'open' | 'closedby' | 'oncancel' | 'onclose' | 'bind:open'
 >;
 
+export interface DialogOptions<Result> {
+	/**
+	 * Runs once for each time it was open, however it closed, after `open` has its answer. Only the
+	 * cause `app:result` comes with a `result`.
+	 */
+	readonly onclose?: ((closing: DialogClosing<Result>) => void) | undefined;
+}
+
 /** One open dialog. */
-export class OpenDialog<Data = any, Result = any> implements Layer {
+export class OpenDialog<Data = any, Result = any> implements DialogLayer {
 	readonly kind = 'dialog';
 	readonly outsideClick = 'stay';
 	/** The element that shows it, set by the provider. */
@@ -23,7 +32,7 @@ export class OpenDialog<Data = any, Result = any> implements Layer {
 	constructor(
 		readonly handle: DialogHandle<Data, Result>,
 		readonly data: Data,
-		readonly closed: (result: Result | undefined) => void
+		readonly closed: (closing: DialogClosing<Result>) => void
 	) {}
 
 	contains(target: EventTarget | null) {
@@ -55,10 +64,10 @@ export class DialogHandle<Data, Result> {
 	#mounted = false;
 	#destroyed = false;
 
-	constructor() {
+	constructor(readonly options: DialogOptions<Result> = {}) {
 		onDestroy(() => {
 			this.#destroyed = true;
-			this.#close();
+			this.dismissFor('app:removed');
 		});
 	}
 
@@ -77,7 +86,7 @@ export class DialogHandle<Data, Result> {
 		this.attributes = attributes;
 		return () => {
 			this.#mounted = false;
-			this.#close();
+			this.dismissFor('app:removed');
 		};
 	}
 
@@ -91,27 +100,35 @@ export class DialogHandle<Data, Result> {
 	async open(...args: Args<Data>): Promise<Result | undefined> {
 		if (this.#destroyed) return undefined;
 		if (!this.#mounted) throw new Error('This dialog has no mounted Dialog.Content to show');
-		this.#close();
+		this.dismissFor('app:reopen');
 		return new Promise((resolve) => {
-			this.#latest = new OpenDialog(this, args[0] as Data, resolve);
+			this.#latest = new OpenDialog(this, args[0] as Data, (closing) => {
+				resolve(closing.cause === 'app:result' ? closing.result : undefined);
+				this.options.onclose?.(closing);
+			});
 			this.#stack.open(this.#latest, this.#owner());
 		});
 	}
 
 	/** Closes the dialog with a result. */
-	settle = (result: Result) => this.#close(result);
+	settle = (result: Result) => this.#close({ cause: 'app:result', result });
 
 	/** Closes the dialog without a result. */
-	dismiss = () => this.#close();
+	dismiss = () => this.dismissFor('app:close');
 
-	#close(result?: Result) {
-		if (this.#latest) this.#stack.close(this.#latest, result);
+	/** For the parts of a dialog, which know why it closes. Apps use `dismiss`. */
+	dismissFor(cause: DismissCause) {
+		this.#close({ cause });
+	}
+
+	#close(closing: DialogClosing<Result>) {
+		if (this.#latest) this.#stack.close(this.#latest, closing);
 	}
 }
 
 /** Call it while a component initialises, below a `Dialog.Provider`. */
-export function useDialog<Data = void, Result = void>() {
-	return new DialogHandle<Data, Result>();
+export function useDialog<Data = void, Result = void>(options?: DialogOptions<Result>) {
+	return new DialogHandle<Data, Result>(options);
 }
 
 /** The dialog that a `Dialog.Title`, `Dialog.Description` or `Dialog.Close` is inside. */
