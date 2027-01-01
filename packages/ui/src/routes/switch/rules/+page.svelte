@@ -8,6 +8,7 @@
 </script>
 
 <h1>Switch states</h1>
+<!-- Not in an `output`: a form reset resets that too, and WebKit then drops the text node that Svelte updates. -->
 <form>
 	{#each starts as start, index (index)}
 		<p>
@@ -19,7 +20,7 @@
 					bind:checked={current[index]}
 					oncheckedchange={(checked) => (calls += `${checked} `)}
 				/>
-				<output>{current[index]}</output>
+				<samp>{current[index]}</samp>
 			</label>
 			<button type="button" onclick={() => (current[index] = !current[index])}>Set</button>
 		</p>

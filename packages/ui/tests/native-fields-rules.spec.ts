@@ -61,11 +61,11 @@ async function use(page: Page, url: string) {
 	const lineOf = (name: string) => page.locator(`[data-case="${name}"]`);
 	// Read first, because a reset changes every field.
 	const starts = new Map<string, string>();
-	for (const { name } of cases) starts.set(name, await lineOf(name).locator('output').innerText());
+	for (const { name } of cases) starts.set(name, await lineOf(name).locator('samp').innerText());
 	for (const { name, change, empty } of cases) {
 		const line = lineOf(name);
 		const field = line.locator('input, textarea, select');
-		const value = () => line.locator('output').innerText();
+		const value = () => line.locator('samp').innerText();
 		await change(field);
 		const changed = await value();
 		await reset();

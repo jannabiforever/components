@@ -23,7 +23,7 @@ test('the switch rules page matches the browser', async ({ page }, { config }) =
 				valid: input.checkValidity()
 			}));
 			expect(dom).toEqual({ checked: dom.checked, sent: dom.checked, valid: dom.checked });
-			await expect(line.locator('output')).toHaveText(String(dom.checked));
+			await expect(line.locator('samp')).toHaveText(String(dom.checked));
 			return dom.checked;
 		};
 		const reset = async () => {

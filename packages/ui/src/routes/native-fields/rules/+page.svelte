@@ -27,12 +27,13 @@
 </script>
 
 <h1>Native fields</h1>
+<!-- Not in an `output`: a form reset resets that too, and WebKit then drops the text node that Svelte updates. -->
 <form>
 	{#if shown}
 		{#each ['nothing', 'value', 'default', 'both'] as start (start)}
 			<p data-case="Input {start}">
 				<Input name="a-{start}" defaultValue={hasDefault(start) ? 'default' : undefined} bind:value={text[start]} />
-				<output>{show(text[start])}</output>
+				<samp>{show(text[start])}</samp>
 			</p>
 			<p data-case="Textarea {start}">
 				<Textarea
@@ -40,22 +41,22 @@
 					defaultValue={hasDefault(start) ? 'default' : undefined}
 					bind:value={area[start]}
 				/>
-				<output>{show(area[start])}</output>
+				<samp>{show(area[start])}</samp>
 			</p>
 			<p data-case="NumberInput {start}">
 				<NumberInput name="c-{start}" defaultValue={hasDefault(start) ? 5 : undefined} bind:value={number[start]} />
-				<output>{show(number[start])}</output>
+				<samp>{show(number[start])}</samp>
 			</p>
 		{/each}
 		{#each ['nothing', 'value'] as start (start)}
 			<p data-case="NativeSelect {start}">
 				<NativeSelect name="d-{start}" {options} bind:value={select[start]} />
-				<output>{show(select[start])}</output>
+				<samp>{show(select[start])}</samp>
 			</p>
 		{/each}
 		<p data-case="FileInput nothing">
 			<FileInput name="e" bind:files />
-			<output>{files ? show([...files].map((file) => file.name)) : show(files)}</output>
+			<samp>{files ? show([...files].map((file) => file.name)) : show(files)}</samp>
 		</p>
 	{/if}
 	<button type="reset">Reset</button>
