@@ -52,7 +52,7 @@ export interface InputProps extends Omit<HTMLInputAttributes, NotShared | FileOn
 	/** `text` unless you say otherwise. */
 	type?: InputType | undefined;
 	value?: string | undefined;
-	/** What a form reset goes back to. Without it, that depends on the HTML: see `rules/native-fields.md` in headless-ui. */
+	/** What a form reset goes back to. Without it, the `value` it started with. */
 	defaultValue?: string | undefined;
 }
 
@@ -63,7 +63,7 @@ export interface NumberInputProps
 	> {
 	/** `null` while the input is empty or holds something that is not a number. */
 	value?: number | null | undefined;
-	/** What a form reset goes back to. Without it, that depends on the HTML: see `rules/native-fields.md` in headless-ui. */
+	/** What a form reset goes back to. Without it, the `value` it started with. */
 	defaultValue?: number | undefined;
 	min?: number | undefined;
 	max?: number | undefined;
